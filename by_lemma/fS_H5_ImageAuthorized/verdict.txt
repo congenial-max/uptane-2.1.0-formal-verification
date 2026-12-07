@@ -1,0 +1,63 @@
+run_id: fS_H5_ImageAuthorized
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: SEPARATE_SUPPLIER_COMPROMISE
+lemma: H5_ImageAuthorized
+quantifier: all-traces
+verdict: verified
+steps: 22763
+exit_code: 0
+systemd_result: success
+wall_sec: 3516.29
+max_rss_mib: 67734.0
+cgroup_peak_mib: 67923.8
+ghc_max_residency_mib: 25975.4
+spthy: 05_fidelity_fixes/spthy/fS_H5_ImageAuthorized.spthy
+dot: NA
+json: 05_fidelity_fixes/json/fS_H5_ImageAuthorized.json
+out: 05_fidelity_fixes/logs/fS_H5_ImageAuthorized.out
+err: 05_fidelity_fixes/logs/fS_H5_ImageAuthorized.err
+time: 05_fidelity_fixes/logs/fS_H5_ImageAuthorized.time
+systemd: 05_fidelity_fixes/logs/fS_H5_ImageAuthorized.systemd
+summary_line: H5_ImageAuthorized (all-traces): verified (22763 steps)
+expected: verified: helper, proved in this configuration [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 3492.74
+runner_mode: systemd
+systemd_unit: uptane3-fS_H5_ImageAuthorized-977200-1796214949.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/fS_H5_ImageAuthorized.cgroup
+systemd_cpu_time: 1h 37min 26.715s
+ghc_total_memory_mib: 67709
+ghc_gc_elapsed_sec: 592.618
+ghc_mut_elapsed_sec: 2921.374
+ghc_productivity_pct: 81.4
+ghc_heap_exhausted: no
+cpu_user_sec: 5666.61
+cpu_sys_sec: 125.75
+cpu_percent: 164
+major_page_faults: 1
+minor_page_faults: 32048675
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T12:35:49Z
+finished_utc: 2026-12-02T13:34:25Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

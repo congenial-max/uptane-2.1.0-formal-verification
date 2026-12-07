@@ -1,0 +1,215 @@
+[refine_archive] 180 oracle calls removed from this log; original SHA-256 8153a8a0597db9a8f1b7d935ec560f5334d1759f416fcdb8f1de6fc695374ad2
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Uptane_2_1_0_FidelityFixed] Theory loaded
+[Theory Uptane_2_1_0_FidelityFixed] Theory translated
+[Theory Uptane_2_1_0_FidelityFixed] Theory closed
+
+
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 277,842,282,840 bytes allocated in the heap
+  13,528,502,936 bytes copied during GC
+     647,750,216 bytes maximum residency (20 sample(s))
+       1,625,528 bytes maximum slop
+            2010 MiB total memory in use (0 MiB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0      1054 colls,  1054 par   19.873s  10.112s     0.0096s    0.0479s
+  Gen  1        20 colls,    19 par    7.884s   4.184s     0.2092s    0.5347s
+
+  Parallel GC work balance: 91.46% (serial 0%, perfect 100%)
+
+  TASKS: 14 (1 bound, 13 peak workers (13 total), using -N4)
+
+  SPARKS: 1058 (801 converted, 0 overflowed, 0 dud, 17 GC'd, 240 fizzled)
+
+  INIT    time    0.011s  (  0.009s elapsed)
+  MUT     time  148.662s  ( 74.144s elapsed)
+  GC      time   27.756s  ( 14.296s elapsed)
+  EXIT    time    0.143s  (  0.001s elapsed)
+  Total   time  176.573s  ( 88.450s elapsed)
+
+  Alloc rate    1,868,946,981 bytes per MUT second
+
+  Productivity  84.2% of total user, 83.8% of total elapsed
+

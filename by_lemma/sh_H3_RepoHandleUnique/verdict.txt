@@ -1,0 +1,63 @@
+run_id: sh_H3_RepoHandleUnique
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: H3_RepoHandleUnique
+quantifier: all-traces
+verdict: verified
+steps: 24
+exit_code: 0
+systemd_result: success
+wall_sec: 23.33
+max_rss_mib: 1087.2
+cgroup_peak_mib: 1116.9
+ghc_max_residency_mib: 308.7
+spthy: 04_split_ecu_safety/spthy/sh_H3_RepoHandleUnique.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sh_H3_RepoHandleUnique.json
+out: 04_split_ecu_safety/logs/sh_H3_RepoHandleUnique.out
+err: 04_split_ecu_safety/logs/sh_H3_RepoHandleUnique.err
+time: 04_split_ecu_safety/logs/sh_H3_RepoHandleUnique.time
+systemd: 04_split_ecu_safety/logs/sh_H3_RepoHandleUnique.systemd
+summary_line: H3_RepoHandleUnique (all-traces): verified (24 steps)
+expected: verified: helper (H3) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 22.96
+runner_mode: systemd
+systemd_unit: uptane3-sh_H3_RepoHandleUnique-977200-1796161505.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 04_split_ecu_safety/logs/sh_H3_RepoHandleUnique.cgroup
+systemd_cpu_time: 1min 4.300s
+ghc_total_memory_mib: 1063
+ghc_gc_elapsed_sec: 3.613
+ghc_mut_elapsed_sec: 19.625
+ghc_productivity_pct: 88.9
+ghc_heap_exhausted: no
+cpu_user_sec: 62.96
+cpu_sys_sec: 0.94
+cpu_percent: 273
+major_page_faults: 0
+minor_page_faults: 305877
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T21:45:05Z
+finished_utc: 2026-12-01T21:45:28Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

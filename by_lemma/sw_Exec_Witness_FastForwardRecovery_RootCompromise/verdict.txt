@@ -1,0 +1,63 @@
+run_id: sw_Exec_Witness_FastForwardRecovery_RootCompromise
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_Witness_FastForwardRecovery_RootCompromise
+quantifier: exists-trace
+verdict: verified
+steps: 61
+exit_code: 0
+systemd_result: success
+wall_sec: 198.09
+max_rss_mib: 2087.5
+cgroup_peak_mib: 2087.1
+ghc_max_residency_mib: 684.2
+spthy: 04_split_ecu_safety/spthy/sw_Exec_Witness_FastForwardRecovery_RootCompromise.spthy
+dot: 04_split_ecu_safety/dot/sw_Exec_Witness_FastForwardRecovery_RootCompromise.dot
+json: 04_split_ecu_safety/json/sw_Exec_Witness_FastForwardRecovery_RootCompromise.json
+out: 04_split_ecu_safety/logs/sw_Exec_Witness_FastForwardRecovery_RootCompromise.out
+err: 04_split_ecu_safety/logs/sw_Exec_Witness_FastForwardRecovery_RootCompromise.err
+time: 04_split_ecu_safety/logs/sw_Exec_Witness_FastForwardRecovery_RootCompromise.time
+systemd: 04_split_ecu_safety/logs/sw_Exec_Witness_FastForwardRecovery_RootCompromise.systemd
+summary_line: Exec_Witness_FastForwardRecovery_RootCompromise (exists-trace): verified (61 steps)
+expected: verified: rule witness / non-vacuity on the split-ECU rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 197.65
+runner_mode: systemd
+systemd_unit: uptane3-sw_Exec_Witness_FastForwardRecovery_RootCompromise-977200-1796159572.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 04_split_ecu_safety/logs/sw_Exec_Witness_FastForwardRecovery_RootCompromise.cgroup
+systemd_cpu_time: 4min 747ms
+ghc_total_memory_mib: 2063
+ghc_gc_elapsed_sec: 10.509
+ghc_mut_elapsed_sec: 187.441
+ghc_productivity_pct: 91.4
+ghc_heap_exhausted: no
+cpu_user_sec: 237.49
+cpu_sys_sec: 2.44
+cpu_percent: 121
+major_page_faults: 0
+minor_page_faults: 661152
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T21:12:52Z
+finished_utc: 2026-12-01T21:16:10Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

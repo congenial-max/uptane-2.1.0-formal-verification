@@ -1,0 +1,63 @@
+run_id: f_H5_CycleOrigin
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: H5_CycleOrigin
+quantifier: all-traces
+verdict: verified
+steps: 326
+exit_code: 0
+systemd_result: success
+wall_sec: 30.45
+max_rss_mib: 1446.3
+cgroup_peak_mib: 1452.5
+ghc_max_residency_mib: 458.2
+spthy: 05_fidelity_fixes/spthy/f_H5_CycleOrigin.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_H5_CycleOrigin.json
+out: 05_fidelity_fixes/logs/f_H5_CycleOrigin.out
+err: 05_fidelity_fixes/logs/f_H5_CycleOrigin.err
+time: 05_fidelity_fixes/logs/f_H5_CycleOrigin.time
+systemd: 05_fidelity_fixes/logs/f_H5_CycleOrigin.systemd
+summary_line: H5_CycleOrigin (all-traces): verified (326 steps)
+expected: verified: helper, re-proved on the fidelity model [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 29.99
+runner_mode: systemd
+systemd_unit: uptane3-f_H5_CycleOrigin-977200-1796207205.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 05_fidelity_fixes/logs/f_H5_CycleOrigin.cgroup
+systemd_cpu_time: 1min 20.529s
+ghc_total_memory_mib: 1422
+ghc_gc_elapsed_sec: 5.289
+ghc_mut_elapsed_sec: 24.976
+ghc_productivity_pct: 86.5
+ghc_heap_exhausted: no
+cpu_user_sec: 78.32
+cpu_sys_sec: 1.77
+cpu_percent: 263
+major_page_faults: 0
+minor_page_faults: 527085
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T10:26:45Z
+finished_utc: 2026-12-02T10:27:16Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

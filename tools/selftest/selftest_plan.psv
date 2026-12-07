@@ -1,0 +1,27 @@
+# Plan used by the self-test only (25 runs on the original model; the fake prover answers them).
+# h50-h52 exercise PROOF_STATUS.md: CONDITIONAL (a reused lemma has no verdict) and VOID (a reused lemma is falsified).
+h01_wf_base|01_hygiene|wf|uptane_2_1_0_base.spthy||-|-||wf_ok|no warning
+h02_wf_base_NO_REPO_BOUND|01_hygiene|wf|uptane_2_1_0_base.spthy|NO_REPO_BOUND|-|-||wf_ok|no warning
+h03_wf_no_derivcheck|01_hygiene|wf|uptane_2_1_0_no_derivcheck.spthy||-|-||wf_derivcheck_only:E0,E1,E2,G0,G1|derivation-check findings only for E0 E1 E2 G0 G1
+h04_pre_base|01_hygiene|pre|uptane_2_1_0_base.spthy||-|-||complete|deconstructions complete
+h05_pre_base_NO_REPO_BOUND|01_hygiene|pre|uptane_2_1_0_base.spthy|NO_REPO_BOUND|-|-||complete|deconstructions complete
+h10_Aux_TimeKeySecrecy|01_hygiene|prove|uptane_2_1_0_base.spthy||Aux_TimeKeySecrecy|all-traces||verified|verified
+h11_Aux_RepoKeySecrecy|01_hygiene|prove|uptane_2_1_0_base.spthy||Aux_RepoKeySecrecy|all-traces||verified|verified
+h12_Aux_DelegKeySecrecy|01_hygiene|prove|uptane_2_1_0_base.spthy||Aux_DelegKeySecrecy|all-traces||verified|verified
+h13_Aux_EcuKeySecrecy|01_hygiene|prove|uptane_2_1_0_base.spthy||Aux_EcuKeySecrecy|all-traces||verified|verified
+h20_Aux_TimeKeySecrecy_NO_REPO_BOUND|01_hygiene|prove|uptane_2_1_0_base.spthy|NO_REPO_BOUND|Aux_TimeKeySecrecy|all-traces||verified|verified
+h21_Aux_RepoKeySecrecy_NO_REPO_BOUND|01_hygiene|prove|uptane_2_1_0_base.spthy|NO_REPO_BOUND|Aux_RepoKeySecrecy|all-traces||verified|verified
+h22_Aux_DelegKeySecrecy_NO_REPO_BOUND|01_hygiene|prove|uptane_2_1_0_base.spthy|NO_REPO_BOUND|Aux_DelegKeySecrecy|all-traces||verified|verified
+h23_Aux_EcuKeySecrecy_NO_REPO_BOUND|01_hygiene|prove|uptane_2_1_0_base.spthy|NO_REPO_BOUND|Aux_EcuKeySecrecy|all-traces||verified|verified
+h30_Sec_ImageConfidentiality|01_hygiene|prove|uptane_2_1_0_base.spthy||Sec_ImageConfidentiality|all-traces||verified|verified
+h40_bound22_seqdfs_Sec_DirectorControlsPartial|01_hygiene|prove|uptane_2_1_0_base.spthy||Sec_DirectorControlsPartial|all-traces|--bound=22 --stop-on-trace=SEQDFS|falsified|falsified
+h41_bound22_dfs_Sec_DirectorControlsPartial|01_hygiene|prove|uptane_2_1_0_base.spthy||Sec_DirectorControlsPartial|all-traces|--bound=22|falsified|falsified
+h50_Sec_ImageConfidentiality_NO_REPO_BOUND|01_hygiene|prove|uptane_2_1_0_base.spthy|NO_REPO_BOUND|Sec_ImageConfidentiality|all-traces||verified|verified
+h51_nd_Aux_TimeKeySecrecy|01_hygiene|prove|uptane_2_1_0_no_derivcheck.spthy||Aux_TimeKeySecrecy|all-traces||any|self-test only: the fake prover reports falsified
+h52_nd_Sec_ImageConfidentiality|01_hygiene|prove|uptane_2_1_0_no_derivcheck.spthy||Sec_ImageConfidentiality|all-traces||verified|verified
+w01_Exec_FullUpdate|02_rule_witnesses|prove|uptane_2_1_0_base.spthy||Exec_FullUpdate|exists-trace|--stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py|verified|verified
+w02_Exec_PartialUpdate|02_rule_witnesses|prove|uptane_2_1_0_base.spthy||Exec_PartialUpdate|exists-trace|--stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py|verified|verified
+w03_Exec_Delegation|02_rule_witnesses|prove|uptane_2_1_0_base.spthy||Exec_Delegation|exists-trace|--stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py|verified|verified
+w04_Exec_MultiRoleDelegation|02_rule_witnesses|prove|uptane_2_1_0_base.spthy||Exec_MultiRoleDelegation|exists-trace|--stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py|verified|verified
+w05_Exec_Encrypted|02_rule_witnesses|prove|uptane_2_1_0_base.spthy||Exec_Encrypted|exists-trace|--stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py|verified|verified
+w06_Exec_FastForwardRecovery|02_rule_witnesses|prove|uptane_2_1_0_base.spthy||Exec_FastForwardRecovery|exists-trace|--stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py|verified|verified

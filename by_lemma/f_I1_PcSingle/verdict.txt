@@ -1,0 +1,63 @@
+run_id: f_I1_PcSingle
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: I1_PcSingle
+quantifier: all-traces
+verdict: verified
+steps: 4
+exit_code: 0
+systemd_result: success
+wall_sec: 22.67
+max_rss_mib: 1065.2
+cgroup_peak_mib: 1058.0
+ghc_max_residency_mib: 303.7
+spthy: 05_fidelity_fixes/spthy/f_I1_PcSingle.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_I1_PcSingle.json
+out: 05_fidelity_fixes/logs/f_I1_PcSingle.out
+err: 05_fidelity_fixes/logs/f_I1_PcSingle.err
+time: 05_fidelity_fixes/logs/f_I1_PcSingle.time
+systemd: 05_fidelity_fixes/logs/f_I1_PcSingle.systemd
+summary_line: I1_PcSingle (all-traces): verified (4 steps)
+expected: verified: refactoring invariant I1, proved for the fidelity model's stores (round 4, finding C5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 22.36
+runner_mode: systemd
+systemd_unit: uptane3-f_I1_PcSingle-977200-1796207507.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/f_I1_PcSingle.cgroup
+systemd_cpu_time: 1min 4.174s
+ghc_total_memory_mib: 1041
+ghc_gc_elapsed_sec: 3.607
+ghc_mut_elapsed_sec: 18.968
+ghc_productivity_pct: 89.0
+ghc_heap_exhausted: no
+cpu_user_sec: 62.94
+cpu_sys_sec: 0.82
+cpu_percent: 281
+major_page_faults: 0
+minor_page_faults: 274045
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T10:31:47Z
+finished_utc: 2026-12-02T10:32:10Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

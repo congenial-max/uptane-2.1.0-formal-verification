@@ -1,0 +1,63 @@
+run_id: w26_Exec_Witness_J11_MultiRoleThr1SecondRole
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Exec_Witness_J11_MultiRoleThr1SecondRole
+quantifier: exists-trace
+verdict: verified
+steps: 98
+exit_code: 0
+systemd_result: success
+wall_sec: 822.57
+max_rss_mib: 3647.5
+cgroup_peak_mib: 3658.9
+ghc_max_residency_mib: 1181.9
+spthy: 02_rule_witnesses/spthy/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.spthy
+dot: 02_rule_witnesses/dot/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.dot
+json: 02_rule_witnesses/json/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.json
+out: 02_rule_witnesses/logs/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.out
+err: 02_rule_witnesses/logs/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.err
+time: 02_rule_witnesses/logs/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.time
+systemd: 02_rule_witnesses/logs/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.systemd
+summary_line: Exec_Witness_J11_MultiRoleThr1SecondRole (exists-trace): verified (98 steps)
+expected: verified: witness for rule J11 [authoring sandbox: verified, 98 steps, 1165 s, 2525 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 821.88
+runner_mode: systemd
+systemd_unit: uptane3-w26_Exec_Witness_J11_MultiRoleThr1SecondRole-977200-1796085396.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 02_rule_witnesses/logs/w26_Exec_Witness_J11_MultiRoleThr1SecondRole.cgroup
+systemd_cpu_time: 14min 33.261s
+ghc_total_memory_mib: 3623
+ghc_gc_elapsed_sec: 23.868
+ghc_mut_elapsed_sec: 798.417
+ghc_productivity_pct: 94.6
+ghc_heap_exhausted: no
+cpu_user_sec: 865.84
+cpu_sys_sec: 6.88
+cpu_percent: 106
+major_page_faults: 0
+minor_page_faults: 1755196
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T00:36:36Z
+finished_utc: 2026-12-01T00:50:19Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

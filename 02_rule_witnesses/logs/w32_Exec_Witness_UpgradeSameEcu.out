@@ -1,0 +1,40 @@
+
+==============================================================================
+summary of summaries:
+
+analyzed: uptane_2_1_0_guided_traces.spthy
+
+  output:          <ARCHIVE_ROOT>/02_rule_witnesses/spthy/w32_Exec_Witness_UpgradeSameEcu.spthy
+  processing time: 503.94s
+  
+  Exec_FullUpdate (exists-trace): analysis incomplete (1 steps)
+  Exec_PartialUpdate (exists-trace): analysis incomplete (1 steps)
+  Exec_Delegation (exists-trace): analysis incomplete (1 steps)
+  Exec_MultiRoleDelegation (exists-trace): analysis incomplete (1 steps)
+  Exec_Encrypted (exists-trace): analysis incomplete (1 steps)
+  Exec_FastForwardRecovery (exists-trace): analysis incomplete (1 steps)
+  Attack_Freeze_CachedImageSnapshot_Guided (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H16_ImageSnapshotReplaced_Guided (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_TwoInstallsSameEcu (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_UpgradeSameEcu (exists-trace): verified (81 steps)
+  Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest (exists-trace): analysis incomplete (1 steps)
+  Aux_TimeKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Aux_RepoKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Aux_DelegKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Aux_EcuKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Sec_InstallIntegrity (all-traces): analysis incomplete (1 steps)
+  Sec_CompromiseResilience (all-traces): analysis incomplete (1 steps)
+  Sec_NoRollback (all-traces): analysis incomplete (1 steps)
+  Sec_NoImageRollback (all-traces): analysis incomplete (1 steps)
+  Sec_NoFreeze (all-traces): analysis incomplete (1 steps)
+  Sec_NoFreeze_CheckedInCycle (all-traces): analysis incomplete (1 steps)
+  Sec_NoMixAndMatch (all-traces): analysis incomplete (1 steps)
+  Obs_DirectorSnapshotVehicleBinding (all-traces): analysis incomplete (1 steps)
+  Sec_DirectorControlsPartial (all-traces): analysis incomplete (1 steps)
+  Sec_DirectorControlsPartial_HonestDirector (all-traces): analysis incomplete (1 steps)
+  Sec_FastForwardRecovery (all-traces): analysis incomplete (1 steps)
+  Sec_ImageConfidentiality (all-traces): analysis incomplete (1 steps)
+  Sec_VersionReportAuthenticity (all-traces): analysis incomplete (1 steps)
+  Sec_PrimaryForwardIntegrity (all-traces): analysis incomplete (1 steps)
+
+==============================================================================

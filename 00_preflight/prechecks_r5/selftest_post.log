@@ -1,0 +1,98 @@
+selftest: package copy in /tmp/uptane5-selftest.cckJzg/pkg
+== invocation 1: full plan with the fake prover
+  ok    runner exit status is 0
+   run mode on this host: systemd
+  ok    environment.txt written
+  ok    smoke check symenc passes
+  ok    smoke check naturals passes
+  ok    binary hashes recorded
+  ok    cgroup probe saw MemoryMax=1G inside the unit
+  ok    systemd result captured
+  ok    kernel cgroup record written from inside the unit
+  ok    the unit's own cgroup shows MemoryMax=1G
+  ok    the unit's own cgroup shows MemorySwapMax=0
+  ok    peak memory taken from the kernel's memory.peak
+  ok    25 verdict records
+  ok    verified is read from the summary line
+  ok    step count parsed
+  ok    exit code 0
+  ok    GHC maximum residency parsed from +RTS -s
+  ok    max RSS parsed from the time file
+  ok    assessment as-expected
+  ok    relative path to the output theory
+  ok    defines recorded
+  ok    -D flag passed to the prover
+  ok    prove runs disable the derivation check and carry the RTS flags
+  ok    well-formedness runs use the long derivation check
+  ok    Exec runs carry the oracle flags
+  ok    working directory is models/
+  ok    falsified is read from the summary line
+  ok    quantifier recorded
+  ok    time-out gives no verdict
+  ok    time-out exit code 124
+  ok    time-out is not counted as a deviation
+  ok    analysis incomplete gives no verdict
+  ok    prover error gives no verdict
+  ok    GHC heap limit recognised
+  ok    GHC heap limit exit code 251
+  ok    SIGKILL gives no verdict
+  ok    SIGKILL exit code 137
+  ok    well-formedness success read from the theory footer
+  ok    derivation-check findings reported
+  ok    flagged rules extracted
+  ok    findings confined to the five annotated rules are as expected
+  ok    precomputation result parsed
+  ok    source count parsed
+  ok    output theory in <track>/spthy
+  ok    trace graph in <track>/dot
+  ok    JSON trace in <track>/json
+  ok    time file in <track>/logs
+  ok    trace graph rendered to SVG
+  ok    trace graph rendered to PNG
+  ok    by_lemma holds verdict.txt files only
+  ok    25 live rows in SUMMARY.txt
+  ok    final block in SUMMARY.txt
+  ok    five runs without a verdict listed
+  ok    no deviation reported
+  ok    VERDICTS_TABLE.md written
+  ok    PROOF_STATUS.md written
+  ok    a verified lemma whose four reused lemmas are verified is PROVED
+  ok    a counterexample found by a bounded search counts
+  ok    a bounded search without a counterexample is not a proof attempt
+  ok    verified on top of unproved reuse lemmas is CONDITIONAL, and the open lemmas are named
+  ok    status is per -D configuration
+  ok    verified on top of a falsified reuse lemma is VOID
+  ok    a falsified helper is reported as such
+  ok    proof status block in SUMMARY.txt
+  ok    VOID result is flagged in SUMMARY.txt
+  ok    falsified helper is flagged in SUMMARY.txt
+  ok    coverage counts rule instances of verified exists-trace runs only
+  ok    counterexample rules are listed separately
+  ok    76 rules found in the model
+  ok    SHA256SUMS written
+  ok    SHA256SUMS verifies
+  ok    RESULTS_SUMMARY.md written
+  ok    the campaign.log snapshot is in SHA256SUMS
+  ok    the live campaign.log is not in SHA256SUMS
+  ok    VERDICTS_TABLE.md has the cgroup-ceiling column
+  ok    verdict.txt records whether the cgroup ceiling was reached
+  ok    PROOF_STATUS.md counts every (lemma, configuration) row
+== invocation 2: resume
+  ok    resume exit status is 0
+  ok    resume re-runs only the three runs that neither finished nor hit a cap
+  ok    completed runs are skipped
+  ok    capped runs are not repeated by default
+  ok    a crashed run is repeated
+  ok    exactly one final block after resume
+  ok    still 25 verdict records
+== invocation 3: RETRY_NO_VERDICT=1 with a larger time cap, one run
+  ok    selective retry exit status is 0
+  ok    ONLY restricts the plan to one run
+  ok    the retried run now has a verdict
+== other entry points
+  ok    --list prints 25 runs
+  ok    --reports-only works
+  ok    --list --include-optional adds the optional plan
+  ok    GHC_HEAP above 80 % of MEM_MAX is refused
+
+selftest: 90 checks passed, 0 failed (run mode: systemd)

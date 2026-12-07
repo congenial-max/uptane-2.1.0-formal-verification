@@ -1,0 +1,63 @@
+run_id: sh_H2_ImgSnapshotStore
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: H2_ImgSnapshotStore
+quantifier: all-traces
+verdict: verified
+steps: 169
+exit_code: 0
+systemd_result: success
+wall_sec: 46.45
+max_rss_mib: 1561.2
+cgroup_peak_mib: 1561.2
+ghc_max_residency_mib: 450.3
+spthy: 04_split_ecu_safety/spthy/sh_H2_ImgSnapshotStore.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sh_H2_ImgSnapshotStore.json
+out: 04_split_ecu_safety/logs/sh_H2_ImgSnapshotStore.out
+err: 04_split_ecu_safety/logs/sh_H2_ImgSnapshotStore.err
+time: 04_split_ecu_safety/logs/sh_H2_ImgSnapshotStore.time
+systemd: 04_split_ecu_safety/logs/sh_H2_ImgSnapshotStore.systemd
+summary_line: H2_ImgSnapshotStore (all-traces): verified (169 steps)
+expected: verified: helper (H2) [authoring sandbox: verified, 169 steps, 152 s, 1525 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 46.0
+runner_mode: systemd
+systemd_unit: uptane3-sh_H2_ImgSnapshotStore-977200-1796161722.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 04_split_ecu_safety/logs/sh_H2_ImgSnapshotStore.cgroup
+systemd_cpu_time: 1min 52.876s
+ghc_total_memory_mib: 1537
+ghc_gc_elapsed_sec: 8.136
+ghc_mut_elapsed_sec: 38.179
+ghc_productivity_pct: 85.5
+ghc_heap_exhausted: no
+cpu_user_sec: 110.08
+cpu_sys_sec: 2.01
+cpu_percent: 241
+major_page_faults: 0
+minor_page_faults: 530343
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T21:48:42Z
+finished_utc: 2026-12-01T21:49:29Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

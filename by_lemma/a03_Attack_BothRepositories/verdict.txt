@@ -1,0 +1,63 @@
+run_id: a03_Attack_BothRepositories
+track: 03_attacks
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: NO_REPO_BOUND
+lemma: Attack_BothRepositories
+quantifier: exists-trace
+verdict: verified
+steps: 70
+exit_code: 0
+systemd_result: success
+wall_sec: 649.53
+max_rss_mib: 4723.9
+cgroup_peak_mib: 4733.7
+ghc_max_residency_mib: 1739.6
+spthy: 03_attacks/spthy/a03_Attack_BothRepositories.spthy
+dot: 03_attacks/dot/a03_Attack_BothRepositories.dot
+json: 03_attacks/json/a03_Attack_BothRepositories.json
+out: 03_attacks/logs/a03_Attack_BothRepositories.out
+err: 03_attacks/logs/a03_Attack_BothRepositories.err
+time: 03_attacks/logs/a03_Attack_BothRepositories.time
+systemd: 03_attacks/logs/a03_Attack_BothRepositories.systemd
+summary_line: Attack_BothRepositories (exists-trace): verified (70 steps)
+expected: verified: refutes Sec_CompromiseResilience without Bound_OneRepository [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 648.53
+runner_mode: systemd
+systemd_unit: uptane3-a03_Attack_BothRepositories-977200-1796098464.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 03_attacks/logs/a03_Attack_BothRepositories.cgroup
+systemd_cpu_time: 11min 42.551s
+ghc_total_memory_mib: 4699
+ghc_gc_elapsed_sec: 25.768
+ghc_mut_elapsed_sec: 623.306
+ghc_productivity_pct: 92.6
+ghc_heap_exhausted: no
+cpu_user_sec: 692.04
+cpu_sys_sec: 10.01
+cpu_percent: 108
+major_page_faults: 0
+minor_page_faults: 2606832
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T04:14:24Z
+finished_utc: 2026-12-01T04:25:13Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

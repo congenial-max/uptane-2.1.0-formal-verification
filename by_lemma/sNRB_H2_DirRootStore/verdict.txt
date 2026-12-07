@@ -1,0 +1,63 @@
+run_id: sNRB_H2_DirRootStore
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: NO_REPO_BOUND
+lemma: H2_DirRootStore
+quantifier: all-traces
+verdict: verified
+steps: 63
+exit_code: 0
+systemd_result: success
+wall_sec: 23.86
+max_rss_mib: 1094.1
+cgroup_peak_mib: 1162.3
+ghc_max_residency_mib: 315.3
+spthy: 04_split_ecu_safety/spthy/sNRB_H2_DirRootStore.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sNRB_H2_DirRootStore.json
+out: 04_split_ecu_safety/logs/sNRB_H2_DirRootStore.out
+err: 04_split_ecu_safety/logs/sNRB_H2_DirRootStore.err
+time: 04_split_ecu_safety/logs/sNRB_H2_DirRootStore.time
+systemd: 04_split_ecu_safety/logs/sNRB_H2_DirRootStore.systemd
+summary_line: H2_DirRootStore (all-traces): verified (63 steps)
+expected: verified: helper under -D=NO_REPO_BOUND (round 5, R4-m1) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.51
+runner_mode: systemd
+systemd_unit: uptane3-sNRB_H2_DirRootStore-977200-1796164580.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sNRB_H2_DirRootStore.cgroup
+systemd_cpu_time: 1min 5.355s
+ghc_total_memory_mib: 1070
+ghc_gc_elapsed_sec: 3.713
+ghc_mut_elapsed_sec: 20.046
+ghc_productivity_pct: 88.7
+ghc_heap_exhausted: no
+cpu_user_sec: 63.79
+cpu_sys_sec: 1.09
+cpu_percent: 271
+major_page_faults: 0
+minor_page_faults: 322684
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T22:36:20Z
+finished_utc: 2026-12-01T22:36:44Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

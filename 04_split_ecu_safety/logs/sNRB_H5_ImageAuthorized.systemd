@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T22:41:53Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=H5_ImageAuthorized --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py -D=NO_REPO_BOUND --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sNRB_H5_ImageAuthorized.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sNRB_H5_ImageAuthorized.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sNRB_H5_ImageAuthorized.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sNRB_H5_ImageAuthorized-977200-1796164913.service
+Running as unit: uptane3-sNRB_H5_ImageAuthorized-977200-1796164913.service; invocation ID: ced79949979e42eab2c37bf9f69704a9
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 16min 45.759s
+CPU time consumed: 31min 51.473s
+Memory peak: 512.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T22:58:38Z
+runner_exit_code: 0

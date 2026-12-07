@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T20:13:50Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=H2_DirRootStore --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sTB_H2_DirRootStore.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sTB_H2_DirRootStore.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sTB_H2_DirRootStore.json uptane_2_1_0_split_ecu_targets_binding.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sTB_H2_DirRootStore-1135834-1796242430.service
+Running as unit: uptane3-sTB_H2_DirRootStore-1135834-1796242430.service; invocation ID: 43dd209a1a4f4adfbed3a6848b45e0fb
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 25.351s
+CPU time consumed: 1min 9.105s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T20:14:15Z
+runner_exit_code: 0

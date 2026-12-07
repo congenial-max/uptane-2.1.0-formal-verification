@@ -1,0 +1,61 @@
+
+==============================================================================
+summary of summaries:
+
+analyzed: uptane_2_1_0_attacks_and_witnesses.spthy
+
+  output:          <ARCHIVE_ROOT>/02_rule_witnesses/spthy/w12_Exec_Witness_E2_DelegationsOnlyTargets.spthy
+  processing time: 18.03s
+  
+  Exec_FullUpdate (exists-trace): analysis incomplete (1 steps)
+  Exec_PartialUpdate (exists-trace): analysis incomplete (1 steps)
+  Exec_Delegation (exists-trace): analysis incomplete (1 steps)
+  Exec_MultiRoleDelegation (exists-trace): analysis incomplete (1 steps)
+  Exec_Encrypted (exists-trace): analysis incomplete (1 steps)
+  Exec_FastForwardRecovery (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_A1_ClockTick (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_X0_RootRotationKeepTsSn (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_E2_DelegationsOnlyTargets (exists-trace): verified (7 steps)
+  Exec_Witness_Y1_DelegatedKeyCompromise (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_Y2_ImageRepoStorageLeak (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_Y3_DirectorStorageLeak (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_Y4_EcuCompromise (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_G0_PrimaryStoresReport (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_K10_SecondaryReport (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H03_DirRootUpdateKeepTsSn (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H10_EmptyDirectorTargets (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H12_ImgRootUpdateKeepTsSn (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H13_ImgRootUpdateRotateTsSn (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_J07_DelegationMissNonTerminating (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_J08_DelegationMissTerminating (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_J10_MultiRoleThr1FirstRole (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_J11_MultiRoleThr1SecondRole (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_K05_FullSecondaryEncryptedInstall (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H17_ImageSnapshotUnchanged (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H16_ImageSnapshotReplaced (exists-trace): analysis incomplete (1 steps)
+  Exec_Witness_H07_DirectorSnapshotUnchanged (exists-trace): analysis incomplete (1 steps)
+  Attack_Freeze_CachedImageSnapshot (exists-trace): analysis incomplete (1 steps)
+  Attack_CrossVehicle_DirectorSnapshot (exists-trace): analysis incomplete (1 steps)
+  Attack_StaleTime_Freeze (exists-trace): analysis incomplete (1 steps)
+  Attack_CrossVehicle_EmptyDirectorTargets (exists-trace): analysis incomplete (1 steps)
+  Attack_PartialInstall_DirectorCompromise (exists-trace): analysis incomplete (1 steps)
+  Aux_TimeKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Aux_RepoKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Aux_DelegKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Aux_EcuKeySecrecy (all-traces): analysis incomplete (1 steps)
+  Sec_InstallIntegrity (all-traces): analysis incomplete (1 steps)
+  Sec_CompromiseResilience (all-traces): analysis incomplete (1 steps)
+  Sec_NoRollback (all-traces): analysis incomplete (1 steps)
+  Sec_NoImageRollback (all-traces): analysis incomplete (1 steps)
+  Sec_NoFreeze (all-traces): analysis incomplete (1 steps)
+  Sec_NoFreeze_CheckedInCycle (all-traces): analysis incomplete (1 steps)
+  Sec_NoMixAndMatch (all-traces): analysis incomplete (1 steps)
+  Obs_DirectorSnapshotVehicleBinding (all-traces): analysis incomplete (1 steps)
+  Sec_DirectorControlsPartial (all-traces): analysis incomplete (1 steps)
+  Sec_DirectorControlsPartial_HonestDirector (all-traces): analysis incomplete (1 steps)
+  Sec_FastForwardRecovery (all-traces): analysis incomplete (1 steps)
+  Sec_ImageConfidentiality (all-traces): analysis incomplete (1 steps)
+  Sec_VersionReportAuthenticity (all-traces): analysis incomplete (1 steps)
+  Sec_PrimaryForwardIntegrity (all-traces): analysis incomplete (1 steps)
+
+==============================================================================

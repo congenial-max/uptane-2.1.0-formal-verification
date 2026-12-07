@@ -1,0 +1,63 @@
+run_id: f_Exec_Witness_Y1_DelegatedKeyCompromise
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Exec_Witness_Y1_DelegatedKeyCompromise
+quantifier: exists-trace
+verdict: verified
+steps: 5
+exit_code: 0
+systemd_result: success
+wall_sec: 23.43
+max_rss_mib: 1125.8
+cgroup_peak_mib: 1125.2
+ghc_max_residency_mib: 324.0
+spthy: 05_fidelity_fixes/spthy/f_Exec_Witness_Y1_DelegatedKeyCompromise.spthy
+dot: 05_fidelity_fixes/dot/f_Exec_Witness_Y1_DelegatedKeyCompromise.dot
+json: 05_fidelity_fixes/json/f_Exec_Witness_Y1_DelegatedKeyCompromise.json
+out: 05_fidelity_fixes/logs/f_Exec_Witness_Y1_DelegatedKeyCompromise.out
+err: 05_fidelity_fixes/logs/f_Exec_Witness_Y1_DelegatedKeyCompromise.err
+time: 05_fidelity_fixes/logs/f_Exec_Witness_Y1_DelegatedKeyCompromise.time
+systemd: 05_fidelity_fixes/logs/f_Exec_Witness_Y1_DelegatedKeyCompromise.systemd
+summary_line: Exec_Witness_Y1_DelegatedKeyCompromise (exists-trace): verified (5 steps)
+expected: verified: rule witness / non-vacuity on the fidelity rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.09
+runner_mode: systemd
+systemd_unit: uptane3-f_Exec_Witness_Y1_DelegatedKeyCompromise-977200-1796175120.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 05_fidelity_fixes/logs/f_Exec_Witness_Y1_DelegatedKeyCompromise.cgroup
+systemd_cpu_time: 1min 3.749s
+ghc_total_memory_mib: 1102
+ghc_gc_elapsed_sec: 3.565
+ghc_mut_elapsed_sec: 19.759
+ghc_productivity_pct: 89.0
+ghc_heap_exhausted: no
+cpu_user_sec: 62.47
+cpu_sys_sec: 0.87
+cpu_percent: 270
+major_page_faults: 0
+minor_page_faults: 302758
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T01:32:00Z
+finished_utc: 2026-12-02T01:32:24Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T00:50:24Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Exec_Witness_K05_FullSecondaryEncryptedInstall --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/02_rule_witnesses/spthy/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.spthy --output-dot=<ARCHIVE_ROOT>/02_rule_witnesses/dot/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.dot --output-json=<ARCHIVE_ROOT>/02_rule_witnesses/json/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.json uptane_2_1_0_attacks_and_witnesses.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-w27_Exec_Witness_K05_FullSecondaryEncryptedInstall-977200-1796086224.service
+Running as unit: uptane3-w27_Exec_Witness_K05_FullSecondaryEncryptedInstall-977200-1796086224.service; invocation ID: 9ae02b84b5214c6f8a0df94842ce9fa3
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 18min 13.256s
+CPU time consumed: 19min 5.926s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T01:08:37Z
+runner_exit_code: 0

@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=Exec_FastForwardRecovery --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/s06_Exec_FastForwardRecovery.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/s06_Exec_FastForwardRecovery.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/s06_Exec_FastForwardRecovery.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 374.82
+	System time (seconds): 2.74
+	Percent of CPU this job got: 112%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:34.13
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2289464
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 788913
+	Voluntary context switches: 71784
+	Involuntary context switches: 3583
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 12488
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

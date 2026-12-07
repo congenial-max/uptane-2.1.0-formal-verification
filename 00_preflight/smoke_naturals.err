@@ -1,0 +1,7 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory NaturalsExample] Theory loaded
+[Theory NaturalsExample] Theory translated
+[Theory NaturalsExample] Theory closed
+[Saturating Sources] Done

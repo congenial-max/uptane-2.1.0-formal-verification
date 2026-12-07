@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-11-30T22:41:22Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --precompute-only --open-chains=20 --derivcheck-timeout=0 -D=OMIT_RELEASE_COUNTER_CHECK uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-h29_pre_fidelity_OMIT_RELEASE_COUNTER_CHECK-977200-1796078482.service
+Running as unit: uptane3-h29_pre_fidelity_OMIT_RELEASE_COUNTER_CHECK-977200-1796078482.service; invocation ID: ae888196183e4009941239a0a9ef7fc1
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 22.081s
+CPU time consumed: 1min 2.775s
+Memory peak: 512.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-11-30T22:41:44Z
+runner_exit_code: 0

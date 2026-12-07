@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T03:30:25Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Attack_CrossVehicle_DirectorSnapshot --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/03_attacks/spthy/a02_Attack_CrossVehicle_DirectorSnapshot.spthy --output-dot=<ARCHIVE_ROOT>/03_attacks/dot/a02_Attack_CrossVehicle_DirectorSnapshot.dot --output-json=<ARCHIVE_ROOT>/03_attacks/json/a02_Attack_CrossVehicle_DirectorSnapshot.json uptane_2_1_0_attacks_and_witnesses.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-a02_Attack_CrossVehicle_DirectorSnapshot-977200-1796095825.service
+Running as unit: uptane3-a02_Attack_CrossVehicle_DirectorSnapshot-977200-1796095825.service; invocation ID: 5a5f47ba61ae4e688f32a980ba75363a
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 43min 52.390s
+CPU time consumed: 45min 16.570s
+Memory peak: 1016.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T04:14:17Z
+runner_exit_code: 0

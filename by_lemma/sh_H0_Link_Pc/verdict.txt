@@ -1,0 +1,63 @@
+run_id: sh_H0_Link_Pc
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: H0_Link_Pc
+quantifier: all-traces
+verdict: verified
+steps: 19153
+exit_code: 0
+systemd_result: success
+wall_sec: 204.3
+max_rss_mib: 17966.3
+cgroup_peak_mib: 18004.7
+ghc_max_residency_mib: 8303.9
+spthy: 04_split_ecu_safety/spthy/sh_H0_Link_Pc.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sh_H0_Link_Pc.json
+out: 04_split_ecu_safety/logs/sh_H0_Link_Pc.out
+err: 04_split_ecu_safety/logs/sh_H0_Link_Pc.err
+time: 04_split_ecu_safety/logs/sh_H0_Link_Pc.time
+systemd: 04_split_ecu_safety/logs/sh_H0_Link_Pc.systemd
+summary_line: H0_Link_Pc (all-traces): verified (19153 steps)
+expected: verified: helper (H0) [authoring sandbox: no verdict under its caps (2 CPUs, 6 GiB), stopped after 343 s at 2263 MiB; says nothing about the lemma]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 201.36
+runner_mode: systemd
+systemd_unit: uptane3-sh_H0_Link_Pc-977200-1796159970.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sh_H0_Link_Pc.cgroup
+systemd_cpu_time: 8min 35.002s
+ghc_total_memory_mib: 17941
+ghc_gc_elapsed_sec: 51.686
+ghc_mut_elapsed_sec: 151.431
+ghc_productivity_pct: 79.5
+ghc_heap_exhausted: no
+cpu_user_sec: 498.57
+cpu_sys_sec: 16.02
+cpu_percent: 251
+major_page_faults: 0
+minor_page_faults: 5696432
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T21:19:30Z
+finished_utc: 2026-12-01T21:22:55Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

@@ -1,0 +1,41 @@
+PROOF RE-CHECK REPORT (oracle-free, round 5 / R4-m7)
+generated_utc: 2026-12-06T21:15:45Z
+root: <ARCHIVE_ROOT>
+tamarin: <HOME>/.local/bin/tamarin-prover
+filter_max_rss_mib: 4096.0
+caps: timeout=600s ghc_heap=3G threads=4 systemd_mem_max=4G
+memory_probe: time=/usr/bin/time cgroup=kernel memory.peak via unit_exec.sh; PEAK_MIB=max(RSS_MIB, CGROUP_MIB)
+
+RUN_ID                                           STATUS     VERDICT    STEPS      ORIG_ST    WALL_S     PEAK_MIB    RSS_MIB CGROUP_MIB NOTE
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+fF_Sec_NoFreeze_WallClock                        PASS       verified   35         35            18.9s     1305.7     1305.7     1299.1 
+fS_Sec_CompromiseResilience_TopLevelOrDisjointSupplier PASS       verified   35         35            14.7s     1153.9     1153.9     1146.8 
+f_Sec_DirectorEmptyTargetsVehicleBinding         PASS       verified   377        377           72.8s     1799.8     1799.8     1793.1 
+f_Sec_DirectorTargetsVehicleBinding              PASS       verified   325        325           73.0s     2136.5     2136.5     2131.4 
+f_Sec_FastForwardRecovery                        PASS       verified   104        104           15.9s     1514.5     1514.5     1508.9 
+f_Sec_NoMixAndMatch_JointTargets                 PASS       verified   14         14            14.3s     1404.8     1404.8     1398.3 
+h60_Sec_ImageConfidentiality                     PASS       verified   10         10            12.5s      946.1      946.1      937.6 
+s200_Sec_InstallIntegrity                        PASS       verified   62         62            15.0s     1420.5     1420.5     1414.2 
+s201_Sec_CompromiseResilience                    PASS       verified   31         31            14.2s     1133.5     1133.5     1126.3 
+s202_Sec_NoRollback                              PASS       verified   330        330           18.6s     1245.5     1245.5     1238.6 
+s203_Sec_NoImageRollback                         PASS       verified   38         38            13.9s     1380.6     1380.6     1373.9 
+s205_Sec_NoFreeze_CheckedInCycle                 PASS       verified   9          9             13.9s     1404.9     1404.9     1398.5 
+s209_Sec_DirectorControlsPartial_HonestDirector  PASS       verified   264        264           87.1s     2043.6     2043.6     2038.0 
+s210_Sec_FastForwardRecovery                     PASS       verified   104        104           15.6s     1241.0     1241.0     1234.2 
+s211_Sec_ImageConfidentiality                    PASS       verified   10         10            18.8s     1281.5     1281.5     1275.1 
+s212_Sec_VersionReportAuthenticity               PASS       verified   820        820          146.6s     2641.4     2641.4     2636.5 
+s213_Sec_PrimaryForwardIntegrity                 PASS       verified   24         24            16.3s     1202.7     1202.7     1195.5 
+s214_Sec_NoMixAndMatch_JointTargets              PASS       verified   14         14            13.9s     1140.6     1140.6     1133.3 
+s215_Sec_FastForwardRecovery_RootKeyOnly         PASS       verified   104        104           16.0s     1220.5     1220.5     1213.6 
+sNRB_Sec_DirectorControlsPartial_HonestDirector  PASS       verified   264        264           88.6s     2000.6     2000.6     1994.4 
+sNRB_Sec_InstallIntegrity                        PASS       verified   62         62            16.4s     1334.6     1334.6     1328.0 
+sNRB_Sec_NoImageRollback                         PASS       verified   38         38            14.0s     1162.8     1162.8     1155.6 
+sNRB_Sec_PrimaryForwardIntegrity                 PASS       verified   24         24            15.2s     1258.4     1258.4     1252.5 
+sNRB_Sec_VersionReportAuthenticity               PASS       verified   820        820          141.9s     2859.1     2859.1     2853.7 
+si_I1_PcSingle                                   PASS       verified   4          4             13.4s     1114.6     1114.6     1107.4 
+si_I1_StoresSingle                               PASS       verified   45         45            14.0s     1405.5     1405.5     1399.5 
+si_I2_NatStores                                  PASS       verified   128        128           14.3s     1475.7     1475.7     1469.2 
+si_I3_DtgIsFull                                  PASS       verified   16         16            14.6s     1139.7     1139.7     1132.3 
+si_I3_PtgIsPartial                               PASS       verified   5          5             13.2s     1145.8     1145.8     1139.3 
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+RESULT: 29 checked (29 PASS, 0 FAIL), 1 skipped by --max-rss-mib | peak_mib max=2859.1 median=1305.7; rss_mib max=2859.1 median=1305.7; cgroup_mib max=2853.7 median=1299.1

@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-11-30T22:05:50Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --derivcheck-timeout=3600 --open-chains=20 --output=<ARCHIVE_ROOT>/01_hygiene/spthy/h06_wf_split_ecu.spthy uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-h06_wf_split_ecu-977200-1796076350.service
+Running as unit: uptane3-h06_wf_split_ecu-977200-1796076350.service; invocation ID: c1739ebff32c40778acaa8434ddebddf
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 2min 56.621s
+CPU time consumed: 3min 32.398s
+Memory peak: 1020.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-11-30T22:08:47Z
+runner_exit_code: 0

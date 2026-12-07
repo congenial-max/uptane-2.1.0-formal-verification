@@ -1,0 +1,63 @@
+run_id: sh_H2_ReadDirRoot
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: H2_ReadDirRoot
+quantifier: all-traces
+verdict: verified
+steps: 4
+exit_code: 0
+systemd_result: success
+wall_sec: 23.4
+max_rss_mib: 1096.0
+cgroup_peak_mib: 1088.8
+ghc_max_residency_mib: 312.9
+spthy: 04_split_ecu_safety/spthy/sh_H2_ReadDirRoot.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sh_H2_ReadDirRoot.json
+out: 04_split_ecu_safety/logs/sh_H2_ReadDirRoot.out
+err: 04_split_ecu_safety/logs/sh_H2_ReadDirRoot.err
+time: 04_split_ecu_safety/logs/sh_H2_ReadDirRoot.time
+systemd: 04_split_ecu_safety/logs/sh_H2_ReadDirRoot.systemd
+summary_line: H2_ReadDirRoot (all-traces): verified (4 steps)
+expected: verified: helper (H2) [authoring sandbox: verified, 4 steps, 87 s, 998 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.02
+runner_mode: systemd
+systemd_unit: uptane3-sh_H2_ReadDirRoot-977200-1796161649.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sh_H2_ReadDirRoot.cgroup
+systemd_cpu_time: 1min 3.675s
+ghc_total_memory_mib: 1072
+ghc_gc_elapsed_sec: 3.639
+ghc_mut_elapsed_sec: 19.664
+ghc_productivity_pct: 88.8
+ghc_heap_exhausted: no
+cpu_user_sec: 62.41
+cpu_sys_sec: 0.84
+cpu_percent: 270
+major_page_faults: 0
+minor_page_faults: 281971
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T21:47:29Z
+finished_utc: 2026-12-01T21:47:52Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

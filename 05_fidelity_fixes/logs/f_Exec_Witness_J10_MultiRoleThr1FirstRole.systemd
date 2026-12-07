@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T02:27:41Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Exec_Witness_J10_MultiRoleThr1FirstRole --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/f_Exec_Witness_J10_MultiRoleThr1FirstRole.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/f_Exec_Witness_J10_MultiRoleThr1FirstRole.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/f_Exec_Witness_J10_MultiRoleThr1FirstRole.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-f_Exec_Witness_J10_MultiRoleThr1FirstRole-977200-1796178461.service
+Running as unit: uptane3-f_Exec_Witness_J10_MultiRoleThr1FirstRole-977200-1796178461.service; invocation ID: 9450f1160df3444487f0f28ebc8f66e3
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 17min 13.016s
+CPU time consumed: 18min 22.658s
+Memory peak: 504.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T02:44:54Z
+runner_exit_code: 0

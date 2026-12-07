@@ -1,0 +1,63 @@
+run_id: h70_bound22_seqdfs_Sec_DirectorControlsPartial
+track: 01_hygiene
+kind: prove
+model: uptane_2_1_0_base.spthy
+defines: -
+lemma: Sec_DirectorControlsPartial
+quantifier: all-traces
+verdict: falsified
+steps: 22
+exit_code: 0
+systemd_result: success
+wall_sec: 39.8
+max_rss_mib: 1032.3
+cgroup_peak_mib: 1024.8
+ghc_max_residency_mib: 253.8
+spthy: 01_hygiene/spthy/h70_bound22_seqdfs_Sec_DirectorControlsPartial.spthy
+dot: 01_hygiene/dot/h70_bound22_seqdfs_Sec_DirectorControlsPartial.dot
+json: 01_hygiene/json/h70_bound22_seqdfs_Sec_DirectorControlsPartial.json
+out: 01_hygiene/logs/h70_bound22_seqdfs_Sec_DirectorControlsPartial.out
+err: 01_hygiene/logs/h70_bound22_seqdfs_Sec_DirectorControlsPartial.err
+time: 01_hygiene/logs/h70_bound22_seqdfs_Sec_DirectorControlsPartial.time
+systemd: 01_hygiene/logs/h70_bound22_seqdfs_Sec_DirectorControlsPartial.systemd
+summary_line: Sec_DirectorControlsPartial (all-traces): falsified - found trace (22 steps)
+expected: falsified; Round 2 found the 22-step trace only at 82.69 GiB, this bounded sequential search should need far less
+expect: falsified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --bound=22 --stop-on-trace=SEQDFS
+tamarin_processing_sec: 39.56
+runner_mode: systemd
+systemd_unit: uptane3-h70_bound22_seqdfs_Sec_DirectorControlsPartial-977200-1796078710.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 01_hygiene/logs/h70_bound22_seqdfs_Sec_DirectorControlsPartial.cgroup
+systemd_cpu_time: 1min 7.432s
+ghc_total_memory_mib: 1008
+ghc_gc_elapsed_sec: 4.02
+ghc_mut_elapsed_sec: 35.683
+ghc_productivity_pct: 88.3
+ghc_heap_exhausted: no
+cpu_user_sec: 66.2
+cpu_sys_sec: 0.8
+cpu_percent: 168
+major_page_faults: 0
+minor_page_faults: 261794
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-11-30T22:45:10Z
+finished_utc: 2026-11-30T22:45:50Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

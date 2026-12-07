@@ -1,0 +1,63 @@
+run_id: f_H3_NoOldRootTsKey
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: H3_NoOldRootTsKey
+quantifier: all-traces
+verdict: verified
+steps: 6
+exit_code: 0
+systemd_result: success
+wall_sec: 24.0
+max_rss_mib: 1129.0
+cgroup_peak_mib: 1127.1
+ghc_max_residency_mib: 323.0
+spthy: 05_fidelity_fixes/spthy/f_H3_NoOldRootTsKey.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_H3_NoOldRootTsKey.json
+out: 05_fidelity_fixes/logs/f_H3_NoOldRootTsKey.out
+err: 05_fidelity_fixes/logs/f_H3_NoOldRootTsKey.err
+time: 05_fidelity_fixes/logs/f_H3_NoOldRootTsKey.time
+systemd: 05_fidelity_fixes/logs/f_H3_NoOldRootTsKey.systemd
+summary_line: H3_NoOldRootTsKey (all-traces): verified (6 steps)
+expected: verified: helper, re-proved on the fidelity model [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.65
+runner_mode: systemd
+systemd_unit: uptane3-f_H3_NoOldRootTsKey-977200-1796207059.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 05_fidelity_fixes/logs/f_H3_NoOldRootTsKey.cgroup
+systemd_cpu_time: 1min 5.855s
+ghc_total_memory_mib: 1105
+ghc_gc_elapsed_sec: 3.747
+ghc_mut_elapsed_sec: 20.151
+ghc_productivity_pct: 88.8
+ghc_heap_exhausted: no
+cpu_user_sec: 64.53
+cpu_sys_sec: 0.9
+cpu_percent: 272
+major_page_faults: 0
+minor_page_faults: 292309
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T10:24:19Z
+finished_utc: 2026-12-02T10:24:43Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

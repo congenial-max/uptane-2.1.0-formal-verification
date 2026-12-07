@@ -1,0 +1,63 @@
+run_id: f_Exec_MultiRoleDelegation
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Exec_MultiRoleDelegation
+quantifier: exists-trace
+verdict: verified
+steps: 217
+exit_code: 0
+systemd_result: success
+wall_sec: 1617.52
+max_rss_mib: 4424.7
+cgroup_peak_mib: 4437.7
+ghc_max_residency_mib: 1373.3
+spthy: 05_fidelity_fixes/spthy/f_Exec_MultiRoleDelegation.spthy
+dot: 05_fidelity_fixes/dot/f_Exec_MultiRoleDelegation.dot
+json: 05_fidelity_fixes/json/f_Exec_MultiRoleDelegation.json
+out: 05_fidelity_fixes/logs/f_Exec_MultiRoleDelegation.out
+err: 05_fidelity_fixes/logs/f_Exec_MultiRoleDelegation.err
+time: 05_fidelity_fixes/logs/f_Exec_MultiRoleDelegation.time
+systemd: 05_fidelity_fixes/logs/f_Exec_MultiRoleDelegation.systemd
+summary_line: Exec_MultiRoleDelegation (exists-trace): verified (217 steps)
+expected: verified: original executability lemma on the fidelity rules (round 4) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 1616.68
+runner_mode: systemd
+systemd_unit: uptane3-f_Exec_MultiRoleDelegation-977200-1796171270.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 05_fidelity_fixes/logs/f_Exec_MultiRoleDelegation.cgroup
+systemd_cpu_time: 28min 16.968s
+ghc_total_memory_mib: 4400
+ghc_gc_elapsed_sec: 37.97
+ghc_mut_elapsed_sec: 1579.224
+ghc_productivity_pct: 95.6
+ghc_heap_exhausted: no
+cpu_user_sec: 1689.74
+cpu_sys_sec: 6.71
+cpu_percent: 104
+major_page_faults: 0
+minor_page_faults: 1692494
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T00:27:50Z
+finished_utc: 2026-12-02T00:54:47Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

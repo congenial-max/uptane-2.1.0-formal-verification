@@ -1,0 +1,63 @@
+run_id: f_Sec_FastForwardRecovery
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Sec_FastForwardRecovery
+quantifier: all-traces
+verdict: verified
+steps: 104
+exit_code: 0
+systemd_result: success
+wall_sec: 26.94
+max_rss_mib: 1154.5
+cgroup_peak_mib: 1171.5
+ghc_max_residency_mib: 332.8
+spthy: 05_fidelity_fixes/spthy/f_Sec_FastForwardRecovery.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_Sec_FastForwardRecovery.json
+out: 05_fidelity_fixes/logs/f_Sec_FastForwardRecovery.out
+err: 05_fidelity_fixes/logs/f_Sec_FastForwardRecovery.err
+time: 05_fidelity_fixes/logs/f_Sec_FastForwardRecovery.time
+systemd: 05_fidelity_fixes/logs/f_Sec_FastForwardRecovery.systemd
+summary_line: Sec_FastForwardRecovery (all-traces): verified (104 steps)
+expected: verified: a proof only together with every lemma it rests on (PROOF_STATUS.md) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 26.6
+runner_mode: systemd
+systemd_unit: uptane3-f_Sec_FastForwardRecovery-977200-1796221034.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/f_Sec_FastForwardRecovery.cgroup
+systemd_cpu_time: 1min 11.977s
+ghc_total_memory_mib: 1130
+ghc_gc_elapsed_sec: 3.926
+ghc_mut_elapsed_sec: 22.911
+ghc_productivity_pct: 89.0
+ghc_heap_exhausted: no
+cpu_user_sec: 70.12
+cpu_sys_sec: 1.33
+cpu_percent: 265
+major_page_faults: 0
+minor_page_faults: 379249
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:17:14Z
+finished_utc: 2026-12-02T14:17:41Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

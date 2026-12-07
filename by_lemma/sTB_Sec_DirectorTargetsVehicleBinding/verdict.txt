@@ -1,0 +1,64 @@
+run_id: sTB_Sec_DirectorTargetsVehicleBinding
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu_targets_binding.spthy
+defines: -
+lemma: Sec_DirectorTargetsVehicleBinding
+quantifier: all-traces
+verdict: verified
+steps: 783
+exit_code: 0
+systemd_result: success
+wall_sec: 181.11
+max_rss_mib: 3002.0
+cgroup_peak_mib: 3005.4
+ghc_max_residency_mib: 949.9
+spthy: 04_split_ecu_safety/spthy/sTB_Sec_DirectorTargetsVehicleBinding.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sTB_Sec_DirectorTargetsVehicleBinding.json
+out: 04_split_ecu_safety/logs/sTB_Sec_DirectorTargetsVehicleBinding.out
+err: 04_split_ecu_safety/logs/sTB_Sec_DirectorTargetsVehicleBinding.err
+time: 04_split_ecu_safety/logs/sTB_Sec_DirectorTargetsVehicleBinding.time
+systemd: 04_split_ecu_safety/logs/sTB_Sec_DirectorTargetsVehicleBinding.systemd
+summary_line: Sec_DirectorTargetsVehicleBinding (all-traces): verified (783 steps)
+expected: verified: Standard-faithful image-bearing Director Targets vehicle binding (round 5b, R5-m4; ECU-ID matching in H08/H09/K06 plus Unique(<'ecu_id', ...>) already binds image-bearing Targets without F7 hardening); a proof only together with every lemma it rests on (PROOF_STATUS.md) [statement or helpers added/revised in rounds 4-5; not run in the round-3 authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 180.31
+runner_mode: systemd
+systemd_unit: uptane3-sTB_Sec_DirectorTargetsVehicleBinding-1135834-1796242484.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sTB_Sec_DirectorTargetsVehicleBinding.cgroup
+systemd_cpu_time: 5min 59.287s
+ghc_total_memory_mib: 2978
+ghc_gc_elapsed_sec: 33.896
+ghc_mut_elapsed_sec: 146.916
+ghc_productivity_pct: 80.7
+ghc_heap_exhausted: no
+cpu_user_sec: 351.69
+cpu_sys_sec: 5.85
+cpu_percent: 197
+major_page_faults: 0
+minor_page_faults: 1546981
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T20:14:44Z
+finished_utc: 2026-12-02T20:17:46Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+open_chains: 20
+wf_warnings: 0

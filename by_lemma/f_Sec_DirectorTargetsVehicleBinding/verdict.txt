@@ -1,0 +1,63 @@
+run_id: f_Sec_DirectorTargetsVehicleBinding
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Sec_DirectorTargetsVehicleBinding
+quantifier: all-traces
+verdict: verified
+steps: 325
+exit_code: 0
+systemd_result: success
+wall_sec: 88.61
+max_rss_mib: 2034.1
+cgroup_peak_mib: 2034.6
+ghc_max_residency_mib: 617.7
+spthy: 05_fidelity_fixes/spthy/f_Sec_DirectorTargetsVehicleBinding.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_Sec_DirectorTargetsVehicleBinding.json
+out: 05_fidelity_fixes/logs/f_Sec_DirectorTargetsVehicleBinding.out
+err: 05_fidelity_fixes/logs/f_Sec_DirectorTargetsVehicleBinding.err
+time: 05_fidelity_fixes/logs/f_Sec_DirectorTargetsVehicleBinding.time
+systemd: 05_fidelity_fixes/logs/f_Sec_DirectorTargetsVehicleBinding.systemd
+summary_line: Sec_DirectorTargetsVehicleBinding (all-traces): verified (325 steps)
+expected: verified: a proof only together with every lemma it rests on (PROOF_STATUS.md) [statement or helpers new in round 4; not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 88.13
+runner_mode: systemd
+systemd_unit: uptane3-f_Sec_DirectorTargetsVehicleBinding-977200-1796220839.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/f_Sec_DirectorTargetsVehicleBinding.cgroup
+systemd_cpu_time: 3min 5.456s
+ghc_total_memory_mib: 2010
+ghc_gc_elapsed_sec: 14.296
+ghc_mut_elapsed_sec: 74.144
+ghc_productivity_pct: 84.2
+ghc_heap_exhausted: no
+cpu_user_sec: 180.6
+cpu_sys_sec: 3.32
+cpu_percent: 207
+major_page_faults: 0
+minor_page_faults: 855510
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:13:59Z
+finished_utc: 2026-12-02T14:15:27Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

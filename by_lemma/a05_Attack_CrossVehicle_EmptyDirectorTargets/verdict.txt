@@ -1,0 +1,63 @@
+run_id: a05_Attack_CrossVehicle_EmptyDirectorTargets
+track: 03_attacks
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Attack_CrossVehicle_EmptyDirectorTargets
+quantifier: exists-trace
+verdict: verified
+steps: 70
+exit_code: 0
+systemd_result: success
+wall_sec: 219.95
+max_rss_mib: 2803.2
+cgroup_peak_mib: 2804.9
+ghc_max_residency_mib: 1050.3
+spthy: 03_attacks/spthy/a05_Attack_CrossVehicle_EmptyDirectorTargets.spthy
+dot: 03_attacks/dot/a05_Attack_CrossVehicle_EmptyDirectorTargets.dot
+json: 03_attacks/json/a05_Attack_CrossVehicle_EmptyDirectorTargets.json
+out: 03_attacks/logs/a05_Attack_CrossVehicle_EmptyDirectorTargets.out
+err: 03_attacks/logs/a05_Attack_CrossVehicle_EmptyDirectorTargets.err
+time: 03_attacks/logs/a05_Attack_CrossVehicle_EmptyDirectorTargets.time
+systemd: 03_attacks/logs/a05_Attack_CrossVehicle_EmptyDirectorTargets.systemd
+summary_line: Attack_CrossVehicle_EmptyDirectorTargets (exists-trace): verified (70 steps)
+expected: verified: audit finding F7 (empty Director Targets of another vehicle) [authoring sandbox: verified, 70 steps, 738 s, 1664 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 219.57
+runner_mode: systemd
+systemd_unit: uptane3-a05_Attack_CrossVehicle_EmptyDirectorTargets-977200-1796099198.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 03_attacks/logs/a05_Attack_CrossVehicle_EmptyDirectorTargets.cgroup
+systemd_cpu_time: 4min 15.733s
+ghc_total_memory_mib: 2779
+ghc_gc_elapsed_sec: 12.34
+ghc_mut_elapsed_sec: 207.448
+ghc_productivity_pct: 90.4
+ghc_heap_exhausted: no
+cpu_user_sec: 252.65
+cpu_sys_sec: 2.65
+cpu_percent: 116
+major_page_faults: 0
+minor_page_faults: 887877
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T04:26:38Z
+finished_utc: 2026-12-01T04:30:18Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

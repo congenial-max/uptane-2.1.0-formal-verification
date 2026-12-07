@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T10:32:56Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=I3_PtgIsPartial --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/f_I3_PtgIsPartial.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/f_I3_PtgIsPartial.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/f_I3_PtgIsPartial.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-f_I3_PtgIsPartial-977200-1796207576.service
+Running as unit: uptane3-f_I3_PtgIsPartial-977200-1796207576.service; invocation ID: c0d7bfa2b46e44f0af2bb142d29e31c3
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 24.000s
+CPU time consumed: 1min 6.036s
+Memory peak: 512.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T10:33:20Z
+runner_exit_code: 0

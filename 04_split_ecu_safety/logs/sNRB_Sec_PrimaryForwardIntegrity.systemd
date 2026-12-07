@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T14:13:33Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_PrimaryForwardIntegrity --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py -D=NO_REPO_BOUND --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sNRB_Sec_PrimaryForwardIntegrity.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sNRB_Sec_PrimaryForwardIntegrity.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sNRB_Sec_PrimaryForwardIntegrity.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sNRB_Sec_PrimaryForwardIntegrity-977200-1796220813.service
+Running as unit: uptane3-sNRB_Sec_PrimaryForwardIntegrity-977200-1796220813.service; invocation ID: a4cf436b99214bebad861a2f24a893eb
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 25.284s
+CPU time consumed: 1min 4.501s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T14:13:59Z
+runner_exit_code: 0

@@ -1,0 +1,63 @@
+run_id: s210_Sec_FastForwardRecovery
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Sec_FastForwardRecovery
+quantifier: all-traces
+verdict: verified
+steps: 104
+exit_code: 0
+systemd_result: success
+wall_sec: 25.17
+max_rss_mib: 1125.4
+cgroup_peak_mib: 1140.3
+ghc_max_residency_mib: 325.7
+spthy: 04_split_ecu_safety/spthy/s210_Sec_FastForwardRecovery.spthy
+dot: NA
+json: 04_split_ecu_safety/json/s210_Sec_FastForwardRecovery.json
+out: 04_split_ecu_safety/logs/s210_Sec_FastForwardRecovery.out
+err: 04_split_ecu_safety/logs/s210_Sec_FastForwardRecovery.err
+time: 04_split_ecu_safety/logs/s210_Sec_FastForwardRecovery.time
+systemd: 04_split_ecu_safety/logs/s210_Sec_FastForwardRecovery.systemd
+summary_line: Sec_FastForwardRecovery (all-traces): verified (104 steps)
+expected: verified: security theorem; a proof only together with every lemma it rests on (PROOF_STATUS.md) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 24.84
+runner_mode: systemd
+systemd_unit: uptane3-s210_Sec_FastForwardRecovery-977200-1796220210.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/s210_Sec_FastForwardRecovery.cgroup
+systemd_cpu_time: 1min 3.875s
+ghc_total_memory_mib: 1101
+ghc_gc_elapsed_sec: 3.625
+ghc_mut_elapsed_sec: 21.453
+ghc_productivity_pct: 88.5
+ghc_heap_exhausted: no
+cpu_user_sec: 62.11
+cpu_sys_sec: 1.21
+cpu_percent: 251
+major_page_faults: 0
+minor_page_faults: 371826
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:03:30Z
+finished_utc: 2026-12-02T14:03:55Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

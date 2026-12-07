@@ -1,0 +1,63 @@
+run_id: w28_Exec_Witness_H17_ImageSnapshotUnchanged
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Exec_Witness_H17_ImageSnapshotUnchanged
+quantifier: exists-trace
+verdict: verified
+steps: 154
+exit_code: 0
+systemd_result: success
+wall_sec: 2878.68
+max_rss_mib: 6024.6
+cgroup_peak_mib: 6046.5
+ghc_max_residency_mib: 2165.6
+spthy: 02_rule_witnesses/spthy/w28_Exec_Witness_H17_ImageSnapshotUnchanged.spthy
+dot: 02_rule_witnesses/dot/w28_Exec_Witness_H17_ImageSnapshotUnchanged.dot
+json: 02_rule_witnesses/json/w28_Exec_Witness_H17_ImageSnapshotUnchanged.json
+out: 02_rule_witnesses/logs/w28_Exec_Witness_H17_ImageSnapshotUnchanged.out
+err: 02_rule_witnesses/logs/w28_Exec_Witness_H17_ImageSnapshotUnchanged.err
+time: 02_rule_witnesses/logs/w28_Exec_Witness_H17_ImageSnapshotUnchanged.time
+systemd: 02_rule_witnesses/logs/w28_Exec_Witness_H17_ImageSnapshotUnchanged.systemd
+summary_line: Exec_Witness_H17_ImageSnapshotUnchanged (exists-trace): verified (154 steps)
+expected: verified: witness for rule H17 [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 2877.78
+runner_mode: systemd
+systemd_unit: uptane3-w28_Exec_Witness_H17_ImageSnapshotUnchanged-977200-1796087322.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 02_rule_witnesses/logs/w28_Exec_Witness_H17_ImageSnapshotUnchanged.cgroup
+systemd_cpu_time: 49min 13.471s
+ghc_total_memory_mib: 6000
+ghc_gc_elapsed_sec: 36.144
+ghc_mut_elapsed_sec: 2841.975
+ghc_productivity_pct: 97.6
+ghc_heap_exhausted: no
+cpu_user_sec: 2946.64
+cpu_sys_sec: 6.26
+cpu_percent: 102
+major_page_faults: 0
+minor_page_faults: 1914282
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T01:08:42Z
+finished_utc: 2026-12-01T01:56:40Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

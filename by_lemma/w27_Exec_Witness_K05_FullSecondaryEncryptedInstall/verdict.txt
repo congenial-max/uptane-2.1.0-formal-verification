@@ -1,0 +1,63 @@
+run_id: w27_Exec_Witness_K05_FullSecondaryEncryptedInstall
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Exec_Witness_K05_FullSecondaryEncryptedInstall
+quantifier: exists-trace
+verdict: verified
+steps: 81
+exit_code: 0
+systemd_result: success
+wall_sec: 1093.2
+max_rss_mib: 3961.6
+cgroup_peak_mib: 3970.8
+ghc_max_residency_mib: 1300.5
+spthy: 02_rule_witnesses/spthy/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.spthy
+dot: 02_rule_witnesses/dot/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.dot
+json: 02_rule_witnesses/json/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.json
+out: 02_rule_witnesses/logs/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.out
+err: 02_rule_witnesses/logs/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.err
+time: 02_rule_witnesses/logs/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.time
+systemd: 02_rule_witnesses/logs/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.systemd
+summary_line: Exec_Witness_K05_FullSecondaryEncryptedInstall (exists-trace): verified (81 steps)
+expected: verified: witness for rule K05 [authoring sandbox: verified, 81 steps, 1073 s, 2717 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 1092.64
+runner_mode: systemd
+systemd_unit: uptane3-w27_Exec_Witness_K05_FullSecondaryEncryptedInstall-977200-1796086224.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 02_rule_witnesses/logs/w27_Exec_Witness_K05_FullSecondaryEncryptedInstall.cgroup
+systemd_cpu_time: 19min 5.926s
+ghc_total_memory_mib: 3937
+ghc_gc_elapsed_sec: 22.595
+ghc_mut_elapsed_sec: 1070.381
+ghc_productivity_pct: 96.1
+ghc_heap_exhausted: no
+cpu_user_sec: 1141.53
+cpu_sys_sec: 3.89
+cpu_percent: 104
+major_page_faults: 0
+minor_page_faults: 1279875
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T00:50:24Z
+finished_utc: 2026-12-01T01:08:37Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

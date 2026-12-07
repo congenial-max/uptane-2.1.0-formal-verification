@@ -1,0 +1,63 @@
+run_id: fS_H1_KU_DelegKey
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: SEPARATE_SUPPLIER_COMPROMISE
+lemma: H1_KU_DelegKey
+quantifier: all-traces
+verdict: verified
+steps: 8
+exit_code: 0
+systemd_result: success
+wall_sec: 24.2
+max_rss_mib: 1128.1
+cgroup_peak_mib: 1139.2
+ghc_max_residency_mib: 321.1
+spthy: 05_fidelity_fixes/spthy/fS_H1_KU_DelegKey.spthy
+dot: NA
+json: 05_fidelity_fixes/json/fS_H1_KU_DelegKey.json
+out: 05_fidelity_fixes/logs/fS_H1_KU_DelegKey.out
+err: 05_fidelity_fixes/logs/fS_H1_KU_DelegKey.err
+time: 05_fidelity_fixes/logs/fS_H1_KU_DelegKey.time
+systemd: 05_fidelity_fixes/logs/fS_H1_KU_DelegKey.systemd
+summary_line: H1_KU_DelegKey (all-traces): verified (8 steps)
+expected: verified: helper, proved in this configuration [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.86
+runner_mode: systemd
+systemd_unit: uptane3-fS_H1_KU_DelegKey-977200-1796214543.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 05_fidelity_fixes/logs/fS_H1_KU_DelegKey.cgroup
+systemd_cpu_time: 1min 6.983s
+ghc_total_memory_mib: 1104
+ghc_gc_elapsed_sec: 3.856
+ghc_mut_elapsed_sec: 20.24
+ghc_productivity_pct: 88.7
+ghc_heap_exhausted: no
+cpu_user_sec: 65.64
+cpu_sys_sec: 0.92
+cpu_percent: 275
+major_page_faults: 0
+minor_page_faults: 295800
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T12:29:03Z
+finished_utc: 2026-12-02T12:29:28Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

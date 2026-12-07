@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T20:56:10Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Exec_Witness_UpgradeSameEcu --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sw_Exec_Witness_UpgradeSameEcu.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sw_Exec_Witness_UpgradeSameEcu.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sw_Exec_Witness_UpgradeSameEcu.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sw_Exec_Witness_UpgradeSameEcu-977200-1796158570.service
+Running as unit: uptane3-sw_Exec_Witness_UpgradeSameEcu-977200-1796158570.service; invocation ID: 1218574da62e40f6b056ef7fe9a82cda
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 15min 26.490s
+CPU time consumed: 16min 17.909s
+Memory peak: 1016.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T21:11:36Z
+runner_exit_code: 0

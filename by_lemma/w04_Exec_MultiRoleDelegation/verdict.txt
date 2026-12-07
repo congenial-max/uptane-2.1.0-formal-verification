@@ -1,0 +1,63 @@
+run_id: w04_Exec_MultiRoleDelegation
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_base.spthy
+defines: -
+lemma: Exec_MultiRoleDelegation
+quantifier: exists-trace
+verdict: verified
+steps: 105
+exit_code: 0
+systemd_result: success
+wall_sec: 872.4
+max_rss_mib: 2260.2
+cgroup_peak_mib: 2271.9
+ghc_max_residency_mib: 702.0
+spthy: 02_rule_witnesses/spthy/w04_Exec_MultiRoleDelegation.spthy
+dot: 02_rule_witnesses/dot/w04_Exec_MultiRoleDelegation.dot
+json: 02_rule_witnesses/json/w04_Exec_MultiRoleDelegation.json
+out: 02_rule_witnesses/logs/w04_Exec_MultiRoleDelegation.out
+err: 02_rule_witnesses/logs/w04_Exec_MultiRoleDelegation.err
+time: 02_rule_witnesses/logs/w04_Exec_MultiRoleDelegation.time
+systemd: 02_rule_witnesses/logs/w04_Exec_MultiRoleDelegation.systemd
+summary_line: Exec_MultiRoleDelegation (exists-trace): verified (105 steps)
+expected: verified (Round 1: 105 steps) [authoring sandbox: verified, 105 steps, 1151 s, 2315 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 872.01
+runner_mode: systemd
+systemd_unit: uptane3-w04_Exec_MultiRoleDelegation-977200-1796080952.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 02_rule_witnesses/logs/w04_Exec_MultiRoleDelegation.cgroup
+systemd_cpu_time: 15min 17.613s
+ghc_total_memory_mib: 2236
+ghc_gc_elapsed_sec: 18.075
+ghc_mut_elapsed_sec: 854.128
+ghc_productivity_pct: 96.2
+ghc_heap_exhausted: no
+cpu_user_sec: 914.44
+cpu_sys_sec: 2.64
+cpu_percent: 105
+major_page_faults: 0
+minor_page_faults: 771578
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-11-30T23:22:31Z
+finished_utc: 2026-11-30T23:37:04Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

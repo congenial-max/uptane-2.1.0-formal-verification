@@ -1,0 +1,63 @@
+run_id: sNRB_H3_RepoKeysOrigin
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: NO_REPO_BOUND
+lemma: H3_RepoKeysOrigin
+quantifier: all-traces
+verdict: verified
+steps: 61
+exit_code: 0
+systemd_result: success
+wall_sec: 23.52
+max_rss_mib: 1112.2
+cgroup_peak_mib: 1129.6
+ghc_max_residency_mib: 316.7
+spthy: 04_split_ecu_safety/spthy/sNRB_H3_RepoKeysOrigin.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sNRB_H3_RepoKeysOrigin.json
+out: 04_split_ecu_safety/logs/sNRB_H3_RepoKeysOrigin.out
+err: 04_split_ecu_safety/logs/sNRB_H3_RepoKeysOrigin.err
+time: 04_split_ecu_safety/logs/sNRB_H3_RepoKeysOrigin.time
+systemd: 04_split_ecu_safety/logs/sNRB_H3_RepoKeysOrigin.systemd
+summary_line: H3_RepoKeysOrigin (all-traces): verified (61 steps)
+expected: verified: helper under -D=NO_REPO_BOUND (round 5, R4-m1) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.14
+runner_mode: systemd
+systemd_unit: uptane3-sNRB_H3_RepoKeysOrigin-977200-1796164508.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 04_split_ecu_safety/logs/sNRB_H3_RepoKeysOrigin.cgroup
+systemd_cpu_time: 1min 4.693s
+ghc_total_memory_mib: 1088
+ghc_gc_elapsed_sec: 3.681
+ghc_mut_elapsed_sec: 19.731
+ghc_productivity_pct: 88.8
+ghc_heap_exhausted: no
+cpu_user_sec: 63.33
+cpu_sys_sec: 0.94
+cpu_percent: 273
+major_page_faults: 0
+minor_page_faults: 297305
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T22:35:08Z
+finished_utc: 2026-12-01T22:35:31Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=H3_KeyCreatedOnce --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py -D=SEPARATE_SUPPLIER_COMPROMISE --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fS_H3_KeyCreatedOnce.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fS_H3_KeyCreatedOnce.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fS_H3_KeyCreatedOnce.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 67.84
+	System time (seconds): 1.37
+	Percent of CPU this job got: 271%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:25.47
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1137952
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 392507
+	Voluntary context switches: 13085
+	Involuntary context switches: 718
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1608
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

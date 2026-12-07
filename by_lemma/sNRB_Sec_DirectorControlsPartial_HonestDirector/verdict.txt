@@ -1,0 +1,63 @@
+run_id: sNRB_Sec_DirectorControlsPartial_HonestDirector
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: NO_REPO_BOUND
+lemma: Sec_DirectorControlsPartial_HonestDirector
+quantifier: all-traces
+verdict: verified
+steps: 264
+exit_code: 0
+systemd_result: success
+wall_sec: 102.96
+max_rss_mib: 1947.3
+cgroup_peak_mib: 1977.3
+ghc_max_residency_mib: 572.7
+spthy: 04_split_ecu_safety/spthy/sNRB_Sec_DirectorControlsPartial_HonestDirector.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sNRB_Sec_DirectorControlsPartial_HonestDirector.json
+out: 04_split_ecu_safety/logs/sNRB_Sec_DirectorControlsPartial_HonestDirector.out
+err: 04_split_ecu_safety/logs/sNRB_Sec_DirectorControlsPartial_HonestDirector.err
+time: 04_split_ecu_safety/logs/sNRB_Sec_DirectorControlsPartial_HonestDirector.time
+systemd: 04_split_ecu_safety/logs/sNRB_Sec_DirectorControlsPartial_HonestDirector.systemd
+summary_line: Sec_DirectorControlsPartial_HonestDirector (all-traces): verified (264 steps)
+expected: verified: per-repository security theorem WITHOUT Bound_OneRepository (-D=NO_REPO_BOUND; round 5, R4-m1); a proof only together with every lemma it rests on (PROOF_STATUS.md) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 102.43
+runner_mode: systemd
+systemd_unit: uptane3-sNRB_Sec_DirectorControlsPartial_HonestDirector-977200-1796220550.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sNRB_Sec_DirectorControlsPartial_HonestDirector.cgroup
+systemd_cpu_time: 3min 28.749s
+ghc_total_memory_mib: 1923
+ghc_gc_elapsed_sec: 15.624
+ghc_mut_elapsed_sec: 87.157
+ghc_productivity_pct: 84.8
+ghc_heap_exhausted: no
+cpu_user_sec: 199.29
+cpu_sys_sec: 7.86
+cpu_percent: 201
+major_page_faults: 0
+minor_page_faults: 777509
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:09:10Z
+finished_utc: 2026-12-02T14:10:53Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

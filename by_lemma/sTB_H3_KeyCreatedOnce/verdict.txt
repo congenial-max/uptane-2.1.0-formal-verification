@@ -1,0 +1,64 @@
+run_id: sTB_H3_KeyCreatedOnce
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu_targets_binding.spthy
+defines: -
+lemma: H3_KeyCreatedOnce
+quantifier: all-traces
+verdict: verified
+steps: 111
+exit_code: 0
+systemd_result: success
+wall_sec: 25.84
+max_rss_mib: 1361.0
+cgroup_peak_mib: 1354.5
+ghc_max_residency_mib: 449.2
+spthy: 04_split_ecu_safety/spthy/sTB_H3_KeyCreatedOnce.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sTB_H3_KeyCreatedOnce.json
+out: 04_split_ecu_safety/logs/sTB_H3_KeyCreatedOnce.out
+err: 04_split_ecu_safety/logs/sTB_H3_KeyCreatedOnce.err
+time: 04_split_ecu_safety/logs/sTB_H3_KeyCreatedOnce.time
+systemd: 04_split_ecu_safety/logs/sTB_H3_KeyCreatedOnce.systemd
+summary_line: H3_KeyCreatedOnce (all-traces): verified (111 steps)
+expected: verified: transitive helper for Sec_DirectorTargetsVehicleBinding on Standard-faithful split-ECU rules (round 5b, R5-m4) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 25.26
+runner_mode: systemd
+systemd_unit: uptane3-sTB_H3_KeyCreatedOnce-1135834-1796242404.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 04_split_ecu_safety/logs/sTB_H3_KeyCreatedOnce.cgroup
+systemd_cpu_time: 1min 13.124s
+ghc_total_memory_mib: 1337
+ghc_gc_elapsed_sec: 4.819
+ghc_mut_elapsed_sec: 20.872
+ghc_productivity_pct: 86.7
+ghc_heap_exhausted: no
+cpu_user_sec: 71.21
+cpu_sys_sec: 1.6
+cpu_percent: 281
+major_page_faults: 0
+minor_page_faults: 456459
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T20:13:24Z
+finished_utc: 2026-12-02T20:13:50Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+open_chains: 20
+wf_warnings: 0

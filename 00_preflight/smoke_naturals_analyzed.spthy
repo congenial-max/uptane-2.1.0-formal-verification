@@ -1,0 +1,135 @@
+theory NaturalsExample
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: natural-numbers
+functions: fst/1, pair/2, snd/1
+equations: fst(<x.1, x.2>) = x.1, snd(<x.1, x.2>) = x.2
+
+/* looping facts with injective instances: S/2 */
+
+section{* Example protocol for naturals *}
+
+rule (modulo E) init:
+   [ Fr( ~tid ) ] --[ A( ~tid, %1 ) ]-> [ S( ~tid, %1 ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) step:
+   [ S( ~tid, %n ) ] --[ A( ~tid, (%n%+%1) ) ]-> [ S( ~tid, (%n%+%1) ) ]
+
+  // loop breaker: [0]
+  /* has exactly the trivial AC variant */
+
+lemma increasing:
+  all-traces
+  "∀ tid n1 n2 #i1 #i2.
+    (((A( tid, n1 ) @ #i1) ∧ (A( tid, n2 ) @ #i2)) ∧ (#i1 < #i2)) ⇒
+    (n1 ⊏ n2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ tid n1 n2 #i1 #i2.
+  (A( tid, n1 ) @ #i1) ∧ (A( tid, n2 ) @ #i2) ∧ (#i1 < #i2) ∧ (¬(n1 ⊏ n2))"
+*/
+simplify
+simplify
+solve( A( tid, n1 ) @ #i1 )
+  case init
+  solve( A( ~tid, n2 ) @ #i2 )
+    case init
+    by contradiction /* cyclic */
+  next
+    case step
+    by contradiction /* contradictory subterm store */
+  qed
+next
+  case step
+  simplify
+  solve( A( ~tid, n2 ) @ #i2 )
+    case init
+    by contradiction /* cyclic */
+  next
+    case step
+    by contradiction /* cyclic */
+  qed
+qed
+
+lemma decreasing:
+  all-traces
+  "∀ tid n1 n2 #i1 #i2.
+    (((A( tid, n1 ) @ #i1) ∧ (A( tid, n2 ) @ #i2)) ∧ (#i1 < #i2)) ⇒
+    (n2 ⊏ n1)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ tid n1 n2 #i1 #i2.
+  (A( tid, n1 ) @ #i1) ∧ (A( tid, n2 ) @ #i2) ∧ (#i1 < #i2) ∧ (¬(n2 ⊏ n1))"
+*/
+simplify
+simplify
+solve( A( tid, n1 ) @ #i1 )
+  case init
+  solve( A( ~tid, n2 ) @ #i2 )
+    case step
+    solve( S( ~tid, %n ) ▶₀ #i2 )
+      case init
+      SOLVED // trace found
+    qed
+  qed
+qed
+
+lemma no_duplicates:
+  all-traces
+  "∀ tid n1 n2 #i1 #i2.
+    (((A( tid, n1 ) @ #i1) ∧ (A( tid, n2 ) @ #i2)) ∧ (¬(#i1 = #i2))) ⇒
+    (¬(n1 = n2))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ tid n1 n2 #i1 #i2.
+  (A( tid, n1 ) @ #i1) ∧ (A( tid, n2 ) @ #i2) ∧ (¬(#i1 = #i2)) ∧ (n1 = n2)"
+*/
+simplify
+solve( (#i1 < #i2)  ∥ (#i2 < #i1) )
+  case case_1
+  solve( A( tid, n1 ) @ #i1 )
+    case init
+    solve( A( ~tid, %1 ) @ #i2 )
+      case init
+      by contradiction /* cyclic */
+    qed
+  next
+    case step
+    solve( A( ~tid, (%n%+%1) ) @ #i2 )
+      case step
+      by contradiction /* cyclic */
+    qed
+  qed
+next
+  case case_2
+  solve( A( tid, n1 ) @ #i1 )
+    case init
+    solve( A( ~tid, %1 ) @ #i2 )
+      case init
+      by contradiction /* cyclic */
+    qed
+  next
+    case step
+    solve( A( ~tid, (%n%+%1) ) @ #i2 )
+      case step
+      by contradiction /* cyclic */
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end

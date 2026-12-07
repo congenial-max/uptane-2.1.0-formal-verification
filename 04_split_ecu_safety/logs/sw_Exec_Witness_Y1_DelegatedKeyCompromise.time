@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=Exec_Witness_Y1_DelegatedKeyCompromise --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sw_Exec_Witness_Y1_DelegatedKeyCompromise.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sw_Exec_Witness_Y1_DelegatedKeyCompromise.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sw_Exec_Witness_Y1_DelegatedKeyCompromise.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 62.64
+	System time (seconds): 0.89
+	Percent of CPU this job got: 267%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:23.71
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1079412
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 284325
+	Voluntary context switches: 8567
+	Involuntary context switches: 331
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1792
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

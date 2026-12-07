@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=Attack_DirectorPlusApplicableSupplier --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py -D=SEPARATE_SUPPLIER_COMPROMISE --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fS_Attack_DirectorPlusApplicableSupplier.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fS_Attack_DirectorPlusApplicableSupplier.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fS_Attack_DirectorPlusApplicableSupplier.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 538.23
+	System time (seconds): 4.64
+	Percent of CPU this job got: 111%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:05.20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3668588
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1347379
+	Voluntary context switches: 69446
+	Involuntary context switches: 5071
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16480
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

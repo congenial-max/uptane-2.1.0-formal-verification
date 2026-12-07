@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T12:28:03Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=H0_Link_ImgRoot --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py -D=SEPARATE_SUPPLIER_COMPROMISE --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fS_H0_Link_ImgRoot.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fS_H0_Link_ImgRoot.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fS_H0_Link_ImgRoot.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-fS_H0_Link_ImgRoot-977200-1796214483.service
+Running as unit: uptane3-fS_H0_Link_ImgRoot-977200-1796214483.service; invocation ID: 3f0a406bbb704cc0a76b4f8710b6dbf0
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 32.652s
+CPU time consumed: 1min 35.899s
+Memory peak: 1020.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T12:28:36Z
+runner_exit_code: 0

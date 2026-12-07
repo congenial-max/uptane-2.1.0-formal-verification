@@ -1,0 +1,63 @@
+run_id: w20_Exec_Witness_H10_EmptyDirectorTargets
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Exec_Witness_H10_EmptyDirectorTargets
+quantifier: exists-trace
+verdict: verified
+steps: 37
+exit_code: 0
+systemd_result: success
+wall_sec: 82.43
+max_rss_mib: 1102.4
+cgroup_peak_mib: 1100.3
+ghc_max_residency_mib: 275.0
+spthy: 02_rule_witnesses/spthy/w20_Exec_Witness_H10_EmptyDirectorTargets.spthy
+dot: 02_rule_witnesses/dot/w20_Exec_Witness_H10_EmptyDirectorTargets.dot
+json: 02_rule_witnesses/json/w20_Exec_Witness_H10_EmptyDirectorTargets.json
+out: 02_rule_witnesses/logs/w20_Exec_Witness_H10_EmptyDirectorTargets.out
+err: 02_rule_witnesses/logs/w20_Exec_Witness_H10_EmptyDirectorTargets.err
+time: 02_rule_witnesses/logs/w20_Exec_Witness_H10_EmptyDirectorTargets.time
+systemd: 02_rule_witnesses/logs/w20_Exec_Witness_H10_EmptyDirectorTargets.systemd
+summary_line: Exec_Witness_H10_EmptyDirectorTargets (exists-trace): verified (37 steps)
+expected: verified: witness for rule H10 [authoring sandbox: verified, 37 steps, 91 s, 1151 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 82.19
+runner_mode: systemd
+systemd_unit: uptane3-w20_Exec_Witness_H10_EmptyDirectorTargets-977200-1796083045.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 02_rule_witnesses/logs/w20_Exec_Witness_H10_EmptyDirectorTargets.cgroup
+systemd_cpu_time: 1min 52.982s
+ghc_total_memory_mib: 1078
+ghc_gc_elapsed_sec: 5.587
+ghc_mut_elapsed_sec: 76.756
+ghc_productivity_pct: 90.2
+ghc_heap_exhausted: no
+cpu_user_sec: 111.46
+cpu_sys_sec: 1.12
+cpu_percent: 136
+major_page_faults: 0
+minor_page_faults: 347619
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-11-30T23:57:25Z
+finished_utc: 2026-11-30T23:58:48Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

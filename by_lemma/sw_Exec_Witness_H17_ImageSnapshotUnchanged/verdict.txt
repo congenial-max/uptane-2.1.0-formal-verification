@@ -1,0 +1,63 @@
+run_id: sw_Exec_Witness_H17_ImageSnapshotUnchanged
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_Witness_H17_ImageSnapshotUnchanged
+quantifier: exists-trace
+verdict: verified
+steps: 325
+exit_code: 0
+systemd_result: success
+wall_sec: 5680.0
+max_rss_mib: 8590.3
+cgroup_peak_mib: 8615.8
+ghc_max_residency_mib: 2834.7
+spthy: 04_split_ecu_safety/spthy/sw_Exec_Witness_H17_ImageSnapshotUnchanged.spthy
+dot: 04_split_ecu_safety/dot/sw_Exec_Witness_H17_ImageSnapshotUnchanged.dot
+json: 04_split_ecu_safety/json/sw_Exec_Witness_H17_ImageSnapshotUnchanged.json
+out: 04_split_ecu_safety/logs/sw_Exec_Witness_H17_ImageSnapshotUnchanged.out
+err: 04_split_ecu_safety/logs/sw_Exec_Witness_H17_ImageSnapshotUnchanged.err
+time: 04_split_ecu_safety/logs/sw_Exec_Witness_H17_ImageSnapshotUnchanged.time
+systemd: 04_split_ecu_safety/logs/sw_Exec_Witness_H17_ImageSnapshotUnchanged.systemd
+summary_line: Exec_Witness_H17_ImageSnapshotUnchanged (exists-trace): verified (325 steps)
+expected: verified: rule witness / non-vacuity on the split-ECU rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 5679.07
+runner_mode: systemd
+systemd_unit: uptane3-sw_Exec_Witness_H17_ImageSnapshotUnchanged-977200-1796136754.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 6860.8
+cgroup: 04_split_ecu_safety/logs/sw_Exec_Witness_H17_ImageSnapshotUnchanged.cgroup
+systemd_cpu_time: 1h 36min 41.735s
+ghc_total_memory_mib: 8566
+ghc_gc_elapsed_sec: 55.459
+ghc_mut_elapsed_sec: 5624.497
+ghc_productivity_pct: 98.1
+ghc_heap_exhausted: no
+cpu_user_sec: 5716.53
+cpu_sys_sec: 84.56
+cpu_percent: 102
+major_page_faults: 0
+minor_page_faults: 2965771
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T14:52:34Z
+finished_utc: 2026-12-01T16:27:15Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

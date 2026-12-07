@@ -1,0 +1,63 @@
+run_id: f_Exec_Witness_J10_MultiRoleThr1FirstRole
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Exec_Witness_J10_MultiRoleThr1FirstRole
+quantifier: exists-trace
+verdict: verified
+steps: 149
+exit_code: 0
+systemd_result: success
+wall_sec: 1032.95
+max_rss_mib: 3445.1
+cgroup_peak_mib: 3455.5
+ghc_max_residency_mib: 1055.5
+spthy: 05_fidelity_fixes/spthy/f_Exec_Witness_J10_MultiRoleThr1FirstRole.spthy
+dot: 05_fidelity_fixes/dot/f_Exec_Witness_J10_MultiRoleThr1FirstRole.dot
+json: 05_fidelity_fixes/json/f_Exec_Witness_J10_MultiRoleThr1FirstRole.json
+out: 05_fidelity_fixes/logs/f_Exec_Witness_J10_MultiRoleThr1FirstRole.out
+err: 05_fidelity_fixes/logs/f_Exec_Witness_J10_MultiRoleThr1FirstRole.err
+time: 05_fidelity_fixes/logs/f_Exec_Witness_J10_MultiRoleThr1FirstRole.time
+systemd: 05_fidelity_fixes/logs/f_Exec_Witness_J10_MultiRoleThr1FirstRole.systemd
+summary_line: Exec_Witness_J10_MultiRoleThr1FirstRole (exists-trace): verified (149 steps)
+expected: verified: rule witness / non-vacuity on the fidelity rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 1032.25
+runner_mode: systemd
+systemd_unit: uptane3-f_Exec_Witness_J10_MultiRoleThr1FirstRole-977200-1796178461.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 05_fidelity_fixes/logs/f_Exec_Witness_J10_MultiRoleThr1FirstRole.cgroup
+systemd_cpu_time: 18min 22.658s
+ghc_total_memory_mib: 3421
+ghc_gc_elapsed_sec: 30.815
+ghc_mut_elapsed_sec: 1001.874
+ghc_productivity_pct: 94.5
+ghc_heap_exhausted: no
+cpu_user_sec: 1094.6
+cpu_sys_sec: 7.53
+cpu_percent: 106
+major_page_faults: 0
+minor_page_faults: 1156776
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T02:27:41Z
+finished_utc: 2026-12-02T02:44:54Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

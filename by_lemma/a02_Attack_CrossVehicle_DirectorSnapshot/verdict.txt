@@ -1,0 +1,63 @@
+run_id: a02_Attack_CrossVehicle_DirectorSnapshot
+track: 03_attacks
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Attack_CrossVehicle_DirectorSnapshot
+quantifier: exists-trace
+verdict: verified
+steps: 137
+exit_code: 0
+systemd_result: success
+wall_sec: 2632.34
+max_rss_mib: 9129.6
+cgroup_peak_mib: 9151.9
+ghc_max_residency_mib: 3389.2
+spthy: 03_attacks/spthy/a02_Attack_CrossVehicle_DirectorSnapshot.spthy
+dot: 03_attacks/dot/a02_Attack_CrossVehicle_DirectorSnapshot.dot
+json: 03_attacks/json/a02_Attack_CrossVehicle_DirectorSnapshot.json
+out: 03_attacks/logs/a02_Attack_CrossVehicle_DirectorSnapshot.out
+err: 03_attacks/logs/a02_Attack_CrossVehicle_DirectorSnapshot.err
+time: 03_attacks/logs/a02_Attack_CrossVehicle_DirectorSnapshot.time
+systemd: 03_attacks/logs/a02_Attack_CrossVehicle_DirectorSnapshot.systemd
+summary_line: Attack_CrossVehicle_DirectorSnapshot (exists-trace): verified (137 steps)
+expected: verified: refutes Obs_DirectorSnapshotVehicleBinding [authoring sandbox: no verdict under its caps (2 CPUs, 6 GiB), stopped after 1132 s at 2305 MiB; says nothing about the lemma]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 2630.88
+runner_mode: systemd
+systemd_unit: uptane3-a02_Attack_CrossVehicle_DirectorSnapshot-977200-1796095825.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 03_attacks/logs/a02_Attack_CrossVehicle_DirectorSnapshot.cgroup
+systemd_cpu_time: 45min 16.570s
+ghc_total_memory_mib: 9105
+ghc_gc_elapsed_sec: 49.982
+ghc_mut_elapsed_sec: 2581.719
+ghc_productivity_pct: 96.4
+ghc_heap_exhausted: no
+cpu_user_sec: 2704.03
+cpu_sys_sec: 12.03
+cpu_percent: 103
+major_page_faults: 0
+minor_page_faults: 3564421
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T03:30:25Z
+finished_utc: 2026-12-01T04:14:17Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

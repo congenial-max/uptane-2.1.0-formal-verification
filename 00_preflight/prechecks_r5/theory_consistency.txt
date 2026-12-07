@@ -1,0 +1,14 @@
+group uptane_2_1_0_attacks_and_witnesses.spthy     default                                  24 of 24 solved theories match
+group uptane_2_1_0_attacks_and_witnesses.spthy     -D NO_REPO_BOUND                         1 of 1 solved theories match
+group uptane_2_1_0_base.spthy                      default                                  12 of 12 solved theories match
+group uptane_2_1_0_base.spthy                      -D NO_REPO_BOUND                         4 of 4 solved theories match
+group uptane_2_1_0_fidelity_fixed.spthy            default                                  98 of 98 solved theories match
+group uptane_2_1_0_fidelity_fixed.spthy            -D FRESH_TIME_ATTESTATION                19 of 19 solved theories match
+group uptane_2_1_0_fidelity_fixed.spthy            -D OMIT_MANIFEST_NONCE_CHECK             1 of 1 solved theories match
+group uptane_2_1_0_fidelity_fixed.spthy            -D OMIT_RELEASE_COUNTER_CHECK            1 of 1 solved theories match
+group uptane_2_1_0_fidelity_fixed.spthy            -D SEPARATE_SUPPLIER_COMPROMISE          25 of 25 solved theories match
+group uptane_2_1_0_guided_traces.spthy             default                                  5 of 5 solved theories match
+group uptane_2_1_0_split_ecu.spthy                 default                                  163 of 163 solved theories match
+group uptane_2_1_0_split_ecu.spthy                 -D NO_REPO_BOUND                         44 of 44 solved theories match
+group uptane_2_1_0_split_ecu_targets_binding.spthy default                                  14 of 14 solved theories match
+RESULT: 411 solved theories checked, 0 mismatches

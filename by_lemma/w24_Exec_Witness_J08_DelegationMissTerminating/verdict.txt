@@ -1,0 +1,63 @@
+run_id: w24_Exec_Witness_J08_DelegationMissTerminating
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Exec_Witness_J08_DelegationMissTerminating
+quantifier: exists-trace
+verdict: verified
+steps: 83
+exit_code: 0
+systemd_result: success
+wall_sec: 549.67
+max_rss_mib: 2454.4
+cgroup_peak_mib: 2462.4
+ghc_max_residency_mib: 754.8
+spthy: 02_rule_witnesses/spthy/w24_Exec_Witness_J08_DelegationMissTerminating.spthy
+dot: 02_rule_witnesses/dot/w24_Exec_Witness_J08_DelegationMissTerminating.dot
+json: 02_rule_witnesses/json/w24_Exec_Witness_J08_DelegationMissTerminating.json
+out: 02_rule_witnesses/logs/w24_Exec_Witness_J08_DelegationMissTerminating.out
+err: 02_rule_witnesses/logs/w24_Exec_Witness_J08_DelegationMissTerminating.err
+time: 02_rule_witnesses/logs/w24_Exec_Witness_J08_DelegationMissTerminating.time
+systemd: 02_rule_witnesses/logs/w24_Exec_Witness_J08_DelegationMissTerminating.systemd
+summary_line: Exec_Witness_J08_DelegationMissTerminating (exists-trace): verified (83 steps)
+expected: verified: witness for rule J08 [authoring sandbox: verified, 83 steps, 606 s, 2225 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 549.09
+runner_mode: systemd
+systemd_unit: uptane3-w24_Exec_Witness_J08_DelegationMissTerminating-977200-1796084248.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 02_rule_witnesses/logs/w24_Exec_Witness_J08_DelegationMissTerminating.cgroup
+systemd_cpu_time: 9min 52.759s
+ghc_total_memory_mib: 2430
+ghc_gc_elapsed_sec: 16.595
+ghc_mut_elapsed_sec: 532.829
+ghc_productivity_pct: 94.6
+ghc_heap_exhausted: no
+cpu_user_sec: 589.52
+cpu_sys_sec: 2.71
+cpu_percent: 107
+major_page_faults: 0
+minor_page_faults: 790876
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T00:17:28Z
+finished_utc: 2026-12-01T00:26:38Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

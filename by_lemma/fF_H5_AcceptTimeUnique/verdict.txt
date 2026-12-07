@@ -1,0 +1,63 @@
+run_id: fF_H5_AcceptTimeUnique
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: FRESH_TIME_ATTESTATION
+lemma: H5_AcceptTimeUnique
+quantifier: all-traces
+verdict: verified
+steps: 64
+exit_code: 0
+systemd_result: success
+wall_sec: 27.74
+max_rss_mib: 1309.4
+cgroup_peak_mib: 1327.9
+ghc_max_residency_mib: 412.9
+spthy: 05_fidelity_fixes/spthy/fF_H5_AcceptTimeUnique.spthy
+dot: NA
+json: 05_fidelity_fixes/json/fF_H5_AcceptTimeUnique.json
+out: 05_fidelity_fixes/logs/fF_H5_AcceptTimeUnique.out
+err: 05_fidelity_fixes/logs/fF_H5_AcceptTimeUnique.err
+time: 05_fidelity_fixes/logs/fF_H5_AcceptTimeUnique.time
+systemd: 05_fidelity_fixes/logs/fF_H5_AcceptTimeUnique.systemd
+summary_line: H5_AcceptTimeUnique (all-traces): verified (64 steps)
+expected: verified: helper, proved in this configuration [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 27.38
+runner_mode: systemd
+systemd_unit: uptane3-fF_H5_AcceptTimeUnique-977200-1796213562.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 05_fidelity_fixes/logs/fF_H5_AcceptTimeUnique.cgroup
+systemd_cpu_time: 1min 18.671s
+ghc_total_memory_mib: 1285
+ghc_gc_elapsed_sec: 4.95
+ghc_mut_elapsed_sec: 22.671
+ghc_productivity_pct: 87.3
+ghc_heap_exhausted: no
+cpu_user_sec: 76.89
+cpu_sys_sec: 1.39
+cpu_percent: 282
+major_page_faults: 0
+minor_page_faults: 422676
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T12:12:42Z
+finished_utc: 2026-12-02T12:13:10Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

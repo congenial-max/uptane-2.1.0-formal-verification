@@ -1,0 +1,63 @@
+run_id: w32_Exec_Witness_UpgradeSameEcu
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_guided_traces.spthy
+defines: -
+lemma: Exec_Witness_UpgradeSameEcu
+quantifier: exists-trace
+verdict: verified
+steps: 81
+exit_code: 0
+systemd_result: success
+wall_sec: 504.34
+max_rss_mib: 1979.6
+cgroup_peak_mib: 1980.5
+ghc_max_residency_mib: 623.7
+spthy: 02_rule_witnesses/spthy/w32_Exec_Witness_UpgradeSameEcu.spthy
+dot: 02_rule_witnesses/dot/w32_Exec_Witness_UpgradeSameEcu.dot
+json: 02_rule_witnesses/json/w32_Exec_Witness_UpgradeSameEcu.json
+out: 02_rule_witnesses/logs/w32_Exec_Witness_UpgradeSameEcu.out
+err: 02_rule_witnesses/logs/w32_Exec_Witness_UpgradeSameEcu.err
+time: 02_rule_witnesses/logs/w32_Exec_Witness_UpgradeSameEcu.time
+systemd: 02_rule_witnesses/logs/w32_Exec_Witness_UpgradeSameEcu.systemd
+summary_line: Exec_Witness_UpgradeSameEcu (exists-trace): verified (81 steps)
+expected: verified: strict upgrade (r1 << r2, h1 != h2) on one ECU, original rules, no compromise, no ablation (round 5, R4-m2) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 503.94
+runner_mode: systemd
+systemd_unit: uptane3-w32_Exec_Witness_UpgradeSameEcu-977200-1796095264.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 02_rule_witnesses/logs/w32_Exec_Witness_UpgradeSameEcu.cgroup
+systemd_cpu_time: 9min 1.247s
+ghc_total_memory_mib: 1955
+ghc_gc_elapsed_sec: 10.887
+ghc_mut_elapsed_sec: 493.293
+ghc_productivity_pct: 96.1
+ghc_heap_exhausted: no
+cpu_user_sec: 538.44
+cpu_sys_sec: 2.37
+cpu_percent: 107
+major_page_faults: 0
+minor_page_faults: 676932
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T03:21:04Z
+finished_utc: 2026-12-01T03:29:28Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

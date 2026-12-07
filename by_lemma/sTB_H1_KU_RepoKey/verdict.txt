@@ -1,0 +1,64 @@
+run_id: sTB_H1_KU_RepoKey
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu_targets_binding.spthy
+defines: -
+lemma: H1_KU_RepoKey
+quantifier: all-traces
+verdict: verified
+steps: 28
+exit_code: 0
+systemd_result: success
+wall_sec: 23.67
+max_rss_mib: 1349.9
+cgroup_peak_mib: 1343.1
+ghc_max_residency_mib: 401.6
+spthy: 04_split_ecu_safety/spthy/sTB_H1_KU_RepoKey.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sTB_H1_KU_RepoKey.json
+out: 04_split_ecu_safety/logs/sTB_H1_KU_RepoKey.out
+err: 04_split_ecu_safety/logs/sTB_H1_KU_RepoKey.err
+time: 04_split_ecu_safety/logs/sTB_H1_KU_RepoKey.time
+systemd: 04_split_ecu_safety/logs/sTB_H1_KU_RepoKey.systemd
+summary_line: H1_KU_RepoKey (all-traces): verified (28 steps)
+expected: verified: transitive helper for Sec_DirectorTargetsVehicleBinding on Standard-faithful split-ECU rules (round 5b, R5-m4) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.35
+runner_mode: systemd
+systemd_unit: uptane3-sTB_H1_KU_RepoKey-1135834-1796242297.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sTB_H1_KU_RepoKey.cgroup
+systemd_cpu_time: 1min 3.565s
+ghc_total_memory_mib: 1326
+ghc_gc_elapsed_sec: 4.651
+ghc_mut_elapsed_sec: 18.94
+ghc_productivity_pct: 85.5
+ghc_heap_exhausted: no
+cpu_user_sec: 62.36
+cpu_sys_sec: 0.94
+cpu_percent: 267
+major_page_faults: 0
+minor_page_faults: 371328
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T20:11:37Z
+finished_utc: 2026-12-02T20:12:01Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+open_chains: 20
+wf_warnings: 0

@@ -1,0 +1,63 @@
+run_id: sh_H0_Link_DelAVer
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: H0_Link_DelAVer
+quantifier: all-traces
+verdict: verified
+steps: 1319
+exit_code: 0
+systemd_result: success
+wall_sec: 41.91
+max_rss_mib: 2243.7
+cgroup_peak_mib: 2276.2
+ghc_max_residency_mib: 942.8
+spthy: 04_split_ecu_safety/spthy/sh_H0_Link_DelAVer.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sh_H0_Link_DelAVer.json
+out: 04_split_ecu_safety/logs/sh_H0_Link_DelAVer.out
+err: 04_split_ecu_safety/logs/sh_H0_Link_DelAVer.err
+time: 04_split_ecu_safety/logs/sh_H0_Link_DelAVer.time
+systemd: 04_split_ecu_safety/logs/sh_H0_Link_DelAVer.systemd
+summary_line: H0_Link_DelAVer (all-traces): verified (1319 steps)
+expected: verified: helper (H0) [authoring sandbox: verified, 1319 steps, 143 s, 1673 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 41.36
+runner_mode: systemd
+systemd_unit: uptane3-sh_H0_Link_DelAVer-977200-1796160375.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 04_split_ecu_safety/logs/sh_H0_Link_DelAVer.cgroup
+systemd_cpu_time: 1min 50.169s
+ghc_total_memory_mib: 2219
+ghc_gc_elapsed_sec: 6.767
+ghc_mut_elapsed_sec: 34.961
+ghc_productivity_pct: 86.5
+ghc_heap_exhausted: no
+cpu_user_sec: 105.61
+cpu_sys_sec: 4.16
+cpu_percent: 261
+major_page_faults: 0
+minor_page_faults: 1154562
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T21:26:15Z
+finished_utc: 2026-12-01T21:26:57Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

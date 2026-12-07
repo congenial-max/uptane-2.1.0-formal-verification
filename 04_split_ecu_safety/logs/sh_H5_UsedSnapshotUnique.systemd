@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T21:54:12Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=H5_UsedSnapshotUnique --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sh_H5_UsedSnapshotUnique.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sh_H5_UsedSnapshotUnique.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sh_H5_UsedSnapshotUnique.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sh_H5_UsedSnapshotUnique-977200-1796162052.service
+Running as unit: uptane3-sh_H5_UsedSnapshotUnique-977200-1796162052.service; invocation ID: 6c7f76f4197c47d59b69d5e59e78262d
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 23.566s
+CPU time consumed: 1min 5.198s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T21:54:36Z
+runner_exit_code: 0

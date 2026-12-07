@@ -1,0 +1,226 @@
+=== CAMPAIGN ===
+package:        Uptane 2.1.0 Tamarin campaign, round 5 (100 GiB / 6 h per run, tracks 0-5)
+generated_utc:  2026-12-02T19:59:58Z
+root:           <ARCHIVE_ROOT>
+limits:         MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+ghc_rts:        +RTS -N4 -A64m -qn2 -M80G -s -RTS
+run_mode:       systemd
+systemd_note:   probe ok: memory.max=107374182400 memory.swap.max=0
+timer:          /usr/bin/time (GNU time)
+locale_in_runs: en_US.UTF-8
+planned_runs:   441
+
+=== UNAME ===
+Linux <USER> 7.0.0-43-generic #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+=== OS RELEASE ===
+PRETTY_NAME="Ubuntu 24.04.2 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.2 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+=== LSCPU ===
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           45 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  16
+On-line CPU(s) list:                     0-15
+Vendor ID:                               GenuineIntel
+Model name:                              INTEL(R) XEON(R) GOLD 6530
+CPU family:                              6
+Model:                                   207
+Thread(s) per core:                      1
+Core(s) per socket:                      16
+Socket(s):                               1
+Stepping:                                2
+BogoMIPS:                                4199.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 wbnoinvd arat avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid cldemote movdiri movdir64b fsrm md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities
+Hypervisor vendor:                       VMware
+Virtualization type:                     full
+L1d cache:                               768 KiB (16 instances)
+L1i cache:                               512 KiB (16 instances)
+L2 cache:                                32 MiB (16 instances)
+L3 cache:                                160 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-15
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+=== NUMA ===
+available: 1 nodes (0)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+node 0 size: 128808 MB
+node 0 free: 93832 MB
+node distances:
+node   0 
+  0:  10 
+=== TRANSPARENT HUGEPAGES ===
+enabled: always [madvise] never
+defrag:  always defer defer+madvise [madvise] never
+=== MEMORY ===
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi        11Gi        91Gi       422Mi        22Gi       114Gi
+Swap:          8.0Gi       404Ki       8.0Gi
+NAME      TYPE SIZE USED PRIO
+/swap.img file   8G 404K   -1
+=== DISK ===
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv 1004G  380G  581G  40% /
+=== TOOL PATHS ===
+tamarin-prover: <HOME>/.local/bin/tamarin-prover
+maude:          <HOME>/.local/bin/maude
+dot:            /usr/bin/dot
+timeout:        /usr/bin/timeout
+time:           /usr/bin/time (GNU time)
+systemd-run:    /usr/bin/systemd-run
+python3:        <HOME>/.venv/hf/bin/python3
+MAUDE_LIB:      <HOME>/.local/opt/maude-3.5.1
+=== TAMARIN VERSION ===
+maude tool: 'maude'
+ checking version: tamarin-prover 1.12.0, (C) David Basin, Cas Cremers, Jannik Dreier, Simon Meier, Ralf Sasse, Benedikt Schmidt, 2010-2023
+
+This program comes with ABSOLUTELY NO WARRANTY. It is free software, and you
+are welcome to redistribute it according to its LICENSE, see
+'https://github.com/tamarin-prover/tamarin-prover/blob/master/LICENSE'.
+
+3.5.1. OK.
+ checking installation: OK.
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+=== MAUDE VERSION ===
+3.5.1
+=== OTHER VERSIONS ===
+dot - graphviz version 2.43.0 (0)
+timeout (GNU coreutils) 9.4
+time (GNU Time) UNKNOWN
+systemd 255 (255.4-1ubuntu8.18)
+Python 3.12.3
+bash 5.2.21(1)-release
+=== MAUDE_LIB CONTENTS ===
+total 6696
+drwxrwxr-x 2 <USER> <USER>    4096 Nov 13 17:01 .
+drwxrwxr-x 5 <USER> <USER>    4096 Nov 13 17:01 ..
+-rw-rw-r-- 1 <USER> <USER>    8209 Nov 13 17:01 file.maude
+-rw-rw-r-- 1 <USER> <USER>    3540 Nov 13 17:01 linear.maude
+-rw-rw-r-- 1 <USER> <USER>    3965 Nov 13 17:01 machine-int.maude
+-rwxrwxr-x 1 <USER> <USER> 6619880 Nov 13 17:01 maude
+-rw-rw-r-- 1 <USER> <USER>   10624 Nov 13 17:01 maude.sty
+-rw-rw-r-- 1 <USER> <USER>   19135 Nov 13 17:01 metaInterpreter.maude
+-rw-rw-r-- 1 <USER> <USER>   10703 Nov 13 17:01 model-checker.maude
+-rw-rw-r-- 1 <USER> <USER>  124615 Nov 13 17:01 prelude.maude
+-rw-rw-r-- 1 <USER> <USER>    2338 Nov 13 17:01 prng.maude
+-rw-rw-r-- 1 <USER> <USER>    3034 Nov 13 17:01 process.maude
+-rw-rw-r-- 1 <USER> <USER>    4852 Nov 13 17:01 smt.maude
+-rw-rw-r-- 1 <USER> <USER>    2842 Nov 13 17:01 socket.maude
+-rw-rw-r-- 1 <USER> <USER>    1619 Nov 13 17:01 term-order.maude
+-rw-rw-r-- 1 <USER> <USER>    4226 Nov 13 17:01 time.maude
+=== SHA256 OF BINARIES ===
+9d3fcbaa65aeea244cff5b8074338d129427161cc8b02e5aee72d30ee072acc9  <HOME>/.local/opt/tamarin-1.12.0/tamarin-prover
+a9f5b63f9ae9aa300eb8858def58e6067529b1258ac306cad14cedada14d23e1  <HOME>/.local/bin/maude
+9dd4044e693944aae97ad72086bc70275fa34bf635f9b377a5b2100bf3ed8655  <HOME>/.local/opt/maude-3.5.1/maude
+=== UPSTREAM BINARY PROVENANCE (R4-m9) ===
+tamarin_upstream_url: https://github.com/tamarin-prover/tamarin-prover/releases/download/1.12.0/tamarin-prover-1.12.0-linux64-ubuntu.tar.gz
+note: official unmodified upstream 1.12.0 Ubuntu release tarball; upstream release CI stamps '(with uncommited changes)' during packaging (zero local diff).
+201be06f469e47cff554df6ca93db8366fc2c69d70c61fcbd1370a1074b469c6  <HOME>/.local/opt/downloads/tamarin-prover-1.12.0-linux64-ubuntu.tar.gz
+72ed1ca87e3b3d0dfc6ee1436baf154bf04c45ff97d521bec040c5e8dfc8f92c  <HOME>/.local/opt/downloads/Maude-3.5.1-linux-x86_64.zip
+=== SHA256 OF INPUTS ===
+1344df3b78c1a8da1beb088e455b068e9d30d6d0ced3dbd4fe75c6492b26d97b  models/uptane_2_1_0_attacks_and_witnesses.spthy
+4bb3c093958a97c86d34823365a92c842279bb0dc5ba21bcc2cebabb3adc5112  models/uptane_2_1_0_base.spthy
+bc0882e3cd48206b7ad0ddd27d7e7c84469cfadb416a5d422265aaae04247161  models/uptane_2_1_0_fidelity_fixed_no_derivcheck.spthy
+41ce53e67353de22b741c712bc7e4d19f73d6165556f9bd3c119c45448f087f7  models/uptane_2_1_0_fidelity_fixed.spthy
+1421575575130aa73f44f87bd96dc979fac38e9334f246dd70cdcd7b4312f696  models/uptane_2_1_0_guided_traces.spthy
+7159a1487f79b31b96d08858e4abbabee58ff869ee77142346b0cbad0ac643fc  models/uptane_2_1_0_no_derivcheck.spthy
+5022675c45548839846b02e57c35e1e749541790054e73fb8df5f386441c7a35  models/uptane_2_1_0_split_ecu_no_derivcheck.spthy
+ba8ebab81b289a89f96a27e2447900cd0a9fc23b0733d93181183c0cba38a2e0  models/uptane_2_1_0_split_ecu.spthy
+fd6b0449d2b82361b4884e49005cdabec2a799bd38ca46b9dc5288d2f8e4a0cc  models/uptane_2_1_0_split_ecu_targets_binding.spthy
+58dbb87d7e9fc0220c864899175b91480be08d499d8d204fbed8f208a6c7582d  models/oracle.py
+80d31fdb6fb87fa059a9692307fd2753da9356c75f3c4954352090cbba5f4ad2  tools/build_final_reports.py
+6ab2c0803397ac8ca5066b202c1e0b4c226bcacd0a40552974c0db6ff604e4da  tools/check_rule_coverage.py
+06795d632bb26b48a203c3ad442306925ae0bbba954329f36c2fe671b0bbf68d  tools/check_theory_consistency.py
+ce1d93c47019b765e3f3dbec3c4377cc988d9310472f5a373985b4afcc3101d2  tools/gnu_time_shim.py
+1eef84481a247f0a7fbe9bfe3cd6ccb87f267ddd0f1b125f26fddf00778e3977  tools/model_info.py
+d8030afa308b2784822d025b6ddcf67389931f4db07357c1204510d6c7b7b18c  tools/parse_verdict_and_telemetry.py
+26ad8f32c4eeee96836f22844a95edfd78f38743be9325568fabb2b86e8edcc7  tools/recheck_proofs.py
+13670d44def0bfc0761938d986dec106684a61b6b0aea9ae6e91bc7e4be0d109  tools/refine_archive.py
+c0abbfece3c20f57c92f14f1a5bcc1f6c1024dc7759b1d38f907ec7c41ff6c26  tools/cgroup_probe.sh
+a529d2e4fabe757958d5155da978db2a8eb6f31fdbbe8417a9fc2dcd0ee21c05  tools/unit_exec.sh
+ae77370667fdfa66fdec14b7a25f280cc2bb1ab5e3cc7094a36074beeff10d06  tools/campaign_plan_optional.psv
+effa5d463b0d3d10df308a2e05efc71009d94d4210138d5be1d0302c3e162d0d  tools/campaign_plan.psv
+707a287642d2415890bc0ecd7b98abfbc14a1855d1718e091dfdbe64b6802d5b  run_campaign_100gb_6h.sh
+01588ee6c16be2894ceb179ca88e2224a721e77e726ca31aa9c2eaa96214dd0e  00_preflight/inputs/smoke_naturals_book.spthy
+9f5bcefeb928feed7ae440898fd4828ce046025ec8bb0348b8ba4b25284212e0  00_preflight/inputs/smoke_symenc.spthy
+d8ff9823f80361f08f187dec0fe5a163e95046cf965802f2dded539510c8ec1c  tools/gen/build_docs.py
+05d52d046b6c3b9f1725c9538f2dfec041f5130d77a917e8763af8f24eddba82  tools/gen/doc_abstraction_register.md
+2bcf1c1e9863e28ca9c691727c84fe3250014e670d1f602d4d6581e91fcb864c  tools/gen/doc_attack_implications.md
+f29c572743d80056795c9f6c4ef0119304792b28dac8cd5b2cb9f27fea80870b  tools/gen/doc_matrix.md
+59814f51281247220e036b97857605fa1fcc9316a74f52b881df060dad4f7301  tools/gen/doc_modelling_notes.md
+e007ca0ebc365959f3b8b1a0e6d15a7176e99e7d6c1c869fd93474d60213d079  tools/gen/doc_readme.md
+138f7158b276811669946b5c8fb52969031d5e3e9edfd774900f9e0a1bc2130b  tools/gen/doc_refactoring_head.md
+255079fed2b00ad63b5f4d8e07aec0faa8cd1e1c6eff42a6d955febb0e343704  tools/gen/fidelity_lemmas.py
+702898fbc492f35209aca2ca351b6bf97d0a92b9d9abf95917a61863808e2178  tools/gen/gen_aw.py
+55c1cf716a6fb3ab3e6f57408d59fab69ef8477bc2954b4fe451646191366177  tools/gen/gen_fidelity.py
+3b36f671c96b55eec5aa564686f8a0ce72aa93b074746c388d0cf34da3c56f80  tools/gen/gen_guided.py
+793bd5c0216aec559381a7014fdf92670a6112d12ca77a53c3c4846be344bd04  tools/gen/gen_no_derivcheck.py
+e7c709e1eb3f2881ee03988d361732e1c4c1aed4d15e09a4e340b58e7b7847bf  tools/gen/gen_oracle_tables.py
+f7abc59e208b10bf1a98f002e50cb65780f5d27a9e256a6d42af31062d548585  tools/gen/gen_plan.py
+e1e9da6931b6d470f72a24f3aabcea28211c93885dfeb5c15a8373da27583f2f  tools/gen/gen_split.py
+5d6640d1a107289c65c995a55ca37223f0bcf91101f6d8fd2ddca48f6697ddfd  tools/gen/gen_split_targets_binding.py
+618d446b92e04b26c07e218d7b4e4be06e7a551b9c4b3ea53a07b683bd3eaa8b  tools/gen/lemma_deps_fidelity.tsv
+6838e9b704936daaf3730328113ec98edf3be7a0fc9f519a52236a613ecd8443  tools/gen/lemma_deps_split.tsv
+0388c9d92c65efe934b72e317dd2a02dd08c0d30f5f7e7279535d70f51ba94d6  tools/gen/lemmas_aw.py
+ef96c0627f3c08f3e032329cfad56235f236d4f03350dc44aaa057fb1e34dcc0  tools/gen/lemmas_r4.py
+4f44da6b4b2a91a4ce5b1ed3bd953fbc333b3010b83c5486b99d8de4f715d6ea  tools/gen/oracle_core.py
+88d0b42b793d8a559642dccd45147a34419a1e5fa4954be638d2aa7c37cf38b1  tools/gen/pretest_results.tsv
+/usr/bin/sha256sum: tools/gen/__pycache__: Is a directory
+424c1aa8483b306195ac26160fad8d537d3511f2ee9285f633bbae559f33f969  tools/gen/README.md
+e5eaeb1b8def2717df8771caa066c3319f714fbfcb6dbae292cc48a237bf7d28  tools/gen/regenerate_models.sh
+ce205adedc0595fb8a8f41a280b71c60421e298c295c71b0ac6c7192183b693f  tools/gen/split_lemmas.py
+9f97ba88e5a46575eca906d179aaa6b64b2fbfc71da9d0c703585d02d9188750  tools/gen/spthy_tools.py
+=== SYSTEMD PROBE (1 s, MemoryMax=100G, MemorySwapMax=0) ===
+mode: systemd
+note: probe ok: memory.max=107374182400 memory.swap.max=0
+--- inside the unit ---
+cgroup=/user.slice/user-1000.slice/user@1000.service/app.slice/uptane3-probe-1135834-1796241597.service
+memory.max=107374182400
+memory.swap.max=0
+memory.high=max
+memory.peak=5070848
+memory.oom.group=0
+memory.events: low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0
+--- systemd-run said ---
+Running as unit: uptane3-probe-1135834-1796241597.service; invocation ID: cf7d1ba9a5ab483dbf3904a6dbdb396c
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1.031s
+CPU time consumed: 39ms
+Memory peak: 256.0K
+Memory swap peak: 0B
+=== SMOKE CHECKS (Tamarin + Maude end to end) ===
+smoke_symenc: Smoke_Secrecy expected=verified got='Smoke_Secrecy (all-traces): verified (3 steps)'
+smoke_symenc: PASS (exit 0)
+smoke_naturals: increasing expected=verified got='increasing (all-traces): verified (10 steps)'
+smoke_naturals: decreasing expected=falsified got='decreasing (all-traces): falsified - found trace (6 steps)'
+smoke_naturals: no_duplicates expected=verified got='no_duplicates (all-traces): verified (12 steps)'
+smoke_naturals: PASS (exit 0)
+=== WARNINGS ===
+none

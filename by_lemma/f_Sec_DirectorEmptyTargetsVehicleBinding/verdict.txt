@@ -1,0 +1,63 @@
+run_id: f_Sec_DirectorEmptyTargetsVehicleBinding
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Sec_DirectorEmptyTargetsVehicleBinding
+quantifier: all-traces
+verdict: verified
+steps: 377
+exit_code: 0
+systemd_result: success
+wall_sec: 81.63
+max_rss_mib: 2003.9
+cgroup_peak_mib: 2005.4
+ghc_max_residency_mib: 588.6
+spthy: 05_fidelity_fixes/spthy/f_Sec_DirectorEmptyTargetsVehicleBinding.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_Sec_DirectorEmptyTargetsVehicleBinding.json
+out: 05_fidelity_fixes/logs/f_Sec_DirectorEmptyTargetsVehicleBinding.out
+err: 05_fidelity_fixes/logs/f_Sec_DirectorEmptyTargetsVehicleBinding.err
+time: 05_fidelity_fixes/logs/f_Sec_DirectorEmptyTargetsVehicleBinding.time
+systemd: 05_fidelity_fixes/logs/f_Sec_DirectorEmptyTargetsVehicleBinding.systemd
+summary_line: Sec_DirectorEmptyTargetsVehicleBinding (all-traces): verified (377 steps)
+expected: verified: a proof only together with every lemma it rests on (PROOF_STATUS.md) [statement or helpers new in round 4; not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 81.15
+runner_mode: systemd
+systemd_unit: uptane3-f_Sec_DirectorEmptyTargetsVehicleBinding-977200-1796220928.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/f_Sec_DirectorEmptyTargetsVehicleBinding.cgroup
+systemd_cpu_time: 3min 10.125s
+ghc_total_memory_mib: 1980
+ghc_gc_elapsed_sec: 14.303
+ghc_mut_elapsed_sec: 67.152
+ghc_productivity_pct: 84.4
+ghc_heap_exhausted: no
+cpu_user_sec: 184.89
+cpu_sys_sec: 3.74
+cpu_percent: 231
+major_page_faults: 0
+minor_page_faults: 930134
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:15:28Z
+finished_utc: 2026-12-02T14:16:49Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

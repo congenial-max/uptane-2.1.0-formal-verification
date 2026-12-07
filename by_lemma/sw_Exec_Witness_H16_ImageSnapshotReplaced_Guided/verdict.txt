@@ -1,0 +1,63 @@
+run_id: sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_Witness_H16_ImageSnapshotReplaced_Guided
+quantifier: exists-trace
+verdict: verified
+steps: 367
+exit_code: 0
+systemd_result: success
+wall_sec: 15461.0
+max_rss_mib: 45162.5
+cgroup_peak_mib: 45296.9
+ghc_max_residency_mib: 16020.7
+spthy: 04_split_ecu_safety/spthy/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.spthy
+dot: 04_split_ecu_safety/dot/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.dot
+json: 04_split_ecu_safety/json/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.json
+out: 04_split_ecu_safety/logs/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.out
+err: 04_split_ecu_safety/logs/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.err
+time: 04_split_ecu_safety/logs/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.time
+systemd: 04_split_ecu_safety/logs/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.systemd
+summary_line: Exec_Witness_H16_ImageSnapshotReplaced_Guided (exists-trace): verified (367 steps)
+expected: verified: rule witness / non-vacuity on the split-ECU rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 15455.48
+runner_mode: systemd
+systemd_unit: uptane3-sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided-977200-1796142642.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 04_split_ecu_safety/logs/sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided.cgroup
+systemd_cpu_time: 4h 25min 41.865s
+ghc_total_memory_mib: 45138
+ghc_gc_elapsed_sec: 382.028
+ghc_mut_elapsed_sec: 15076.943
+ghc_productivity_pct: 95.3
+ghc_heap_exhausted: no
+cpu_user_sec: 15886.61
+cpu_sys_sec: 54.43
+cpu_percent: 103
+major_page_faults: 0
+minor_page_faults: 17143456
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T16:30:42Z
+finished_utc: 2026-12-01T20:48:24Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

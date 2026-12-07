@@ -1,0 +1,63 @@
+run_id: f_H3_RepoOrigin
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: H3_RepoOrigin
+quantifier: all-traces
+verdict: verified
+steps: 97
+exit_code: 0
+systemd_result: success
+wall_sec: 24.56
+max_rss_mib: 1142.9
+cgroup_peak_mib: 1196.8
+ghc_max_residency_mib: 327.4
+spthy: 05_fidelity_fixes/spthy/f_H3_RepoOrigin.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_H3_RepoOrigin.json
+out: 05_fidelity_fixes/logs/f_H3_RepoOrigin.out
+err: 05_fidelity_fixes/logs/f_H3_RepoOrigin.err
+time: 05_fidelity_fixes/logs/f_H3_RepoOrigin.time
+systemd: 05_fidelity_fixes/logs/f_H3_RepoOrigin.systemd
+summary_line: H3_RepoOrigin (all-traces): verified (97 steps)
+expected: verified: helper, re-proved on the fidelity model [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 24.24
+runner_mode: systemd
+systemd_unit: uptane3-f_H3_RepoOrigin-977200-1796206647.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 05_fidelity_fixes/logs/f_H3_RepoOrigin.cgroup
+systemd_cpu_time: 1min 7.560s
+ghc_total_memory_mib: 1119
+ghc_gc_elapsed_sec: 3.789
+ghc_mut_elapsed_sec: 20.67
+ghc_productivity_pct: 88.9
+ghc_heap_exhausted: no
+cpu_user_sec: 66.12
+cpu_sys_sec: 0.98
+cpu_percent: 273
+major_page_faults: 0
+minor_page_faults: 314625
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T10:17:27Z
+finished_utc: 2026-12-02T10:17:51Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

@@ -1,0 +1,63 @@
+run_id: sNRB_H5_DirectorAuthorized_Dist
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: NO_REPO_BOUND
+lemma: H5_DirectorAuthorized_Dist
+quantifier: all-traces
+verdict: verified
+steps: 148
+exit_code: 0
+systemd_result: success
+wall_sec: 47.75
+max_rss_mib: 1665.4
+cgroup_peak_mib: 1680.3
+ghc_max_residency_mib: 454.8
+spthy: 04_split_ecu_safety/spthy/sNRB_H5_DirectorAuthorized_Dist.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sNRB_H5_DirectorAuthorized_Dist.json
+out: 04_split_ecu_safety/logs/sNRB_H5_DirectorAuthorized_Dist.out
+err: 04_split_ecu_safety/logs/sNRB_H5_DirectorAuthorized_Dist.err
+time: 04_split_ecu_safety/logs/sNRB_H5_DirectorAuthorized_Dist.time
+systemd: 04_split_ecu_safety/logs/sNRB_H5_DirectorAuthorized_Dist.systemd
+summary_line: H5_DirectorAuthorized_Dist (all-traces): verified (148 steps)
+expected: verified: helper under -D=NO_REPO_BOUND (round 5, R4-m1) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 47.28
+runner_mode: systemd
+systemd_unit: uptane3-sNRB_H5_DirectorAuthorized_Dist-977200-1796164865.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 04_split_ecu_safety/logs/sNRB_H5_DirectorAuthorized_Dist.cgroup
+systemd_cpu_time: 1min 52.256s
+ghc_total_memory_mib: 1641
+ghc_gc_elapsed_sec: 8.217
+ghc_mut_elapsed_sec: 39.396
+ghc_productivity_pct: 85.2
+ghc_heap_exhausted: no
+cpu_user_sec: 109.24
+cpu_sys_sec: 2.02
+cpu_percent: 233
+major_page_faults: 0
+minor_page_faults: 558812
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T22:41:05Z
+finished_utc: 2026-12-01T22:41:52Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

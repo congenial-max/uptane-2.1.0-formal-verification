@@ -1,0 +1,63 @@
+run_id: s10g_Attack_Freeze_CachedImageSnapshot_Guided
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Attack_Freeze_CachedImageSnapshot_Guided
+quantifier: exists-trace
+verdict: verified
+steps: 441
+exit_code: 0
+systemd_result: success
+wall_sec: 11267.0
+max_rss_mib: 11310.2
+cgroup_peak_mib: 11347.6
+ghc_max_residency_mib: 3886.3
+spthy: 04_split_ecu_safety/spthy/s10g_Attack_Freeze_CachedImageSnapshot_Guided.spthy
+dot: 04_split_ecu_safety/dot/s10g_Attack_Freeze_CachedImageSnapshot_Guided.dot
+json: 04_split_ecu_safety/json/s10g_Attack_Freeze_CachedImageSnapshot_Guided.json
+out: 04_split_ecu_safety/logs/s10g_Attack_Freeze_CachedImageSnapshot_Guided.out
+err: 04_split_ecu_safety/logs/s10g_Attack_Freeze_CachedImageSnapshot_Guided.err
+time: 04_split_ecu_safety/logs/s10g_Attack_Freeze_CachedImageSnapshot_Guided.time
+systemd: 04_split_ecu_safety/logs/s10g_Attack_Freeze_CachedImageSnapshot_Guided.systemd
+summary_line: Attack_Freeze_CachedImageSnapshot_Guided (exists-trace): verified (441 steps)
+expected: verified: refutes Sec_NoFreeze (conjunct 2) on the split-ECU rules (round 4; guided form of s10) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 11265.34
+runner_mode: systemd
+systemd_unit: uptane3-s10g_Attack_Freeze_CachedImageSnapshot_Guided-977200-1796117117.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 04_split_ecu_safety/logs/s10g_Attack_Freeze_CachedImageSnapshot_Guided.cgroup
+systemd_cpu_time: 3h 11min 38.202s
+ghc_total_memory_mib: 11286
+ghc_gc_elapsed_sec: 149.895
+ghc_mut_elapsed_sec: 11116.568
+ghc_productivity_pct: 97.5
+ghc_heap_exhausted: no
+cpu_user_sec: 11444.67
+cpu_sys_sec: 52.83
+cpu_percent: 102
+major_page_faults: 0
+minor_page_faults: 3982686
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T09:25:17Z
+finished_utc: 2026-12-01T12:33:05Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

@@ -1,0 +1,2925 @@
+/*
+ * =============================================================================================
+ *  uptane_2_1_0.spthy  --  single-file symbolic model of the
+ *  "Uptane Standard for Design and Implementation 2.1.0" (PDF dated 2023-06-23).
+ *
+ *  Version pin.  Every section tag "§x.y" refers to Uptane Standard 2.1.0 and to nothing else.
+ *  No behaviour is imported from TUF, from other Uptane versions, or from the Deployment Best
+ *  Practices [DEPLOY]; where 2.1.0 defers a detail to [DEPLOY] or leaves it implementation-defined,
+ *  the rule comment says "ABSTRACTION POINT" and the accompanying report's abstraction register
+ *  records the choice.
+ *
+ *  Division of labour.
+ *    - Exec_* lemmas (exists-trace) are proved in the authoring sandbox (non-vacuity only:
+ *      an executability proof says the honest protocol can run in this model; it says nothing
+ *      about security).
+ *    - Every lemma marked  // OPERATOR-RUN  is an all-traces lemma (security property or Aux_*
+ *      reuse helper) that is stated but deliberately left unproved here; it is to be run by the
+ *      operator on separate hardware.
+ *    - Exec_* lemmas carry [heuristic=O "oracle.py"] (oracle shipped next to this file) and are
+ *      meant to be run with --stop-on-trace=SEQDFS (see the run-book).
+ *
+ *  Conventions.
+ *    - Sorts: ~x fresh, $x public, %x natural number (builtin natural-numbers), #i timepoint.
+ *    - Versions, release counters, expirations and time points are all of sort nat; the single
+ *      ordering discipline is the builtin order on nat (x << y  <=>  x < y), exposed to rules
+ *      only through the actions LessThan(x,y) and LessEq(x,y) and the restrictions of the same
+ *      name (LessEq(x,y) is encoded as x << y %+ %1).  "<=" is never encoded implicitly.
+ *    - Signed metadata file (§5.2.1):  <payload, <keyid, sign(payload, sk)>>  with keyid = pk(sk).
+ *      payload = <roleType, expiration, version, roleSpecific>   (the four common attributes).
+ *      One role key stands for "a valid threshold of that role's keys" (threshold abstraction).
+ *    - ECU version report / vehicle manifest (§5.4.2.1.1, §5.4.2.1.2): <payload, <keyid, sign(
+ *      payload, sk)>>; the Standard's "signature over the hash of the payload" is collapsed into a
+ *      signature over the payload (hash-then-sign abstraction; see register).
+ *    - Image record (non-custom + "SHALL match" custom section, §5.2.3.1, §5.2.3.1.1):
+ *      IREC = <filename, h(image), <hardwareId, releaseCounter>>.  Length and hashes collapse into
+ *      the single symbolic hash h(image) (single-hash abstraction).
+ *      Director entry: <IREC, <ecuId, encInfo>>,  encInfo = 'plain' | <'enc', h(ct), wrappedKey>
+ *      Empty slot: <'none','none'>.
+ *    - Identifiers (VIN, ECU ids, nonces, filenames, hardware ids, role names) are public names;
+ *      uniqueness where the Standard demands it is the restriction Unique.
+ *    - State.  Every linear state fact that a rule reads and rewrites carries, as its first
+ *      argument, a fresh instance handle that is created by Fr and never sent (~eh ECU, ~rh
+ *      repository key state, ~ih Image-repository counters, ~vh Director per-vehicle counters,
+ *      ~ck clock, ~ctr release counter).  These facts are therefore injective in the sense of
+ *      Tamarin's injective-fact-instance analysis.  An ECU's whole state is the single fact
+ *      Ecu(~eh, ecuId, cycleNonce, phase, data, STORE) (layout in section 3); phase 'idle' ->
+ *      'time' -> ... -> 'report' -> 'idle'.
+ *    - Fixed layouts (bounded scoping, see register): one Primary + one Secondary per vehicle;
+ *      Director Targets has two canonical slots (Primary, Secondary); Image top-level Targets has
+ *      two direct image slots and exactly two prioritised delegations [A (single role),
+ *      B (multi-role, roles B1,B2, role threshold 1 or 2)]; delegated roles do not re-delegate.
+ *    - Rule names carry a stage prefix (A* time, B* repository PKI, C* release, D* provisioning,
+ *      E* Image repository (E0-E2 top-level Targets, E3 Snapshot, E4 Timestamp, E5-E7
+ *      delegated roles), F* Director, G*-K* ECU cycle, X* Root rotation, Y* compromise,
+ *      Z* abort).  Tamarin explores the cases of a goal in lexicographic order of rule names; the
+ *      prefixes make it try the earliest protocol stage first (search guidance only).
+ *
+ *  Command-line switches (Tamarin preprocessor):
+ *    -D=NO_REPO_BOUND  drops restriction Bound_OneRepository (control experiment for
+ *                      Sec_CompromiseResilience; NOT the §4.2 threat model).
+ * =============================================================================================
+ */
+
+theory Uptane_2_1_0
+begin
+
+builtins: signing, hashing, symmetric-encryption, asymmetric-encryption, natural-numbers
+
+
+
+/* =============================================================================================
+ *  1.  PKI, KEY SET-UP, SECURE TIME SOURCE
+ * ============================================================================================= */
+
+/* §5.4 ("ECUs SHALL have a secure source of time"), §5.4.2.2, §5.4.3.1.
+   ABSTRACTION POINT: the time source is an honest, uncompromisable signer of the current value of
+   a monotone global clock.  The Standard only requires a source "that is demonstrably secure". */
+rule A0_TimeSource_Init:
+    [ Fr(~kTime), Fr(~ck) ]
+  --[ OnlyOnce('TimeSource_Init'), TimeKeyCreated(~kTime) ]->
+    [ !TimeKey(~kTime), !TimePk(pk(~kTime)), Clock(~ck, %1), Out(pk(~kTime)) ]
+
+/* §5.4, §5.4.2.2: the time source's clock only moves forward (monotone global time). */
+rule A1_TimeSource_Tick:
+    [ Clock(~ck, %t), In(%t2) ]
+  --[ LessThan(%t, %t2), ClockTick(%t2) ]->
+    [ Clock(~ck, %t2) ]
+
+/* §5.4.2.2, §5.4.3.1, §5.4.4.2 step 1: the time source signs the current time (the "securely
+   attested time"); the same time may be attested more than once. */
+rule A2_TimeSource_Attest:
+    let tp = <'time_attestation', %t>
+    in
+    [ Clock(~ck, %t), !TimeKey(~kTime) ]
+  --[ TimeAttested(%t) ]->
+    [ Clock(~ck, %t), Out(<tp, <pk(~kTime), sign(tp, ~kTime)>>) ]
+
+/* §5.1, §5.1.1, §5.2.2: Director repository PKI; Root v1 lists the four top-level role keys.
+   The expiration of Root v1 is chosen by the environment (In(%re)).  RepoKeys is the
+   repository's current key set (used by its honest signers); !RepoKey records every key the
+   repository ever held (used only by the compromise rule, section 5). */
+rule B0_DirectorRepo_Init:
+    let rootP = <'Root', %re, %1, <pk(~kR), pk(~kT), pk(~kS), pk(~kTs)>>
+    in
+    [ Fr(~rh), Fr(~kR), Fr(~kT), Fr(~kS), Fr(~kTs), In(%re) ]
+  --[ OnlyOnce('DirectorRepo_Init'),
+      RepoKeyCreated('Director', 'Root', ~kR), RepoKeyCreated('Director', 'Targets', ~kT),
+      RepoKeyCreated('Director', 'Snapshot', ~kS), RepoKeyCreated('Director', 'Timestamp', ~kTs),
+      RootReleased('Director', %1, rootP) ]->
+    [ RepoKeys(~rh, 'Director', %1, ~kR, ~kT, ~kS, ~kTs),
+      !RepoKey('Director', 'Root', ~kR), !RepoKey('Director', 'Targets', ~kT),
+      !RepoKey('Director', 'Snapshot', ~kS), !RepoKey('Director', 'Timestamp', ~kTs),
+      !InitialRoot('Director', rootP),
+      Out(<rootP, <pk(~kR), sign(rootP, ~kR)>>) ]
+
+/* §5.1, §5.1.2.1, §5.2.2, §5.2.3.2: Image repository PKI plus the delegation configuration of the
+   top-level Targets role.  Bounded layout: two prioritised delegations, A then B (§5.1.2.1
+   "delegations SHALL be prioritized"); A is single-role, B is a multi-role delegation [TAP-3]
+   with a role threshold in {1,2}; each has a path pattern, a hardware-id pattern and a
+   terminating flag (§5.2.3.2).  Delegated roles are suppliers holding their own keys.
+   ImgRepo(~ih, tv, va, vb1, vb2, sv, tsv, snap) holds the latest version of every Image metadata
+   file; snap = 'nosnap' | <'snap', expiration, listing, signingKey> is the latest Snapshot. */
+rule B1_ImageRepo_Init:
+    let rootP = <'Root', %re, %1, <pk(~kR), pk(~kT), pk(~kS), pk(~kTs)>>
+        delA  = <$rA, pk(~kA), $pA, $hA, $tA>
+        delB  = <<$rB1, pk(~kB1)>, <$rB2, pk(~kB2)>, $thrB, $pB, $hB, $tB>
+    in
+    [ Fr(~rh), Fr(~ih), Fr(~kR), Fr(~kT), Fr(~kS), Fr(~kTs), Fr(~kA), Fr(~kB1), Fr(~kB2),
+      In(%re) ]
+  --[ OnlyOnce('ImageRepo_Init'),
+      Neq($rA, $rB1), Neq($rA, $rB2), Neq($rB1, $rB2),
+      Neq($rA, 'targets_file'), Neq($rB1, 'targets_file'), Neq($rB2, 'targets_file'),
+      ImageDelegationsConfigured(delA, delB),
+      RepoKeyCreated('Image', 'Root', ~kR), RepoKeyCreated('Image', 'Targets', ~kT),
+      RepoKeyCreated('Image', 'Snapshot', ~kS), RepoKeyCreated('Image', 'Timestamp', ~kTs),
+      DelegKeyCreated($rA, ~kA), DelegKeyCreated($rB1, ~kB1), DelegKeyCreated($rB2, ~kB2),
+      RootReleased('Image', %1, rootP) ]->
+    [ RepoKeys(~rh, 'Image', %1, ~kR, ~kT, ~kS, ~kTs),
+      !RepoKey('Image', 'Root', ~kR), !RepoKey('Image', 'Targets', ~kT),
+      !RepoKey('Image', 'Snapshot', ~kS), !RepoKey('Image', 'Timestamp', ~kTs),
+      !ImgDelegations(delA, delB),
+      !DelegKey($rA, ~kA), !DelegKey($rB1, ~kB1), !DelegKey($rB2, ~kB2),
+      ImgRepo(~ih, %1, %1, %1, %1, %1, %1, 'nosnap'),
+      !InitialRoot('Image', rootP),
+      Out(<rootP, <pk(~kR), sign(rootP, ~kR)>>),
+      Out(<pk(~kA), pk(~kB1), pk(~kB2)>) ]
+
+/* §5.1.1, §5.2.2, §5.4.4.3 step 2(c): Root N+1 is signed by the Root keys of version N and of
+   version N+1.  Variant 1 keeps the Timestamp and Snapshot keys (Root and Targets keys rotate). */
+rule X0_Repo_RotateRoot_KeepTsSn:
+    let rp = <'Root', %e, %rv2, <pk(~kR2), pk(~kT2), pk(~kS), pk(~kTs)>>
+    in
+    [ RepoKeys(~rh, $R, %rv, ~kR, ~kT, ~kS, ~kTs), Fr(~kR2), Fr(~kT2), In(<%rv2, %e>) ]
+  --[ Eq(%rv2, %rv %+ %1),
+      RepoKeyCreated($R, 'Root', ~kR2), RepoKeyCreated($R, 'Targets', ~kT2),
+      RootReleased($R, %rv2, rp) ]->
+    [ RepoKeys(~rh, $R, %rv2, ~kR2, ~kT2, ~kS, ~kTs),
+      !RepoKey($R, 'Root', ~kR2), !RepoKey($R, 'Targets', ~kT2),
+      Out(<rp, <pk(~kR), sign(rp, ~kR)>, <pk(~kR2), sign(rp, ~kR2)>>) ]
+
+/* Variant 2 rotates the Timestamp and Snapshot keys (the [MERCURY] fast-forward recovery case
+   that §5.4.4.3 step 4 reacts to). */
+rule X1_Repo_RotateRoot_RotateTsSn:
+    let rp = <'Root', %e, %rv2, <pk(~kR2), pk(~kT), pk(~kS2), pk(~kTs2)>>
+    in
+    [ RepoKeys(~rh, $R, %rv, ~kR, ~kT, ~kS, ~kTs), Fr(~kR2), Fr(~kS2), Fr(~kTs2), In(<%rv2, %e>) ]
+  --[ Eq(%rv2, %rv %+ %1),
+      RepoKeyCreated($R, 'Root', ~kR2), RepoKeyCreated($R, 'Snapshot', ~kS2),
+      RepoKeyCreated($R, 'Timestamp', ~kTs2),
+      RootReleased($R, %rv2, rp) ]->
+    [ RepoKeys(~rh, $R, %rv2, ~kR2, ~kT, ~kS2, ~kTs2),
+      !RepoKey($R, 'Root', ~kR2), !RepoKey($R, 'Snapshot', ~kS2), !RepoKey($R, 'Timestamp', ~kTs2),
+      Out(<rp, <pk(~kR), sign(rp, ~kR)>, <pk(~kR2), sign(rp, ~kR2)>>) ]
+
+
+/* =============================================================================================
+ *  2.  IMAGE RELEASE (OEM / supplier back end)            §3.2.2.2, §5.2.3.1.1, §5.3.1
+ *  ABSTRACTION POINT: building and releasing images is out of scope (§3.4: supply chain); the
+ *  release step is a trusted back-end event that fixes the image binary, its filename, its
+ *  hardware identifier and its release counter.  !Released is the OEM-internal catalogue that the
+ *  honest Image repository, the honest delegated roles and the honest Director consult.
+ * ============================================================================================= */
+
+rule C0_OEM_InitReleaseCounter:
+    [ Fr(~ctr) ]
+  --[ Unique(<'release_counter', $fn>), Neq($fn, 'none') ]->
+    [ RelCtr(~ctr, $fn, %1) ]
+
+/* §5.2.3.1.1: "A release counter, to be incremented each time a new version of the image is
+   released" (SHOULD).  The honest OEM follows it.  §5.3.1: public images are downloadable. */
+rule C1_OEM_ReleaseImage_Public:
+    [ RelCtr(~ctr, $fn, %rc), Fr(~b), In(%rc2) ]
+  --[ LessThan(%rc, %rc2),
+      ImageReleased($fn, ~b, $hw, %rc2, 'public') ]->
+    [ RelCtr(~ctr, $fn, %rc2),
+      !Released($fn, ~b, $hw, %rc2, 'public'),
+      Out(~b) ]
+
+/* §4.3.1, §5.3.1 ("could require authentication for read access"), §5.3.2: a confidential image
+   is never served in clear; the Director serves it only encrypted for the target ECU. */
+rule C2_OEM_ReleaseImage_Confidential:
+    [ RelCtr(~ctr, $fn, %rc), Fr(~b), In(%rc2) ]
+  --[ LessThan(%rc, %rc2),
+      ImageReleased($fn, ~b, $hw, %rc2, 'confidential'),
+      ConfidentialImage(~b) ]->
+    [ RelCtr(~ctr, $fn, %rc2),
+      !Released($fn, ~b, $hw, %rc2, 'confidential') ]
+
+
+/* =============================================================================================
+ *  3.  TRUST-ANCHOR PROVISIONING (build time)             §5.4.1, §5.3.2.2
+ *  One Primary (always full verification, §5.4) and one Secondary per vehicle.
+ *  Full-verification ECUs get both repositories' Root; the provisioned Timestamp/Snapshot/Targets
+ *  are represented by version-1 baselines (Snapshot treated as unavailable for the §5.4.4.2
+ *  step 4/8 comparison).  Partial-verification ECUs get the Director Root and a Director
+ *  Targets baseline (§5.4.1 item 1).  Each ECU gets a time baseline (§5.4.1 item 2) and unique
+ *  identity keys, separate signing and encryption keys (§5.4.1 item 3, SHOULD followed).
+ *  The Director's inventory database (§5.3.2.2) receives the vehicle's ECU ids, identity keys
+ *  and hardware ids (§5.3.2.2 SHOULD record hardware ids: followed).
+ *
+ *  ECU state = one linear fact  Ecu(~eh, ecuId, cycleNonce, phase, data, STORE)  with
+ *    STORE = < %tm,                          latest verified time (§5.4.2.2, §5.4.3.1)
+ *              <~b, irec>,                   installed image and its record
+ *              <%rcOwn, %rcPeer>,            release counters of the previous Targets metadata
+ *                                            (own image; Secondary's image at the Primary)
+ *                                            (§5.4.3.4 step 5, §5.4.4.2 10(b)(iii))
+ *              <%rv, pkR, pkT, pkS, pkTs, %re>            trusted Director Root
+ *              <%tsv, %snv, snInfo, %ltv, %tgv>            Director Timestamp version, Snapshot
+ *                                            version, cached Snapshot (version,hash) | 'nosnap',
+ *                                            listed Targets version, trusted Targets version
+ *              <%rv, pkR, pkT, pkS, pkTs, %re>            trusted Image Root
+ *              <%tsv, %snv, snInfo, lst, %tgv, %vA, %vB1, %vB2>   Image Timestamp/Snapshot
+ *                                            versions, cached Snapshot (version,hash,expiry) |
+ *                                            'nosnap', its listing | 'nolist', Targets versions
+ *              reps >                        Primary: <own report, latest Secondary report>
+ *                                            (§5.4.2.1, §5.4.3.6); Secondary: 'na'
+ *  A partial-verification Secondary keeps <'tgp', %v> (trusted Director Targets version) in the
+ *  Director-metadata slot and 'na' in the Image slots.
+ * ============================================================================================= */
+
+rule D0_Provision_FullSecondary:
+    let dRoot = <'Root', %dre, %1, <pkDR, pkDT, pkDS, pkDTs>>
+        iRoot = <'Root', %ire, %1, <pkIR, pkIT, pkIS, pkITs>>
+        recP0 = <$fnP0, h(~fwP), <$hwP, %1>>
+        recS0 = <$fnS0, h(~fwS), <$hwS, %1>>
+        infP0 = <$fnP0, h(~fwP)>
+        infS0 = <$fnS0, h(~fwS)>
+        RPp   = <'ecu_version_report', $ecuP, infP0, 'none', %1, $nP0>
+        RPs   = <'ecu_version_report', $ecuS, infS0, 'none', %1, $nS0>
+        repP0 = <RPp, <pk(~kP), sign(RPp, ~kP)>>
+        repS0 = <RPs, <pk(~kS), sign(RPs, ~kS)>>
+        dR0   = <%1, pkDR, pkDT, pkDS, pkDTs, %dre>
+        dM0   = <%1, %1, 'nosnap', %1, %1>
+        iR0   = <%1, pkIR, pkIT, pkIS, pkITs, %ire>
+        iM0   = <%1, %1, 'nosnap', 'nolist', %1, %1, %1, %1>
+        StP0  = <%1, <~fwP, recP0>, <%1, %1>, dR0, dM0, iR0, iM0, <repP0, repS0>>
+        StS0  = <%1, <~fwS, recS0>, <%1, %1>, dR0, dM0, iR0, iM0, 'na'>
+    in
+    [ Fr(~ehP), Fr(~ehS), Fr(~vh),
+      Fr(~kP), Fr(~ekP), Fr(~kS), Fr(~ekS), Fr(~fwP), Fr(~fwS),
+      !InitialRoot('Director', dRoot), !InitialRoot('Image', iRoot) ]
+  --[ VehicleProvisioned($vin, $ecuP, $ecuS, 'full'),
+      EcuKeyCreated($ecuP, $vin, ~kP), EcuKeyCreated($ecuP, $vin, ~ekP),
+      EcuKeyCreated($ecuS, $vin, ~kS), EcuKeyCreated($ecuS, $vin, ~ekS),
+      Unique(<'vin', $vin>), Unique(<'ecu_id', $ecuP>), Unique(<'ecu_id', $ecuS>), Neq($ecuP, $ecuS),
+      Unique(<'nonce', $ecuP, $nP0>), Unique(<'nonce', $ecuS, $nS0>),
+      EcuSentReport($ecuP, $nP0, infP0, 'none'),
+      EcuSentReport($ecuS, $nS0, infS0, 'none') ]->
+    [ !Inventory($vin, $ecuP, pk(~kP), $hwP, $ecuS, pk(~kS), $hwS, pk(~ekS)),
+      DirVeh(~vh, $vin, %1, %1, %1),
+      !EcuInfo(~ehP, $ecuP, $vin, 'primary', 'full', $hwP, $ecuS),
+      !EcuSigKey($ecuP, ~kP), !EcuEncKey($ecuP, ~ekP),
+      !EcuInfo(~ehS, $ecuS, $vin, 'secondary', 'full', $hwS, $ecuP),
+      !EcuSigKey($ecuS, ~kS), !EcuEncKey($ecuS, ~ekS),
+      Ecu(~ehP, $ecuP, 'none', 'idle', 'nil', StP0),
+      Ecu(~ehS, $ecuS, 'none', 'idle', 'nil', StS0),
+      Out(<pk(~kP), pk(~ekP), pk(~kS), pk(~ekS)>), Out(repS0) ]
+
+/* §5.4.1, §5.3.2.2, §5.4.4.1: as D0 for a vehicle whose Secondary performs partial verification;
+   that Secondary receives the Director Root and a Director Targets version baseline only. */
+rule D1_Provision_PartialSecondary:
+    let dRoot = <'Root', %dre, %1, <pkDR, pkDT, pkDS, pkDTs>>
+        iRoot = <'Root', %ire, %1, <pkIR, pkIT, pkIS, pkITs>>
+        recP0 = <$fnP0, h(~fwP), <$hwP, %1>>
+        recS0 = <$fnS0, h(~fwS), <$hwS, %1>>
+        infP0 = <$fnP0, h(~fwP)>
+        infS0 = <$fnS0, h(~fwS)>
+        RPp   = <'ecu_version_report', $ecuP, infP0, 'none', %1, $nP0>
+        RPs   = <'ecu_version_report', $ecuS, infS0, 'none', %1, $nS0>
+        repP0 = <RPp, <pk(~kP), sign(RPp, ~kP)>>
+        repS0 = <RPs, <pk(~kS), sign(RPs, ~kS)>>
+        dR0   = <%1, pkDR, pkDT, pkDS, pkDTs, %dre>
+        dM0   = <%1, %1, 'nosnap', %1, %1>
+        iR0   = <%1, pkIR, pkIT, pkIS, pkITs, %ire>
+        iM0   = <%1, %1, 'nosnap', 'nolist', %1, %1, %1, %1>
+        StP0  = <%1, <~fwP, recP0>, <%1, %1>, dR0, dM0, iR0, iM0, <repP0, repS0>>
+        StS0  = <%1, <~fwS, recS0>, <%1, %1>, dR0, <'tgp', %1>, 'na', 'na', 'na'>
+    in
+    [ Fr(~ehP), Fr(~ehS), Fr(~vh),
+      Fr(~kP), Fr(~ekP), Fr(~kS), Fr(~ekS), Fr(~fwP), Fr(~fwS),
+      !InitialRoot('Director', dRoot), !InitialRoot('Image', iRoot) ]
+  --[ VehicleProvisioned($vin, $ecuP, $ecuS, 'partial'),
+      EcuKeyCreated($ecuP, $vin, ~kP), EcuKeyCreated($ecuP, $vin, ~ekP),
+      EcuKeyCreated($ecuS, $vin, ~kS), EcuKeyCreated($ecuS, $vin, ~ekS),
+      Unique(<'vin', $vin>), Unique(<'ecu_id', $ecuP>), Unique(<'ecu_id', $ecuS>), Neq($ecuP, $ecuS),
+      Unique(<'nonce', $ecuP, $nP0>), Unique(<'nonce', $ecuS, $nS0>),
+      EcuSentReport($ecuP, $nP0, infP0, 'none'),
+      EcuSentReport($ecuS, $nS0, infS0, 'none') ]->
+    [ !Inventory($vin, $ecuP, pk(~kP), $hwP, $ecuS, pk(~kS), $hwS, pk(~ekS)),
+      DirVeh(~vh, $vin, %1, %1, %1),
+      !EcuInfo(~ehP, $ecuP, $vin, 'primary', 'full', $hwP, $ecuS),
+      !EcuSigKey($ecuP, ~kP), !EcuEncKey($ecuP, ~ekP),
+      !EcuInfo(~ehS, $ecuS, $vin, 'secondary', 'partial', $hwS, $ecuP),
+      !EcuSigKey($ecuS, ~kS), !EcuEncKey($ecuS, ~ekS),
+      Ecu(~ehP, $ecuP, 'none', 'idle', 'nil', StP0),
+      Ecu(~ehS, $ecuS, 'none', 'idle', 'nil', StS0),
+      Out(<pk(~kP), pk(~ekP), pk(~kS), pk(~ekS)>), Out(repS0) ]
+
+
+/* =============================================================================================
+ *  4.  REPOSITORY METADATA GENERATION
+ * ============================================================================================= */
+
+/* ---- 4a. Image repository: top-level Targets (§5.1.2, §5.2.3, §5.2.3.1, §5.2.3.2) ---------- */
+/* §5.2.3.1: "all images on the repository SHALL have their metadata listed in a Targets role";
+   "Each Targets role can provide a list of some images".  Bounded layout: the top-level role lists
+   two image slots (an empty slot is <'none','none'>) plus the fixed, prioritised delegations. */
+/* [no_derivcheck] JUSTIFICATION (J4): the top-level Targets role embeds the delegatees' public
+   key identifiers pk(~kA), pk(~kB1), pk(~kB2) (§5.2.3.2 "A list of public keys of all delegatees"),
+   which it holds by configuration.  It never uses a delegatee private key: ~kA/~kB1/~kB2 occur only
+   inside pk(.), which is exactly what the check flags (it is variable-granular).  The typed
+   pattern is kept so that the output contains no untyped variable (no partial deconstruction). */
+rule E0_ImageRepo_SignTopTargets_OneImage [no_derivcheck]:
+    let delA = <$rA, pk(~kA), $pA, $hA, $tA>
+        delB = <<$rB1, pk(~kB1)>, <$rB2, pk(~kB2)>, $thrB, $pB, $hB, $tB>
+        irec = <$fn, h(~b), <$hw, %rc>>
+        tp   = <'Targets', %e, %tv2, <<irec, <'none', 'none'>>, <delA, delB>>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      !ImgDelegations(delA, delB),
+      !Released($fn, ~b, $hw, %rc, $conf),
+      In(<%tv2, %e>) ]
+  --[ LessThan(%tv, %tv2),
+      AuthorizeImage('Image', 'targets_file', 'any_ecu', irec),
+      TargetsReleased('Image', 'targets_file', %tv2) ]->
+    [ ImgRepo(~ih, %tv2, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tp, <pk(~kT), sign(tp, ~kT)>>) ]
+
+/* §5.2.3, §5.2.3.1: as E0, with both image slots filled.
+   [no_derivcheck] JUSTIFICATION (J4): as for E0. */
+rule E1_ImageRepo_SignTopTargets_TwoImages [no_derivcheck]:
+    let delA  = <$rA, pk(~kA), $pA, $hA, $tA>
+        delB  = <<$rB1, pk(~kB1)>, <$rB2, pk(~kB2)>, $thrB, $pB, $hB, $tB>
+        irec1 = <$fn1, h(~b1), <$hw1, %rc1>>
+        irec2 = <$fn2, h(~b2), <$hw2, %rc2>>
+        tp    = <'Targets', %e, %tv2, <<irec1, irec2>, <delA, delB>>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      !ImgDelegations(delA, delB),
+      !Released($fn1, ~b1, $hw1, %rc1, $conf1),
+      !Released($fn2, ~b2, $hw2, %rc2, $conf2),
+      In(<%tv2, %e>) ]
+  --[ LessThan(%tv, %tv2), Neq($fn1, $fn2),
+      AuthorizeImage('Image', 'targets_file', 'any_ecu', irec1),
+      AuthorizeImage('Image', 'targets_file', 'any_ecu', irec2),
+      TargetsReleased('Image', 'targets_file', %tv2) ]->
+    [ ImgRepo(~ih, %tv2, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tp, <pk(~kT), sign(tp, ~kT)>>) ]
+
+/* §5.2.3: "an individual Targets metadata file might contain only metadata about delegations".
+   [no_derivcheck] JUSTIFICATION (J4): as for E0. */
+rule E2_ImageRepo_SignTopTargets_DelegationsOnly [no_derivcheck]:
+    let delA = <$rA, pk(~kA), $pA, $hA, $tA>
+        delB = <<$rB1, pk(~kB1)>, <$rB2, pk(~kB2)>, $thrB, $pB, $hB, $tB>
+        tp   = <'Targets', %e, %tv2, <<<'none', 'none'>, <'none', 'none'>>, <delA, delB>>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      !ImgDelegations(delA, delB),
+      In(<%tv2, %e>) ]
+  --[ LessThan(%tv, %tv2),
+      TargetsReleased('Image', 'targets_file', %tv2) ]->
+    [ ImgRepo(~ih, %tv2, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tp, <pk(~kT), sign(tp, ~kT)>>) ]
+
+/* ---- 4b. Image Snapshot and Timestamp (§5.1.3, §5.1.4, §5.2.4, §5.2.5) --------------------- */
+/* §5.2.4: for each Targets metadata file, the filename and version number. */
+rule E3_ImageRepo_SignSnapshot:
+    let lst = <<'targets_file', %tv>, <$rA, %va>, <$rB1, %vb1>, <$rB2, %vb2>>
+        sp  = <'Snapshot', %e, %sv2, lst>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      !ImgDelegations(<$rA, pkA, $pA, $hA, $tA>, <<$rB1, pkB1>, <$rB2, pkB2>, $thrB, $pB, $hB, $tB>),
+      In(<%sv2, %e>) ]
+  --[ LessThan(%sv, %sv2),
+      SnapshotReleased('Image', 'all_vehicles', %sv2, lst) ]->
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv2, %tsv, <'snap', %e, lst, ~kS>),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<sp, <pk(~kS), sign(sp, ~kS)>>) ]
+
+/* §5.2.5: filename + version of the latest Snapshot and a hash of the Snapshot file.  The honest
+   Timestamp role may re-sign (new version, new expiration) over an unchanged Snapshot.  The
+   Snapshot file is rebuilt from its stored components (exactly the file E3 published). */
+rule E4_ImageRepo_SignTimestamp:
+    let lst = <<'targets_file', %stv>, <$rA, %sva>, <$rB1, %svb1>, <$rB2, %svb2>>
+        sp  = <'Snapshot', %se, %sv, lst>
+        snf = <sp, <pk(~kSu), sign(sp, ~kSu)>>
+        tsp = <'Timestamp', %e, %tsv2, <'snapshot_file', %sv, h(snf)>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, <'snap', %se, lst, ~kSu>),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      In(<%tsv2, %e>) ]
+  --[ LessThan(%tsv, %tsv2),
+      TimestampReleased('Image', 'all_vehicles', %tsv2, %sv) ]->
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv2, <'snap', %se, lst, ~kSu>),
+      RepoKeys(~rh, 'Image', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tsp, <pk(~kTs), sign(tsp, ~kTs)>>) ]
+
+/* ---- 4c. Delegated roles (§5.1.2.1, §5.2.3.2, §5.3.1) --------------------------------------
+   §5.3.1: the Image repository "SHALL check that a user writing metadata and images is
+   authorized to do so for that specific image by checking the chain of delegations": an honest
+   delegatee signs only images inside its delegation (path and hardware-id patterns). */
+rule E5_DelegatedRoleA_Sign:
+    let delA = <$rA, pk(~kA), $pA, $hA, $tA>
+        irec = <$fn, h(~b), <$hw, %rc>>
+        tp   = <'Targets', %e, %van, <irec, 'nodeleg'>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      !ImgDelegations(delA, delB), !DelegKey($rA, ~kA),
+      !Released($fn, ~b, $hw, %rc, $conf),
+      In(<%van, %e>) ]
+  --[ LessThan(%va, %van),
+      DelegationApplies($fn, $hw, $pA, $hA),
+      AuthorizeImage('Image', $rA, 'any_ecu', irec),
+      TargetsReleased('Image', $rA, %van) ]->
+    [ ImgRepo(~ih, %tv, %van, %vb1, %vb2, %sv, %tsv, snap),
+      Out(<tp, <pk(~kA), sign(tp, ~kA)>>) ]
+
+/* §5.2.3.2, §5.3.1, §5.4.4.8: role B1 of the multi-role delegation B signs an image inside the
+   delegation (same discipline as E5). */
+rule E6_DelegatedRoleB1_Sign:
+    let delB = <<$rB1, pk(~kB1)>, <$rB2, pkB2>, $thrB, $pB, $hB, $tB>
+        irec = <$fn, h(~b), <$hw, %rc>>
+        tp   = <'Targets', %e, %vb1n, <irec, 'nodeleg'>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      !ImgDelegations(delA, delB), !DelegKey($rB1, ~kB1),
+      !Released($fn, ~b, $hw, %rc, $conf),
+      In(<%vb1n, %e>) ]
+  --[ LessThan(%vb1, %vb1n),
+      DelegationApplies($fn, $hw, $pB, $hB),
+      AuthorizeImage('Image', $rB1, 'any_ecu', irec),
+      TargetsReleased('Image', $rB1, %vb1n) ]->
+    [ ImgRepo(~ih, %tv, %va, %vb1n, %vb2, %sv, %tsv, snap),
+      Out(<tp, <pk(~kB1), sign(tp, ~kB1)>>) ]
+
+/* §5.2.3.2, §5.3.1, §5.4.4.8: role B2 of the multi-role delegation B signs an image inside the
+   delegation (same discipline as E5). */
+rule E7_DelegatedRoleB2_Sign:
+    let delB = <<$rB1, pkB1>, <$rB2, pk(~kB2)>, $thrB, $pB, $hB, $tB>
+        irec = <$fn, h(~b), <$hw, %rc>>
+        tp   = <'Targets', %e, %vb2n, <irec, 'nodeleg'>>
+    in
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2, %sv, %tsv, snap),
+      !ImgDelegations(delA, delB), !DelegKey($rB2, ~kB2),
+      !Released($fn, ~b, $hw, %rc, $conf),
+      In(<%vb2n, %e>) ]
+  --[ LessThan(%vb2, %vb2n),
+      DelegationApplies($fn, $hw, $pB, $hB),
+      AuthorizeImage('Image', $rB2, 'any_ecu', irec),
+      TargetsReleased('Image', $rB2, %vb2n) ]->
+    [ ImgRepo(~ih, %tv, %va, %vb1, %vb2n, %sv, %tsv, snap),
+      Out(<tp, <pk(~kB2), sign(tp, ~kB2)>>) ]
+
+/* ---- 4d. Director (§5.3.2, §5.3.2.1, §5.3.2.2) ---------------------------------------------- */
+
+/* §5.3.2.1 steps 1-4.  Step 1 (identify vehicle: SHOULD) and step 2 (query inventory) by the VIN
+   in the manifest; step 3 (SHALL check accuracy; the listed minimum checks are SHOULD): every
+   inventory ECU represented, Primary signature, Secondary signature; the "time sent in the ECU
+   version report" check is an ABSTRACTION POINT (no acceptance criterion given) and is not
+   modelled.  Step 4 (SHOULD): nonce not used before -> UseNonce + restriction
+   Director_NonceUsedOnce. */
+rule F0_Director_ReceiveManifest:
+    let RPp  = <'ecu_version_report', $ecuP, instP, $indP, %tP, $nP>
+        RPs  = <'ecu_version_report', $ecuS, instS, $indS, %tS, $nS>
+        repP = <RPp, <pkP, sigP>>
+        repS = <RPs, <pkS, sigS>>
+        MP   = <'vehicle_manifest', $vin, $ecuP, <repP, repS>>
+    in
+    [ In(<MP, <pkP, sigM>>),
+      !Inventory($vin, $ecuP, pkP, $hwP, $ecuS, pkS, $hwS, pkEncS) ]
+  --[ Eq(verify(sigM, MP, pkP), true),
+      Eq(verify(sigP, RPp, pkP), true),
+      Eq(verify(sigS, RPs, pkS), true),
+      ManifestAccepted($vin, $ecuP, $ecuS),
+      DirectorAcceptReport($vin, $ecuP, $nP, instP, $indP),
+      DirectorAcceptReport($vin, $ecuS, $nS, instS, $indS),
+      UseNonce($ecuP, $nP), UseNonce($ecuS, $nS) ]->
+    [ DirPending($vin) ]
+
+/* §5.3.2.1 steps 5 and 7.  ABSTRACTION POINT (step 5, "out of scope"): the honest Director
+   directs OEM-released images whose hardware id equals the inventory hardware id (§5.3.2.2
+   SHOULD record it).  Targets per §5.2.3.1 (ECU id, §5.2.3.1.1), no delegations (§5.1.2.1),
+   VIN included (§5.2.3.1 permits it; required only when no images).  Snapshot (§5.2.4) and
+   Timestamp (§5.2.5) are regenerated for the vehicle. */
+rule F1_Director_Direct_BothPlain:
+    let recP = <$fnP, h(~bP), <$hwP, %rcP>>
+        recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        tp   = <'Targets', %e1, %tv2,
+                  <$vin, 'nodeleg', <recP, <$ecuP, 'plain'>>, <recS, <$ecuS, 'plain'>>>>
+        sp   = <'Snapshot', %e2, %sv2, <'targets_file', %tv2>>
+        snf  = <sp, <pk(~kS), sign(sp, ~kS)>>
+        tsp  = <'Timestamp', %e3, %tsv2, <'snapshot_file', %sv2, h(snf)>>
+    in
+    [ DirPending($vin), DirVeh(~vh, $vin, %tv, %sv, %tsv),
+      RepoKeys(~rh, 'Director', %rv, ~kR, ~kT, ~kS, ~kTs),
+      !Inventory($vin, $ecuP, pkP, $hwP, $ecuS, pkS, $hwS, pkEncS),
+      !Released($fnP, ~bP, $hwP, %rcP, 'public'),
+      !Released($fnS, ~bS, $hwS, %rcS, 'public'),
+      In(<%tv2, %sv2, %tsv2, %e1, %e2, %e3>) ]
+  --[ AuthorizeImage('Director', $vin, $ecuP, recP),
+      AuthorizeImage('Director', $vin, $ecuS, recS),
+      LessThan(%tv, %tv2), LessThan(%sv, %sv2), LessThan(%tsv, %tsv2),
+      TargetsReleased('Director', $vin, %tv2),
+      SnapshotReleased('Director', $vin, %sv2, <'targets_file', %tv2>),
+      TimestampReleased('Director', $vin, %tsv2, %sv2) ]->
+    [ DirVeh(~vh, $vin, %tv2, %sv2, %tsv2),
+      RepoKeys(~rh, 'Director', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tp, <pk(~kT), sign(tp, ~kT)>>),
+      Out(snf),
+      Out(<tsp, <pk(~kTs), sign(tsp, ~kTs)>>) ]
+
+/* §5.3.2 ("could encrypt images for ECUs that require them"), §5.3.2.1 step 6,
+   §5.2.3.1.1 (CONDITIONALLY REQUIRED encrypted-image information), §5.4.3.4 step 6 (asymmetric
+   ECU key + encrypted symmetric key in the Director metadata: the variant modelled). */
+rule F2_Director_Direct_EncryptedSecondary:
+    let recP = <$fnP, h(~bP), <$hwP, %rcP>>
+        recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        ct   = senc(~bS, ~kk)
+        encS = <'enc', h(ct), aenc(~kk, pkEncS)>
+        tp   = <'Targets', %e1, %tv2,
+                  <$vin, 'nodeleg', <recP, <$ecuP, 'plain'>>, <recS, <$ecuS, encS>>>>
+        sp   = <'Snapshot', %e2, %sv2, <'targets_file', %tv2>>
+        snf  = <sp, <pk(~kS), sign(sp, ~kS)>>
+        tsp  = <'Timestamp', %e3, %tsv2, <'snapshot_file', %sv2, h(snf)>>
+    in
+    [ DirPending($vin), DirVeh(~vh, $vin, %tv, %sv, %tsv),
+      RepoKeys(~rh, 'Director', %rv, ~kR, ~kT, ~kS, ~kTs),
+      !Inventory($vin, $ecuP, pkP, $hwP, $ecuS, pkS, $hwS, pkEncS),
+      !Released($fnP, ~bP, $hwP, %rcP, 'public'),
+      !Released($fnS, ~bS, $hwS, %rcS, 'confidential'),
+      Fr(~kk),
+      In(<%tv2, %sv2, %tsv2, %e1, %e2, %e3>) ]
+  --[ AuthorizeImage('Director', $vin, $ecuP, recP),
+      AuthorizeImage('Director', $vin, $ecuS, recS),
+      DirectorEncryptedFor($vin, $ecuS, ~bS),
+      LessThan(%tv, %tv2), LessThan(%sv, %sv2), LessThan(%tsv, %tsv2),
+      TargetsReleased('Director', $vin, %tv2),
+      SnapshotReleased('Director', $vin, %sv2, <'targets_file', %tv2>),
+      TimestampReleased('Director', $vin, %tsv2, %sv2) ]->
+    [ DirVeh(~vh, $vin, %tv2, %sv2, %tsv2),
+      RepoKeys(~rh, 'Director', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tp, <pk(~kT), sign(tp, ~kT)>>),
+      Out(snf),
+      Out(<tsp, <pk(~kTs), sign(tsp, ~kTs)>>),
+      Out(ct) ]
+
+/* §5.3.2.1 step 5 (vehicle up to date) and §5.2.3.1: "If there are no images included in the
+   Targets metadata from the Director repository, then the metadata SHALL include a vehicle
+   identifier". */
+rule F3_Director_Direct_NoUpdate:
+    let tp  = <'Targets', %e1, %tv2,
+                 <$vin, 'nodeleg', <'none', 'none'>, <'none', 'none'>>>
+        sp  = <'Snapshot', %e2, %sv2, <'targets_file', %tv2>>
+        snf = <sp, <pk(~kS), sign(sp, ~kS)>>
+        tsp = <'Timestamp', %e3, %tsv2, <'snapshot_file', %sv2, h(snf)>>
+    in
+    [ DirPending($vin), DirVeh(~vh, $vin, %tv, %sv, %tsv),
+      RepoKeys(~rh, 'Director', %rv, ~kR, ~kT, ~kS, ~kTs),
+      In(<%tv2, %sv2, %tsv2, %e1, %e2, %e3>) ]
+  --[ LessThan(%tv, %tv2), LessThan(%sv, %sv2), LessThan(%tsv, %tsv2),
+      TargetsReleased('Director', $vin, %tv2),
+      SnapshotReleased('Director', $vin, %sv2, <'targets_file', %tv2>),
+      TimestampReleased('Director', $vin, %tsv2, %sv2) ]->
+    [ DirVeh(~vh, $vin, %tv2, %sv2, %tsv2),
+      RepoKeys(~rh, 'Director', %rv, ~kR, ~kT, ~kS, ~kTs),
+      Out(<tp, <pk(~kT), sign(tp, ~kT)>>),
+      Out(snf),
+      Out(<tsp, <pk(~kTs), sign(tsp, ~kTs)>>) ]
+
+
+/* =============================================================================================
+ *  5.  NETWORK AND COMPROMISE                              §4.2, §4.1
+ *  Network: the built-in Dolev-Yao adversary (In/Out) controls the vehicle<->repository channel
+ *  and the in-vehicle bus (§4.2, first capability).  The Primary->Secondary transfer of time,
+ *  metadata and images (§5.4.2.5-7) is therefore an adversary relay; see K02_Primary_SendToSecondary.
+ *  Compromise capabilities each leak keys and raise CompromiseRepo / CompromiseECU, which the
+ *  bound restrictions in section 9 constrain.
+ * ============================================================================================= */
+
+/* §4.2: "Compromise and control either a Director repository or Image repository server, and
+   any keys stored on that repository".  Each role key can leak individually; every leak counts as
+   a compromise of that repository for the one-repository bound.
+   ABSTRACTION POINT: a repository may leak any key it ever held (current or retired, !RepoKey).
+   Every bound and every lemma exemption in this file is insensitive to WHEN a leak happens
+   relative to a rotation, so this is equivalent to leaking a key while it is current. */
+rule Y0_Compromise_RepoRoleKey:
+    [ !RepoKey($R, $role, ~k) ]
+  --[ CompromiseRepo($R), CompromiseKey($R, $role, pk(~k)) ]->
+    [ Out(~k) ]
+
+/* §5.2.4 names "a delegated supplier key is compromised" as a threat.  ABSTRACTION POINT: a
+   delegated (supplier) key compromise is accounted as an Image-repository-side compromise for the
+   §4.2 one-repository bound (conservative for the bound; see register). */
+rule Y1_Compromise_DelegatedKey:
+    [ !DelegKey($r, ~k) ]
+  --[ CompromiseRepo('Image'), CompromiseKey('Image', $r, pk(~k)) ]->
+    [ Out(~k) ]
+
+/* Image binaries stored on a compromised repository leak (§4.2 "control ... server"). */
+rule Y2_Compromise_ImageRepoStorage:
+    [ !Released($fn, ~b, $hw, %rc, 'confidential') ]
+  --[ CompromiseRepo('Image'), RepositoryStorageLeak('Image', ~b) ]->
+    [ Out(~b) ]
+
+/* §4.2: as Y2, for confidential image binaries held by a compromised Director repository (§5.3.2). */
+rule Y3_Compromise_DirectorStorage:
+    [ !Released($fn, ~b, $hw, %rc, 'confidential') ]
+  --[ CompromiseRepo('Director'), RepositoryStorageLeak('Director', ~b) ]->
+    [ Out(~b) ]
+
+/* §4.2: "Compromise either a Primary ECU or a Secondary ECU, but not both in the same vehicle".
+   The ECU's identity (signing) and decryption keys leak. */
+rule Y4_Compromise_ECU:
+    [ !EcuInfo(~eh, $x, $vin, $role, $mode, $hw, $peer), !EcuSigKey($x, ~k), !EcuEncKey($x, ~ek) ]
+  --[ CompromiseECU($vin, $x, $role) ]->
+    [ Out(<~k, ~ek>) ]
+
+
+/* =============================================================================================
+ *  6.  PRIMARY FLOW (§5.4.2, seven steps) and shared FULL VERIFICATION (§5.4.4.2)
+ *  An update cycle runs from phase 'time' to phase 'report' and returns to 'idle' (no concurrent
+ *  cycles at one ECU).  The ECU's stores travel in its Ecu fact (layout: section 3), so every
+ *  step rule reads and rewrites exactly one fact.
+ *  Signature checks are explicit: Eq(verify(sig, payload, key), true) with the key taken from
+ *  the ECU's trusted store (§5.4.4.3-§5.4.4.6 "signed by the threshold of unique keys").
+ *  Image records are opaque until the image binary itself is received.
+ *  [no_precomp] on the Ecu premise: excluded from source precomputation (search-only annotation;
+ *  it does not change the set of traces).
+ * ============================================================================================= */
+
+/* §5.4.2.1.2 / §5.4.2.1: Secondaries "can send their version reports at any time"; the Primary
+   stores the latest one (§5.4.3.6: the Primary SHOULD write the reports it receives to disk).
+   ABSTRACTION POINT: the Primary stores reports between its own update cycles (a report that
+   arrives during a cycle is stored after it); the stored report is only read when the next
+   manifest is built, so this changes no observable behaviour.
+   [no_derivcheck] JUSTIFICATION (J3): the Primary stores a signed report verbatim, to re-emit it
+   in its manifest; it neither verifies nor uses the report's image (~bx) or signing key (~kx),
+   which occur only inside h(.), pk(.) and sign(.,.).  The typed pattern only fixes
+   the shape so that the later Out contains no untyped variable (no partial deconstruction). */
+rule G0_Primary_ReceiveVersionReport [no_derivcheck]:
+    let RP  = <'ecu_version_report', $sx, <$fn, h(~bx)>, $ind, %tr, $nr>
+        rep = <RP, <pk(~kx), sign(RP, ~kx)>>
+        St1 = <%tm, inst, ctrs, dR, dM, iR, iM, <ownRep, oldRep>>
+        St2 = <%tm, inst, ctrs, dR, dM, iR, iM, <ownRep, rep>>
+    in
+    [ Ecu(~eh, $x, 'none', 'idle', 'nil', St1)[no_precomp],
+      !EcuInfo(~eh, $x, $vin, 'primary', 'full', $hw, $s), In(rep) ]
+  --[ PrimaryStoredReport($x, $sx, $nr) ]->
+    [ Ecu(~eh, $x, 'none', 'idle', 'nil', St2) ]
+
+/* §5.4.2 step 1, §5.4.2.1, §5.4.2.1.1: vehicle version manifest = <VIN, Primary ECU id, list of
+   ECU version reports>, signed by the Primary's ECU key.  Starts the Primary's update cycle.
+   [no_derivcheck] JUSTIFICATION (J3): as above, stored signed reports are re-emitted verbatim. */
+rule G1_Primary_SendManifest [no_derivcheck]:
+    let RPp  = <'ecu_version_report', $x, <$fnP, h(~bP)>, $indP, %tP, $nP>
+        repP = <RPp, <pk(~kP), sign(RPp, ~kP)>>
+        RPs  = <'ecu_version_report', $sx, <$fnS, h(~bS)>, $indS, %tS, $nS>
+        repS = <RPs, <pk(~kS), sign(RPs, ~kS)>>
+        MP   = <'vehicle_manifest', $vin, $x, <repP, repS>>
+        St   = <%tm, inst, ctrs, dR, dM, iR, iM, <repP, repS>>
+    in
+    [ Ecu(~eh, $x, 'none', 'idle', 'nil', St)[no_precomp],
+      !EcuInfo(~eh, $x, $vin, 'primary', 'full', $hw, $s), !EcuSigKey($x, ~k) ]
+  --[ Unique(<'nonce', $x, $c>), ManifestSent($vin, $x, $c), CycleStart($x, $c) ]->
+    [ Ecu(~eh, $x, $c, 'time', 'nil', St),
+      Out(<MP, <pk(~k), sign(MP, ~k)>>) ]
+
+/* §5.4.3 (install sequence) for a Secondary; its version report is sent at the end (§5.4.3.6). */
+rule G2_Secondary_StartCycle:
+    [ Ecu(~eh, x, 'none', 'idle', 'nil', St)[no_precomp], !EcuInfo(~eh, x, vin, 'secondary', mode, hw, p) ]
+  --[ Unique(<'nonce', x, $c>), CycleStart(x, $c) ]->
+    [ Ecu(~eh, x, $c, 'time', 'nil', St) ]
+
+/* §5.4.2.2 (Primary: SHALL load the current time from a secure source), §5.4.4.2 step 1,
+   §5.4.4.1 step 1, §5.4.3.1 (SHOULD, if capable).  The ECU never moves its clock backwards.
+   ABSTRACTION POINT: all ECUs are time-capable (§5.4.3 step 1 exemption not modelled). */
+rule H00_ECU_AcceptTime_Full:
+    let tp  = <'time_attestation', %t>
+        St1 = <%tPrev, inst, ctrs, dR, dM, iR, iM, reps>
+        St2 = <%t, inst, ctrs, dR, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'time', 'nil', St1)[no_precomp], !EcuInfo(~eh, x, vin, role, 'full', hw, peer),
+      !TimePk(pkTime), In(<tp, <pkTime, sigT>>) ]
+  --[ Eq(verify(sigT, tp, pkTime), true),
+      LessEq(%tPrev, %t), AcceptTime(x, c, %t) ]->
+    [ Ecu(~eh, x, c, 'dRoot', %t, St2) ]
+
+/* §5.4.4.1 step 1, §5.4.3.1: a partial-verification Secondary loads and verifies the attested time
+   (as H00), then checks only the Director Targets (section 8). */
+rule H01_ECU_AcceptTime_Partial:
+    let tp  = <'time_attestation', %t>
+        St1 = <%tPrev, inst, ctrs, dR, dM, iR, iM, reps>
+        St2 = <%t, inst, ctrs, dR, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'time', 'nil', St1)[no_precomp], !EcuInfo(~eh, x, vin, 'secondary', 'partial', hw, peer),
+      !TimePk(pkTime), In(<tp, <pkTime, sigT>>) ]
+  --[ Eq(verify(sigT, tp, pkTime), true),
+      LessEq(%tPrev, %t), AcceptTime(x, c, %t) ]->
+    [ Ecu(~eh, x, c, 'pTg', %t, St2) ]
+
+/* ---- Director Root check (§5.4.4.2 step 2 -> §5.4.4.3; the procedure is SHOULD, its inner
+        steps 2(c) and 2(d) are SHALL) ---------------------------------------------------------
+   2(c): N+1 signed by the Root key of version N and by the Root key of version N+1.
+   2(d): the new version is exactly N+1.  Step 3: time < expiration of the latest Root (freeze).
+   Step 4: if the Timestamp and/or Snapshot keys rotated, delete the previous Timestamp and
+   Snapshot metadata (fast-forward recovery, [MERCURY]). */
+rule H02_ECU_DirRoot_Done:
+    let St = <%tm, inst, ctrs, <%rv, pkR, pkT, pkS, pkTs, %re>, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dRoot', %t, St)[no_precomp] ]
+  --[ LessThan(%t, %re), Expire(x, c, 'Director', 'Root', %rv, %re) ]->
+    [ Ecu(~eh, x, c, 'dTs', %t, St) ]
+
+/* §5.4.4.3 step 2 (2(c), 2(d)): Director Root N -> N+1 without a Timestamp/Snapshot key rotation. */
+rule H03_ECU_DirRoot_Update_TsSnKept:
+    let rp  = <'Root', %e, %rvN, <pkR2, pkT2, pkS, pkTs>>
+        St1 = <%tm, inst, ctrs, <%rv, pkR1, pkT, pkS, pkTs, %re>, dM, iR, iM, reps>
+        St2 = <%tm, inst, ctrs, <%rvN, pkR2, pkT2, pkS, pkTs, %e>, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dRoot', %t, St1)[no_precomp],
+      In(<rp, <pkR1, sig1>, <pkR2, sig2>>) ]
+  --[ Eq(%rvN, %rv %+ %1),
+      Eq(verify(sig1, rp, pkR1), true), Eq(verify(sig2, rp, pkR2), true),
+      TrustMetadata(x, 'Director', 'Root', %rvN, pkR2) ]->
+    [ Ecu(~eh, x, c, 'dRoot', %t, St2) ]
+
+/* §5.4.4.3 steps 2 and 4: Director Root N -> N+1 with a Timestamp and/or Snapshot key rotation;
+   the previous Timestamp and Snapshot metadata are deleted ([MERCURY] fast-forward recovery). */
+rule H04_ECU_DirRoot_Update_TsSnRotated:
+    let rp  = <'Root', %e, %rvN, <pkR2, pkT2, pkS2, pkTs2>>
+        St1 = <%tm, inst, ctrs, <%rv, pkR1, pkT, pkS, pkTs, %re>,
+               <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2 = <%tm, inst, ctrs, <%rvN, pkR2, pkT2, pkS2, pkTs2, %e>,
+               <%1, %1, 'nosnap', %1, %tgvP>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dRoot', %t, St1)[no_precomp],
+      In(<rp, <pkR1, sig1>, <pkR2, sig2>>) ]
+  --[ Eq(%rvN, %rv %+ %1),
+      Eq(verify(sig1, rp, pkR1), true), Eq(verify(sig2, rp, pkR2), true),
+      Neq(<pkS, pkTs>, <pkS2, pkTs2>),
+      TrustMetadata(x, 'Director', 'Root', %rvN, pkR2),
+      TsSnRotation(x, 'Director', pkTs, pkTs2, pkS, pkS2),
+      DeleteTsSn(x, 'Director') ]->
+    [ Ecu(~eh, x, c, 'dRoot', %t, St2) ]
+
+/* §5.4.4.2 step 3 -> §5.4.4.4 (procedure SHOULD): step 2 signature (threshold of the Timestamp
+   role from the latest Root), step 3 version >= previous (rollback), step 4 time < expiration
+   (freeze). */
+rule H05_ECU_DirTimestamp:
+    let tsp = <'Timestamp', %e, %v, <'snapshot_file', %snv, hsn>>
+        dR  = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1 = <%tm, inst, ctrs, dR, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2 = <%tm, inst, ctrs, dR, <%v, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dTs', %t, St1)[no_precomp],
+      In(<tsp, <pkTs, sig>>) ]
+  --[ Eq(verify(sig, tsp, pkTs), true),
+      LessEq(%tsvP, %v), LessThan(%t, %e),
+      TrustMetadata(x, 'Director', 'Timestamp', %v, pkTs),
+      Expire(x, c, 'Director', 'Timestamp', %v, %e) ]->
+    [ Ecu(~eh, x, c, 'dSn', <%t, <%snv, hsn>>, St2) ]
+
+/* §5.4.4.2 step 4 -> §5.4.4.5 (procedure SHOULD; step 2 SHALL): step 2 hash+version match the
+   Timestamp (mix-and-match), step 3 signature, step 4 version >= previous, step 5 per-Targets
+   version >= previous listing, step 6 filename persistence (structural: the Director listing
+   always names the single Targets file), step 7 time < expiration. */
+rule H06_ECU_DirSnapshot_New:
+    let sp  = <'Snapshot', %e, %snv, <'targets_file', %ltv>>
+        snf = <sp, <pkS, sig>>
+        dR  = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1 = <%tm, inst, ctrs, dR, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2 = <%tm, inst, ctrs, dR, <%tsvP, %snv, <%snv, h(snf)>, %ltv, %tgvP>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dSn', <%t, <%snv, h(snf)>>, St1)[no_precomp],
+      !EcuInfo(~eh, x, vin, role, 'full', hw, peer),
+      In(snf) ]
+  --[ Eq(verify(sig, sp, pkS), true),
+      Neq(snInfo, <%snv, h(snf)>),
+      LessEq(%snvP, %snv), LessEq(%ltvP, %ltv), LessThan(%t, %e),
+      TrustMetadata(x, 'Director', 'Snapshot', %snv, pkS),
+      Expire(x, c, 'Director', 'Snapshot', %snv, %e),
+      UsedSnapshot(x, c, 'Director', vin, %snv, <'targets_file', %ltv>) ]->
+    [ Ecu(~eh, x, c, 'dTg', <%t, %ltv>, St2) ]
+
+/* §5.4.4.2 step 4 (SHALL): previously downloaded Director Snapshot matches the hash and version
+   listed in the new Timestamp -> no new updates, verification stops and is complete. */
+rule H07_ECU_DirSnapshot_Unchanged:
+    let St = <%tm, inst, ctrs, dR, <%tsvP, %snvP, <%snv, hsn>, %ltvP, %tgvP>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dSn', <%t, <%snv, hsn>>, St)[no_precomp] ]
+  --[ NoNewUpdates(x, c, 'Director_Snapshot_unchanged') ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St) ]
+
+/* §5.4.4.2 step 5 -> §5.4.4.6 for the Primary: step 2 version = Snapshot listing (SHALL),
+   step 3(a) signature, step 4 version >= previous, step 5 time < expiration, step 6 no
+   delegations, step 7 no ECU id twice, step 8 (Primary only) all ECU ids present in the vehicle.
+   Canonical slots: slot 1 carries the Primary, slot 2 the Secondary (see register).
+   §5.4.3.3 step 4: the Director Targets is committed only when the cycle succeeds. */
+rule H08_Primary_DirTargets_Images:
+    let tp = <'Targets', %e, %ltv, <vinF, 'nodeleg', <recP, <x, encP>>, <recS, <s, encS>>>>
+        St = <%tm, inst, ctrs, <%rv, pkR, pkT, pkS, pkTs, %re>, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>,
+              iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dTg', <%t, %ltv>, St)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'primary', 'full', hwX, s),
+      In(<tp, <pkT, sig>>) ]
+  --[ Eq(verify(sig, tp, pkT), true),
+      LessEq(%tgvP, %ltv), LessThan(%t, %e), Neq(x, s),
+      Expire(x, c, 'Director', 'Targets', %ltv, %e),
+      DirectorTargetsChecked(x, c, %ltv) ]->
+    [ Ecu(~eh, x, c, 'iRoot', <%t, <%ltv, pkT, <recP, <x, encP>>, <recS, <s, encS>>>>, St) ]
+
+/* §5.4.4.2 step 5 -> §5.4.4.6: same checks for a full-verification Secondary (no step 8; step 7
+   against the other slot). */
+rule H09_FullSecondary_DirTargets:
+    let tp = <'Targets', %e, %ltv, <vinF, 'nodeleg', <recO, <o, encO>>, <recS, <x, encS>>>>
+        St = <%tm, inst, ctrs, <%rv, pkR, pkT, pkS, pkTs, %re>, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>,
+              iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dTg', <%t, %ltv>, St)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'secondary', 'full', hwX, p),
+      In(<tp, <pkT, sig>>) ]
+  --[ Eq(verify(sig, tp, pkT), true),
+      LessEq(%tgvP, %ltv), LessThan(%t, %e), Neq(o, x),
+      Expire(x, c, 'Director', 'Targets', %ltv, %e),
+      DirectorTargetsChecked(x, c, %ltv) ]->
+    [ Ecu(~eh, x, c, 'iRoot', <%t, <%ltv, pkT, <recO, <o, encO>>, <recS, <x, encS>>>>, St) ]
+
+/* §5.4.4.2 step 6 (SHOULD): Director Targets lists no new targets -> stop, verification complete
+   (the checked Targets file is kept). */
+rule H10_ECU_DirTargets_NoImages:
+    let tp  = <'Targets', %e, %ltv, <vinF, 'nodeleg', <'none', 'none'>, <'none', 'none'>>>
+        dR  = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1 = <%tm, inst, ctrs, dR, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2 = <%tm, inst, ctrs, dR, <%tsvP, %snvP, snInfo, %ltvP, %ltv>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'dTg', <%t, %ltv>, St1)[no_precomp],
+      In(<tp, <pkT, sig>>) ]
+  --[ Eq(verify(sig, tp, pkT), true),
+      LessEq(%tgvP, %ltv), LessThan(%t, %e),
+      Expire(x, c, 'Director', 'Targets', %ltv, %e),
+      TrustMetadata(x, 'Director', 'Targets', %ltv, pkT),
+      NoNewUpdates(x, c, 'Director_Targets_empty') ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St2) ]
+
+/* ---- Image Root check (§5.4.4.2 step 6 -> §5.4.4.3) ---------------------------------------- */
+rule H11_ECU_ImgRoot_Done:
+    let St = <%tm, inst, ctrs, dR, dM, <%rv, pkR, pkT, pkS, pkTs, %re>, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'iRoot', <%t, dtv>, St)[no_precomp] ]
+  --[ LessThan(%t, %re), Expire(x, c, 'Image', 'Root', %rv, %re) ]->
+    [ Ecu(~eh, x, c, 'iTs', <%t, dtv>, St) ]
+
+/* §5.4.4.2 step 6 -> §5.4.4.3 step 2: Image Root N -> N+1 without a Timestamp/Snapshot key rotation. */
+rule H12_ECU_ImgRoot_Update_TsSnKept:
+    let rp  = <'Root', %e, %rvN, <pkR2, pkT2, pkS, pkTs>>
+        St1 = <%tm, inst, ctrs, dR, dM, <%rv, pkR1, pkT, pkS, pkTs, %re>, iM, reps>
+        St2 = <%tm, inst, ctrs, dR, dM, <%rvN, pkR2, pkT2, pkS, pkTs, %e>, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'iRoot', d, St1)[no_precomp],
+      In(<rp, <pkR1, sig1>, <pkR2, sig2>>) ]
+  --[ Eq(%rvN, %rv %+ %1),
+      Eq(verify(sig1, rp, pkR1), true), Eq(verify(sig2, rp, pkR2), true),
+      TrustMetadata(x, 'Image', 'Root', %rvN, pkR2) ]->
+    [ Ecu(~eh, x, c, 'iRoot', d, St2) ]
+
+/* §5.4.4.3 steps 2 and 4: Image Root N -> N+1 with a Timestamp and/or Snapshot key rotation; the
+   previous Image Timestamp and Snapshot metadata are deleted. */
+rule H13_ECU_ImgRoot_Update_TsSnRotated:
+    let rp  = <'Root', %e, %rvN, <pkR2, pkT2, pkS2, pkTs2>>
+        St1 = <%tm, inst, ctrs, dR, dM, <%rv, pkR1, pkT, pkS, pkTs, %re>,
+               <%tsvP, %snvP, snInfo, lstP, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+        St2 = <%tm, inst, ctrs, dR, dM, <%rvN, pkR2, pkT2, pkS2, pkTs2, %e>,
+               <%1, %1, 'nosnap', 'nolist', %tgvT, %pvA, %pvB1, %pvB2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'iRoot', d, St1)[no_precomp],
+      In(<rp, <pkR1, sig1>, <pkR2, sig2>>) ]
+  --[ Eq(%rvN, %rv %+ %1),
+      Eq(verify(sig1, rp, pkR1), true), Eq(verify(sig2, rp, pkR2), true),
+      Neq(<pkS, pkTs>, <pkS2, pkTs2>),
+      TrustMetadata(x, 'Image', 'Root', %rvN, pkR2),
+      TsSnRotation(x, 'Image', pkTs, pkTs2, pkS, pkS2),
+      DeleteTsSn(x, 'Image') ]->
+    [ Ecu(~eh, x, c, 'iRoot', d, St2) ]
+
+/* §5.4.4.2 step 7 -> §5.4.4.4 */
+rule H14_ECU_ImgTimestamp:
+    let tsp = <'Timestamp', %e, %v, <'snapshot_file', %snv, hsn>>
+        iR  = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1 = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+        St2 = <%tm, inst, ctrs, dR, dM, iR, <%v, %snvP, snInfo, lstP, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'iTs', <%t, dtv>, St1)[no_precomp],
+      In(<tsp, <pkTs, sig>>) ]
+  --[ Eq(verify(sig, tsp, pkTs), true),
+      LessEq(%tsvP, %v), LessThan(%t, %e),
+      TrustMetadata(x, 'Image', 'Timestamp', %v, pkTs),
+      Expire(x, c, 'Image', 'Timestamp', %v, %e) ]->
+    [ Ecu(~eh, x, c, 'iSn', <%t, dtv, <%snv, hsn>>, St2) ]
+
+/* §5.4.4.2 step 8 -> §5.4.4.5 when no previous Snapshot is available (factory state or after
+   the §5.4.4.3 step 4 deletion): steps 5 and 6 have nothing to compare against. */
+rule H15_ECU_ImgSnapshot_New_NoPrevious:
+    let lst = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        sp  = <'Snapshot', %e, %snv, lst>
+        snf = <sp, <pkS, sig>>
+        iR  = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1 = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, 'nosnap', 'nolist', %tgvT, %pvA, %pvB1, %pvB2>, reps>
+        St2 = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snv, <%snv, h(snf), %e>, lst, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'iSn', <%t, dtv, <%snv, h(snf)>>, St1)[no_precomp],
+      In(snf) ]
+  --[ Eq(verify(sig, sp, pkS), true),
+      LessEq(%snvP, %snv), LessThan(%t, %e),
+      TrustMetadata(x, 'Image', 'Snapshot', %snv, pkS),
+      Expire(x, c, 'Image', 'Snapshot', %snv, %e),
+      UsedSnapshot(x, c, 'Image', 'all_vehicles', %snv, lst) ]->
+    [ Ecu(~eh, x, c, 'iTg', <%t, dtv, lst>, St2) ]
+
+/* §5.4.4.2 step 8 -> §5.4.4.5 with a previous Snapshot available: steps 2-7 as for the
+   Director; step 5 per Targets file and step 6 filename persistence (same role names, same
+   positions). */
+rule H16_ECU_ImgSnapshot_New_WithPrevious:
+    let lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        lstP = <<'targets_file', %tvP>, <rA, %vaP>, <rB1, %vb1P>, <rB2, %vb2P>>
+        sp   = <'Snapshot', %e, %snv, lst>
+        snf  = <sp, <pkS, sig>>
+        iR   = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, <%snvS, hS, %seS>, lstP, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snv, <%snv, h(snf), %e>, lst, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'iSn', <%t, dtv, <%snv, h(snf)>>, St1)[no_precomp],
+      In(snf) ]
+  --[ Eq(verify(sig, sp, pkS), true),
+      Neq(<%snvS, hS>, <%snv, h(snf)>),
+      LessEq(%snvP, %snv),
+      LessEq(%tvP, %tv), LessEq(%vaP, %va), LessEq(%vb1P, %vb1), LessEq(%vb2P, %vb2),
+      LessThan(%t, %e),
+      TrustMetadata(x, 'Image', 'Snapshot', %snv, pkS),
+      Expire(x, c, 'Image', 'Snapshot', %snv, %e),
+      UsedSnapshot(x, c, 'Image', 'all_vehicles', %snv, lst) ]->
+    [ Ecu(~eh, x, c, 'iTg', <%t, dtv, lst>, St2) ]
+
+/* §5.4.4.2 step 8 (SHALL): the previously downloaded Image Snapshot matches the new Timestamp ->
+   skip to the last step (step 10).  The cached Snapshot's expiration is NOT re-checked by the
+   Standard on this path; the action ExpireNotRechecked records that fact (see Sec_NoFreeze). */
+rule H17_ECU_ImgSnapshot_Unchanged:
+    let St = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, <%snv, hsn, %sne>, lst, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'iSn', <%t, dtv, <%snv, hsn>>, St)[no_precomp] ]
+  --[ ImageSnapshotCached(x, c, %snv),
+      ExpireNotRechecked(x, c, 'Image', 'Snapshot', %snv, %sne),
+      UsedSnapshot(x, c, 'Image', 'all_vehicles', %snv, lst) ]->
+    [ Ecu(~eh, x, c, 'iTg', <%t, dtv, lst>, St) ]
+
+/* §5.4.4.2 step 9 (or step 10(a) -> §5.4.4.7 step 1 on the skip path) -> §5.4.4.6 for the
+   top-level Image Targets: step 2 version = Snapshot listing, step 3(a) signature, step 4
+   version >= previous, step 5 time < expiration.  The delegation role names must equal the names
+   the Snapshot lists. */
+rule H18_ECU_ImgTopTargets:
+    let lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        delA = <rA, pkA, pA, hA, tA>
+        delB = <<rB1, pkB1>, <rB2, pkB2>, thrB, pB, hB, tB>
+        tp   = <'Targets', %e, %tv, <topSlot, <delA, delB>>>
+        iR   = <%rv, pkR, pkT, pkS, pkTs, %re>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %pvA, %pvB1, %pvB2>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tv, %pvA, %pvB1, %pvB2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'iTg', <%t, dtv, lst>, St1)[no_precomp],
+      In(<tp, <pkT, sig>>) ]
+  --[ Eq(verify(sig, tp, pkT), true),
+      LessEq(%tgvT, %tv), LessThan(%t, %e),
+      TrustMetadata(x, 'Image', 'Targets', %tv, pkT),
+      Expire(x, c, 'Image', 'Targets', %tv, %e) ]->
+    [ Ecu(~eh, x, c, 'match', <%t, dtv, <lst, topSlot, delA, delB>>, St2) ]
+
+/* ---- §5.4.4.2 step 10: Director/Image Targets agreement ------------------------------------
+   The Primary SHALL check every image listed by the Director (here: slot 1 then slot 2); a
+   Secondary may check only its own image.  Resolution (§5.4.4.7/§5.4.4.8) is shared, below. */
+rule J00_Primary_Match_Start:
+    let dtv = <%ltv, pkT, <recP, <x, encP>>, slotS>
+    in
+    [ Ecu(~eh, x, c, 'match', <%t, dtv, ic>, St)[no_precomp], !EcuInfo(~eh, x, vin, 'primary', 'full', hw, s) ]
+  --[ MatchStarted(x, c, x) ]->
+    [ Ecu(~eh, x, c, 'res_top', <%t, dtv, ic, <recP, 'ret_P1', x>>, St) ]
+
+/* §5.4.4.2 step 10: a full-verification Secondary checks only the image it will install. */
+rule J01_FullSecondary_Match_Start:
+    let dtv = <%ltv, pkT, slotO, <recS, <x, encS>>>
+    in
+    [ Ecu(~eh, x, c, 'match', <%t, dtv, ic>, St)[no_precomp], !EcuInfo(~eh, x, vin, 'secondary', 'full', hw, p) ]
+  --[ MatchStarted(x, c, x) ]->
+    [ Ecu(~eh, x, c, 'res_top', <%t, dtv, ic, <recS, 'ret_S', x>>, St) ]
+
+/* ---- Delegation resolution (§5.4.4.7) and multi-role delegations (§5.4.4.8) ----------------
+   A "hit" requires the resolved record to be structurally identical to the Director's record:
+   §5.4.4.2 10(a) same filename, 10(b)(i) same length and hash, 10(b)(ii) same "SHALL match"
+   custom section.  A file with the same filename but different content ends the resolution
+   (§5.4.4.7 step 2) and has no matching rule, i.e. the cycle can only abort. */
+rule J02_Res_TopHit_Slot1:
+    [ Ecu(~eh, x, c, 'res_top', <%t, dtv, <lst, <recD, slot2>, delA, delB>, <recD, ret, tgt>>, St)[no_precomp] ]
+  --[ ImageMetadataResolved(x, c, tgt, recD, 'targets_file') ]->
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, <lst, <recD, slot2>, delA, delB>, <recD, ret, tgt>>, St) ]
+
+/* §5.4.4.7 steps 1-2, §5.4.4.2 10(a): as J02, image found in the second top-level slot. */
+rule J03_Res_TopHit_Slot2:
+    [ Ecu(~eh, x, c, 'res_top', <%t, dtv, <lst, <slot1, recD>, delA, delB>, <recD, ret, tgt>>, St)[no_precomp] ]
+  --[ ImageMetadataResolved(x, c, tgt, recD, 'targets_file') ]->
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, <lst, <slot1, recD>, delA, delB>, <recD, ret, tgt>>, St) ]
+
+/* §5.4.4.7 step 4: the top-level file has no metadata for this filename -> search delegations. */
+rule J04_Res_TopMiss:
+    let recD = <fn, restD>
+        top  = <<fn1, rest1>, <fn2, rest2>>
+    in
+    [ Ecu(~eh, x, c, 'res_top', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St)[no_precomp] ]
+  --[ Neq(fn1, fn), Neq(fn2, fn) ]->
+    [ Ecu(~eh, x, c, 'res_delA', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St) ]
+
+/* §5.4.4.7 step 4(c) -> step 1 (check via §5.4.4.6: version = Snapshot listing, threshold from
+   the delegating file per step 3(b), version >= previous, time < expiration) -> step 2. */
+rule J05_Res_DelA_Hit:
+    let recD = <fn, hh, <hw, rcx>>
+        delA = <rA, pkA, pA, hA, tA>
+        lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        tpA  = <'Targets', %ea, %va, <recD, 'nodeleg'>>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vB1P, %vB2P>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %va, %vB1P, %vB2P>, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_delA', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St1)[no_precomp],
+      In(<tpA, <pkA, sigA>>) ]
+  --[ Eq(verify(sigA, tpA, pkA), true),
+      DelegationApplies(fn, hw, pA, hA),
+      LessEq(%vAP, %va), LessThan(%t, %ea),
+      TrustMetadata(x, 'Image', 'Delegated_A', %va, pkA),
+      Expire(x, c, 'Image', rA, %va, %ea),
+      ImageMetadataResolved(x, c, tgt, recD, rA),
+      ResolvedViaDelegation(x, c, tgt, recD, 'single_role') ]->
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St2) ]
+
+/* §5.4.4.7 step 4(a): the delegation applies iff it includes the target's hardware id and the
+   target name matches one of its paths. */
+rule J06_Res_DelA_NotApplicable:
+    let recD = <fn, hh, <hw, rcx>>
+        delA = <rA, pkA, pA, hA, tA>
+    in
+    [ Ecu(~eh, x, c, 'res_delA', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St)[no_precomp] ]
+  --[ DelegationNotApplies(fn, hw, pA, hA) ]->
+    [ Ecu(~eh, x, c, 'res_delB', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St) ]
+
+/* §5.4.4.7 step 4(c): applies, valid file, no metadata for the image, non-terminating ->
+   "simply continue on with the next delegation in the list". */
+rule J07_Res_DelA_MissNonTerminating:
+    let recD = <fn, hh, <hw, rcx>>
+        delA = <rA, pkA, pA, hA, 'nonterm'>
+        lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        tpA  = <'Targets', %ea, %va, <<fnA, restA>, 'nodeleg'>>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vB1P, %vB2P>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %va, %vB1P, %vB2P>, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_delA', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St1)[no_precomp],
+      In(<tpA, <pkA, sigA>>) ]
+  --[ Eq(verify(sigA, tpA, pkA), true),
+      DelegationApplies(fn, hw, pA, hA), Neq(fnA, fn),
+      LessEq(%vAP, %va), LessThan(%t, %ea),
+      TrustMetadata(x, 'Image', 'Delegated_A', %va, pkA),
+      Expire(x, c, 'Image', rA, %va, %ea) ]->
+    [ Ecu(~eh, x, c, 'res_delB', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St2) ]
+
+/* §5.1.2.1 ("the client SHALL NOT search any further"), §5.4.4.7 step 3: terminating delegation
+   without metadata for the image -> resolution aborts.  There is deliberately no rule that
+   continues to delegation B after a terminating miss. */
+rule J08_Res_DelA_MissTerminating:
+    let recD = <fn, hh, <hw, rcx>>
+        delA = <rA, pkA, pA, hA, 'term'>
+        lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        tpA  = <'Targets', %ea, %va, <<fnA, restA>, 'nodeleg'>>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vB1P, %vB2P>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %va, %vB1P, %vB2P>, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_delA', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St1)[no_precomp],
+      In(<tpA, <pkA, sigA>>) ]
+  --[ Eq(verify(sigA, tpA, pkA), true),
+      DelegationApplies(fn, hw, pA, hA), Neq(fnA, fn),
+      LessEq(%vAP, %va), LessThan(%t, %ea),
+      TrustMetadata(x, 'Image', 'Delegated_A', %va, pkA),
+      DelegationTerminated(x, c, tgt, rA) ]->
+    [ Ecu(~eh, x, c, 'report', 'verification_failed', St2) ]
+
+/* §5.4.4.8 with role threshold 2 (both roles SHALL agree on the non-custom and "SHALL match"
+   custom metadata; §5.1.2.1 "each of the delegatee roles SHALL sign the same metadata"). */
+rule J09_Res_DelB_Thr2_Hit:
+    let recD = <fn, hh, <hw, rcx>>
+        delB = <<rB1, pk1>, <rB2, pk2>, 'thr2', pB, hB, tB>
+        lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        tp1  = <'Targets', %e1, %vb1, <recD, 'nodeleg'>>
+        tp2  = <'Targets', %e2, %vb2, <recD, 'nodeleg'>>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vB1P, %vB2P>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vb1, %vb2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_delB', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St1)[no_precomp],
+      In(<tp1, <pk1, sig1>>),
+      In(<tp2, <pk2, sig2>>) ]
+  --[ Eq(verify(sig1, tp1, pk1), true), Eq(verify(sig2, tp2, pk2), true),
+      DelegationApplies(fn, hw, pB, hB),
+      LessEq(%vB1P, %vb1), LessEq(%vB2P, %vb2), LessThan(%t, %e1), LessThan(%t, %e2),
+      TrustMetadata(x, 'Image', 'Delegated_B1', %vb1, pk1),
+      TrustMetadata(x, 'Image', 'Delegated_B2', %vb2, pk2),
+      Expire(x, c, 'Image', rB1, %vb1, %e1),
+      Expire(x, c, 'Image', rB2, %vb2, %e2),
+      ImageMetadataResolved(x, c, tgt, recD, rB1),
+      ImageMetadataResolved(x, c, tgt, recD, rB2),
+      ResolvedViaDelegation(x, c, tgt, recD, 'multi_role_thr2') ]->
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St2) ]
+
+/* §5.4.4.8 with role threshold 1: any single role is an agreeing set; on conflict the set that
+   includes the earliest role wins (step 2(b)).  ABSTRACTION POINT: the second role's file is not
+   loaded when the first role already has metadata for the image. */
+rule J10_Res_DelB_Thr1_FirstRole:
+    let recD = <fn, hh, <hw, rcx>>
+        delB = <<rB1, pk1>, <rB2, pk2>, 'thr1', pB, hB, tB>
+        lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        tp1  = <'Targets', %e1, %vb1, <recD, 'nodeleg'>>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vB1P, %vB2P>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vb1, %vB2P>, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_delB', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St1)[no_precomp],
+      In(<tp1, <pk1, sig1>>) ]
+  --[ Eq(verify(sig1, tp1, pk1), true),
+      DelegationApplies(fn, hw, pB, hB),
+      LessEq(%vB1P, %vb1), LessThan(%t, %e1),
+      TrustMetadata(x, 'Image', 'Delegated_B1', %vb1, pk1),
+      Expire(x, c, 'Image', rB1, %vb1, %e1),
+      ImageMetadataResolved(x, c, tgt, recD, rB1),
+      ResolvedViaDelegation(x, c, tgt, recD, 'multi_role_thr1') ]->
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St2) ]
+
+/* §5.4.4.8 step 2(b), role threshold 1: the first role's file has no metadata for the image, the
+   second role's file has it. */
+rule J11_Res_DelB_Thr1_SecondRole:
+    let recD = <fn, hh, <hw, rcx>>
+        delB = <<rB1, pk1>, <rB2, pk2>, 'thr1', pB, hB, tB>
+        lst  = <<'targets_file', %tv>, <rA, %va>, <rB1, %vb1>, <rB2, %vb2>>
+        tp1  = <'Targets', %e1, %vb1, <<fn1, rest1>, 'nodeleg'>>
+        tp2  = <'Targets', %e2, %vb2, <recD, 'nodeleg'>>
+        St1  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vB1P, %vB2P>, reps>
+        St2  = <%tm, inst, ctrs, dR, dM, iR, <%tsvP, %snvP, snInfo, lstP, %tgvT, %vAP, %vb1, %vb2>, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_delB', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St1)[no_precomp],
+      In(<tp1, <pk1, sig1>>),
+      In(<tp2, <pk2, sig2>>) ]
+  --[ Eq(verify(sig1, tp1, pk1), true), Eq(verify(sig2, tp2, pk2), true),
+      DelegationApplies(fn, hw, pB, hB), Neq(fn1, fn),
+      LessEq(%vB1P, %vb1), LessEq(%vB2P, %vb2), LessThan(%t, %e1), LessThan(%t, %e2),
+      TrustMetadata(x, 'Image', 'Delegated_B1', %vb1, pk1),
+      TrustMetadata(x, 'Image', 'Delegated_B2', %vb2, pk2),
+      Expire(x, c, 'Image', rB1, %vb1, %e1),
+      Expire(x, c, 'Image', rB2, %vb2, %e2),
+      ImageMetadataResolved(x, c, tgt, recD, rB2),
+      ResolvedViaDelegation(x, c, tgt, recD, 'multi_role_thr1') ]->
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, <lst, top, delA, delB>, <recD, ret, tgt>>, St2) ]
+
+/* §5.4.4.2 step 10(b)(iii) for the Primary's own image (release counter of the previous Targets
+   <= this one), then step 10 for the Secondary's image listed in slot 2. */
+rule J12_Primary_Match_Secondary:
+    let recP = <fnP, hP, <hwP, %rcP>>
+        dtv  = <%ltv, pkT, <recP, <x, encP>>, <recS, <s, encS>>>
+        St   = <%tm, inst, <%rcPP, %rcSP>, dR, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, ic, <recP, 'ret_P1', x>>, St)[no_precomp] ]
+  --[ LessEq(%rcPP, %rcP), ImageMetadataMatched(x, c, x, recP) ]->
+    [ Ecu(~eh, x, c, 'res_top', <%t, dtv, ic, <recS, 'ret_P2', s>>, St) ]
+
+/* §5.4.2 step 4, §5.4.2.4: the Primary downloads the images for itself and its Secondary and
+   checks every hash (single hash function abstraction) and the length against the Director's
+   Targets; 10(b)(iii) for the Secondary's image. */
+rule K00_Primary_VerifyImages_Plain:
+    let recP = <$fnP, h(~bP), <$hwP, %rcP>>
+        recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        dtv  = <%ltv, pkT, <recP, <x, 'plain'>>, <recS, <s, 'plain'>>>
+        St   = <%tm, inst, <%rcPP, %rcSP>, dR, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, ic, <recS, 'ret_P2', s>>, St)[no_precomp],
+      In(~bP), In(~bS) ]
+  --[ LessEq(%rcSP, %rcS), ImageMetadataMatched(x, c, s, recS),
+      PrimaryVerifiedImage(x, c, x, recP), PrimaryVerifiedImage(x, c, s, recS) ]->
+    [ Ecu(~eh, x, c, 'dist', <%t, dtv, ~bP>, St) ]
+
+/* §5.4.4.2 10(b)(i) note: "the Primary is responsible for validating encrypted images and
+   associated metadata" -> hash and length of the ciphertext against the Director's encrypted-
+   image information.  The Primary cannot decrypt (it does not hold the Secondary's key); the
+   ciphertext is an opaque blob for it. */
+rule K01_Primary_VerifyImages_EncryptedSecondary:
+    let recP = <$fnP, h(~bP), <$hwP, %rcP>>
+        recS = <fnS, hS, <hwS, %rcS>>
+        encS = <'enc', h(ct), wk>
+        dtv  = <%ltv, pkT, <recP, <x, 'plain'>>, <recS, <s, encS>>>
+        St   = <%tm, inst, <%rcPP, %rcSP>, dR, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, ic, <recS, 'ret_P2', s>>, St)[no_precomp],
+      In(~bP), In(ct) ]
+  --[ LessEq(%rcSP, %rcS), ImageMetadataMatched(x, c, s, recS),
+      PrimaryVerifiedImage(x, c, x, recP), PrimaryVerifiedEncryptedImage(x, c, s, h(ct)) ]->
+    [ Ecu(~eh, x, c, 'dist', <%t, dtv, ~bP>, St) ]
+
+/* §5.4.2 steps 5-7, §5.4.2.5 (SHOULD send time), §5.4.2.6 (SHALL make metadata available),
+   §5.4.2.7 (SHALL send image).  Every forwarded term was obtained by the Primary via In and is
+   therefore already in the adversary's knowledge; the in-vehicle bus is adversary-controlled
+   (§4.2).  ABSTRACTION POINT: the transfer is recorded by action facts and realised by the
+   Dolev-Yao relay; no Out is emitted (it would not change the adversary's deductive closure). */
+rule K02_Primary_SendToSecondary:
+    let dtv = <%ltv, pkT, slotP, <recS, <s, encS>>>
+    in
+    [ Ecu(~eh, x, c, 'dist', <%t, dtv, bP>, St)[no_precomp], !EcuInfo(~eh, x, vin, 'primary', 'full', hw, s) ]
+  --[ PrimarySendTime(x, s, c, %t),
+      PrimarySendMetadata(x, s, c, %ltv),
+      PrimarySendImage(x, s, c, recS),
+      PrimaryDistributeImage(vin, x, s, recS) ]->
+    [ Ecu(~eh, x, c, 'inst_P', <%t, dtv, bP>, St) ]
+
+
+/* =============================================================================================
+ *  7.  INSTALL (§5.4.3.4 verify image, §5.4.3.5 install)
+ *  §5.4.3.4: step 3 hardware id = ECU's hardware id; step 4 filename validity (ABSTRACTION
+ *  POINT: "could be a comparison against a wildcard path", not modelled); step 5 release counter
+ *  of the previous metadata <= latest; step 6 decryption; step 7 all hashes + length.
+ *  §5.4.3.3 step 4: the Director Targets is committed only here (retained on failure).
+ * ============================================================================================= */
+
+rule K03_Primary_Install:
+    let recP = <$fnP, h(~bP), <$hwP, %rcP>>
+        recS = <fnS, hS, <hwS, %rcS>>
+        dtv  = <%ltv, pkT, <recP, <x, 'plain'>>, <recS, <s, encS>>>
+        St1  = <%tm, instOld, <%rcPP, %rcSP>, dR, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2  = <%tm, <~bP, recP>, <%rcP, %rcS>, dR, <%tsvP, %snvP, snInfo, %ltvP, %ltv>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'inst_P', <%t, dtv, ~bP>, St1)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'primary', 'full', $hwP, s) ]
+  --[ LessEq(%rcPP, %rcP),
+      Install(vin, x, 'full', c, recP),
+      TrustMetadata(x, 'Director', 'Targets', %ltv, pkT) ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St2) ]
+
+/* §5.4.3.4, §5.4.3.5: a full-verification Secondary verifies and installs a plain image. */
+rule K04_FullSecondary_Install_Plain:
+    let recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        dtv  = <%ltv, pkT, slotO, <recS, <x, 'plain'>>>
+        St1  = <%tm, instOld, <%rcPrev, %rcX>, dR, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2  = <%tm, <~bS, recS>, <%rcS, %rcX>, dR, <%tsvP, %snvP, snInfo, %ltvP, %ltv>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, ic, <recS, 'ret_S', x>>, St1)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'secondary', 'full', $hwS, p),
+      In(~bS) ]
+  --[ LessEq(%rcPrev, %rcS),
+      ImageMetadataMatched(x, c, x, recS),
+      Install(vin, x, 'full', c, recS),
+      TrustMetadata(x, 'Director', 'Targets', %ltv, pkT) ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St2) ]
+
+/* §5.4.3.4 step 6, asymmetric ECU key with an encrypted symmetric key in the Director metadata:
+   decrypt the symmetric key with the ECU key, then the image; the target ECU validates the
+   unencrypted image (§5.4.4.2 10(b)(i) note). */
+rule K05_FullSecondary_Install_Encrypted:
+    let recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        encS = <'enc', hC, aenc(kk, pk(~ek))>
+        dtv  = <%ltv, pkT, slotO, <recS, <x, encS>>>
+        St1  = <%tm, instOld, <%rcPrev, %rcX>, dR, <%tsvP, %snvP, snInfo, %ltvP, %tgvP>, iR, iM, reps>
+        St2  = <%tm, <~bS, recS>, <%rcS, %rcX>, dR, <%tsvP, %snvP, snInfo, %ltvP, %ltv>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'res_found', <%t, dtv, ic, <recS, 'ret_S', x>>, St1)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'secondary', 'full', $hwS, p), !EcuEncKey(x, ~ek),
+      In(senc(~bS, kk)) ]
+  --[ LessEq(%rcPrev, %rcS),
+      ImageMetadataMatched(x, c, x, recS),
+      Install(vin, x, 'full', c, recS),
+      InstalledFromEncrypted(x, c, ~bS),
+      TrustMetadata(x, 'Director', 'Targets', %ltv, pkT) ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St2) ]
+
+
+/* =============================================================================================
+ *  8.  PARTIAL-VERIFICATION SECONDARY (§5.4.4.1)
+ *  Step 1 time; step 2 Director Targets via §5.4.4.6, whose step 2 (version = Snapshot listing)
+ *  "can be skipped" for partial ECUs (skipped here: no Snapshot is held).  The optional (MAY)
+ *  Director Root check is not modelled.
+ * ============================================================================================= */
+
+rule K06_PartialSecondary_DirTargets:
+    let tp = <'Targets', %e, %v, <vinF, 'nodeleg', <recO, <o, encO>>, <recS, <x, encS>>>>
+        St = <%tm, inst, ctrs, <%rv, pkR, pkT, pkS, pkTs, %re>, <'tgp', %vP>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'pTg', %t, St)[no_precomp],
+      In(<tp, <pkT, sig>>) ]
+  --[ Eq(verify(sig, tp, pkT), true),
+      LessEq(%vP, %v), LessThan(%t, %e), Neq(o, x),
+      Expire(x, c, 'Director', 'Targets', %v, %e),
+      DirectorTargetsChecked(x, c, %v) ]->
+    [ Ecu(~eh, x, c, 'pImg', <%t, %v, pkT, <recS, <x, encS>>>, St) ]
+
+/* §5.4.4.1, §5.4.3.4, §5.4.3.5: a partial-verification Secondary verifies and installs a plain image. */
+rule K07_PartialSecondary_Install_Plain:
+    let recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        St1  = <%tm, instOld, <%rcPrev, %rcX>, dR, <'tgp', %vP>, iR, iM, reps>
+        St2  = <%tm, <~bS, recS>, <%rcS, %rcX>, dR, <'tgp', %v>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'pImg', <%t, %v, pkT, <recS, <x, 'plain'>>>, St1)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'secondary', 'partial', $hwS, p),
+      In(~bS) ]
+  --[ LessEq(%rcPrev, %rcS),
+      Install(vin, x, 'partial', c, recS),
+      TrustMetadata(x, 'Director', 'Targets', %v, pkT) ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St2) ]
+
+/* §5.4.3.4 step 6, §5.2.3.1.1: a partial-verification Secondary decrypts the symmetric key with its
+   ECU key, decrypts and verifies the image, and installs it. */
+rule K08_PartialSecondary_Install_Encrypted:
+    let recS = <$fnS, h(~bS), <$hwS, %rcS>>
+        encS = <'enc', hC, aenc(kk, pk(~ek))>
+        St1  = <%tm, instOld, <%rcPrev, %rcX>, dR, <'tgp', %vP>, iR, iM, reps>
+        St2  = <%tm, <~bS, recS>, <%rcS, %rcX>, dR, <'tgp', %v>, iR, iM, reps>
+    in
+    [ Ecu(~eh, x, c, 'pImg', <%t, %v, pkT, <recS, <x, encS>>>, St1)[no_precomp],
+      !EcuInfo(~eh, x, vin, 'secondary', 'partial', $hwS, p), !EcuEncKey(x, ~ek),
+      In(senc(~bS, kk)) ]
+  --[ LessEq(%rcPrev, %rcS),
+      Install(vin, x, 'partial', c, recS),
+      InstalledFromEncrypted(x, c, ~bS),
+      TrustMetadata(x, 'Director', 'Targets', %v, pkT) ]->
+    [ Ecu(~eh, x, c, 'report', 'none', St2) ]
+
+
+/* =============================================================================================
+ *  8b. VERSION REPORTS AND ABORT (§5.4.3.2, §5.4.3.3, §5.4.3.4, §5.4.4.2 "return an error code",
+ *      §5.4.3.6, §5.4.2.1.2)
+ * ============================================================================================= */
+
+/* §5.4.3.6: "or simply save it to disk, if the ECU is a Primary". */
+rule K09_Primary_SaveVersionReport:
+    let iinfo = <$fn, h(~b)>
+        RP    = <'ecu_version_report', $x, iinfo, $ind, %tm, $c>
+        St1   = <%tm, <~b, <$fn, h(~b), cust>>, ctrs, dR, dM, iR, iM, <oldRep, peerRep>>
+        St2   = <%tm, <~b, <$fn, h(~b), cust>>, ctrs, dR, dM, iR, iM,
+                 <<RP, <pk(~k), sign(RP, ~k)>>, peerRep>>
+    in
+    [ Ecu(~eh, $x, $c, 'report', $ind, St1)[no_precomp],
+      !EcuInfo(~eh, $x, $vin, 'primary', 'full', $hw, $s), !EcuSigKey($x, ~k) ]
+  --[ EcuSentReport($x, $c, iinfo, $ind), CycleEnd($x, $c) ]->
+    [ Ecu(~eh, $x, 'none', 'idle', 'nil', St2) ]
+
+/* §5.4.2.1.2: ECU id, non-custom metadata of the installed image, attack indicator, latest
+   verifiable time, nonce that changes every cycle (here: the cycle nonce). */
+rule K10_Secondary_SendVersionReport:
+    let iinfo = <$fn, h(~b)>
+        RP    = <'ecu_version_report', $x, iinfo, $ind, %tm, $c>
+        St    = <%tm, <~b, <$fn, h(~b), cust>>, ctrs, dR, dM, iR, iM, reps>
+    in
+    [ Ecu(~eh, $x, $c, 'report', $ind, St)[no_precomp],
+      !EcuInfo(~eh, $x, $vin, 'secondary', $mode, $hw, $p), !EcuSigKey($x, ~k) ]
+  --[ EcuSentReport($x, $c, iinfo, $ind), CycleEnd($x, $c) ]->
+    [ Ecu(~eh, $x, 'none', 'idle', 'nil', St),
+      Out(<RP, <pk(~k), sign(RP, ~k)>>) ]
+
+/* Any failed check (or a dropped message) ends the cycle; the ECU jumps to the final step.
+   Trusted metadata committed earlier in the cycle stays committed; the Director Targets is not
+   committed (§5.4.3.3 step 4).  Over-approximation: an abort may happen at any step. */
+rule Z0_ECU_Abort:
+    [ Ecu(~eh, x, c, phase, d, St)[no_precomp] ]
+  --[ Neq(phase, 'idle'), Neq(phase, 'report'), Abort(x, c, phase) ]->
+    [ Ecu(~eh, x, c, 'report', 'verification_failed', St) ]
+
+
+/* =============================================================================================
+ *  9.  RESTRICTIONS (minimal, named; the ones that could mask a §4.3 attack are flagged)
+ * ============================================================================================= */
+
+restriction Eq:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction Neq:
+  "All x y #i. Neq(x, y) @ #i ==> not (x = y)"
+
+restriction OnlyOnce:
+  "All x #i #j. OnlyOnce(x) @ #i & OnlyOnce(x) @ #j ==> #i = #j"
+
+/* Unique identifiers: VIN, ECU id (§5.3.2.2 unique VIN / ECU id), per-(ECU, nonce) freshness of
+   version-report nonces (§5.4.2.1.2) and per-filename release-counter initialisation.  Key ids
+   are pk(~k) of fresh keys, hence unique (§5.2.2) without a restriction. */
+restriction Unique:
+  "All x #i #j. Unique(x) @ #i & Unique(x) @ #j ==> #i = #j"
+
+/* The single ordering discipline: builtin nat order (x << y iff x < y). */
+restriction LessThan:
+  "All x y #i. LessThan(x, y) @ #i ==> x << y"
+
+restriction LessEq:
+  "All x %y #i. LessEq(x, %y) @ #i ==> x << %y %+ %1"
+
+/* §5.3.2.1 step 4 (SHOULD, modelled as implemented): the Director accepts each (ECU, nonce) of
+   an ECU version report at most once.  A Director-behaviour guard, not an adversary limitation. */
+restriction Director_NonceUsedOnce:
+  "All e n #i #j. UseNonce(e, n) @ #i & UseNonce(e, n) @ #j ==> #i = #j"
+
+/* §5.4.4.7 step 4(a), §5.2.3.2: applicability of a delegation ('*' = wildcard path, 'anyhw' =
+   hardware-id list omitted). */
+restriction Delegation_Applies:
+  "All fn hw pp hp #i. DelegationApplies(fn, hw, pp, hp) @ #i
+     ==> ((pp = '*' | pp = fn) & (hp = 'anyhw' | hp = hw))"
+
+restriction Delegation_NotApplies:
+  "All fn hw pp hp #i. DelegationNotApplies(fn, hw, pp, hp) @ #i
+     ==> not ((pp = '*' | pp = fn) & (hp = 'anyhw' | hp = hw))"
+
+/* §4.2 adversary bound 1: the Director OR the Image repository, never both.  Load-bearing for
+   Sec_CompromiseResilience (§3.5).  Can mask any attack that needs both repositories; such
+   attacks are outside the §4.2 threat model by definition. */
+#ifdef NO_REPO_BOUND
+#else
+restriction Bound_OneRepository:
+  "All #i #j. CompromiseRepo('Director') @ #i & CompromiseRepo('Image') @ #j ==> F"
+#endif
+
+/* §4.2 adversary bound 2: a Primary OR a Secondary of the same vehicle, never both. */
+restriction Bound_OneECUPerVehicle:
+  "All vin p s #i #j. CompromiseECU(vin, p, 'primary') @ #i & CompromiseECU(vin, s, 'secondary') @ #j
+     ==> F"
+
+
+/* =============================================================================================
+ *  10. EXECUTABILITY / SANITY LEMMAS  (exists-trace; proved in the authoring sandbox)
+ *  An executability proof establishes NON-VACUITY ONLY: the honest protocol can run to the stated
+ *  point in this model.  It is not evidence of any security property.
+ *
+ *  Each lemma asks for one CANONICAL honest run and spells it out with conjuncts that only make
+ *  the existential claim stronger (they never remove behaviour from the model): no compromise of
+ *  any kind; one vehicle; one update cycle per ECU, started from the provisioned state (no cycle
+ *  ends before it starts), in which each target image is resolved once; every repository
+ *  metadata file released at
+ *  most once per (repository, role), the Image repository's Targets files before its Snapshot
+ *  and the Snapshot before the Timestamp; every image filename released once; Root version 1 only and
+ *  no Root update at any ECU; one time attestation and no clock tick; no stored peer report
+ *  beyond the provisioned one; no abort and no "no new updates" exit.  Exec_FastForwardRecovery
+ *  states its own run shape (it needs a key compromise, a rotation and two cycles).
+ * ============================================================================================= */
+
+/* §5.4.2-§5.4.4.2: the Primary performs its seven steps (manifest accepted, full verification of
+   both Director-listed images, distribution), and both full-verification ECUs install exactly the
+   Director-authorised image, each resolved in the Image repository's top-level Targets (§5.4.4.7
+   step 2) and matched (§5.4.4.2 step 10); the two images differ. */
+lemma Exec_FullUpdate [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s cp cs recP recS #ma #ap #as #rp #rs #snd #ip #rss #is.
+       ManifestAccepted(vin, p, s) @ #ma
+     & AuthorizeImage('Director', vin, p, recP) @ #ap
+     & AuthorizeImage('Director', vin, s, recS) @ #as
+     & ImageMetadataResolved(p, cp, p, recP, 'targets_file') @ #rp
+     & ImageMetadataResolved(p, cp, s, recS, 'targets_file') @ #rs
+     & PrimarySendImage(p, s, cp, recS) @ #snd
+     & Install(vin, p, 'full', cp, recP) @ #ip
+     & ImageMetadataResolved(s, cs, s, recS, 'targets_file') @ #rss
+     & Install(vin, s, 'full', cs, recS) @ #is
+     & #ma < #ap & #ap < #rp & #rp < #rs & #rs < #snd & #snd < #ip & #snd < #is
+     & not (recP = recS)
+     /* canonical run */
+     & not (Ex r #k. CompromiseRepo(r) @ #k)
+     & not (Ex v e r #k. CompromiseECU(v, e, r) @ #k)
+     & (All v1 p1 s1 m1 v2 p2 s2 m2 #i #j. VehicleProvisioned(v1, p1, s1, m1) @ #i
+          & VehicleProvisioned(v2, p2, s2, m2) @ #j ==> #i = #j)
+     & (All x c1 c2 #i #j. CycleStart(x, c1) @ #i & CycleStart(x, c2) @ #j ==> #i = #j)
+     & (All x c1 c2 #i #j. CycleEnd(x, c1) @ #i & CycleStart(x, c2) @ #j ==> #j < #i)
+     & (All x cy tg r1 r2 o1 o2 #i #j. ImageMetadataResolved(x, cy, tg, r1, o1) @ #i
+          & ImageMetadataResolved(x, cy, tg, r2, o2) @ #j ==> #i = #j)
+     & (All x cy tg r1 r2 k1 k2 #i #j. ResolvedViaDelegation(x, cy, tg, r1, k1) @ #i
+          & ResolvedViaDelegation(x, cy, tg, r2, k2) @ #j ==> #i = #j)
+     & (All r n v1 v2 #i #j. TargetsReleased(r, n, v1) @ #i & TargetsReleased(r, n, v2) @ #j
+          ==> #i = #j)
+     & (All r n v1 v2 l1 l2 #i #j. SnapshotReleased(r, n, v1, l1) @ #i
+          & SnapshotReleased(r, n, v2, l2) @ #j ==> #i = #j)
+     & (All r n v1 v2 s1 s2 #i #j. TimestampReleased(r, n, v1, s1) @ #i
+          & TimestampReleased(r, n, v2, s2) @ #j ==> #i = #j)
+     & (All f b1 b2 h1 h2 r1 r2 c1 c2 #i #j. ImageReleased(f, b1, h1, r1, c1) @ #i
+          & ImageReleased(f, b2, h2, r2, c2) @ #j ==> #i = #j)
+     & (All r v rp #i. RootReleased(r, v, rp) @ #i ==> v = %1)
+     & (All ro w1 w2 ls #i #j. TargetsReleased('Image', ro, w1) @ #i
+          & SnapshotReleased('Image', 'all_vehicles', w2, ls) @ #j ==> #i < #j)
+     & (All w1 w2 ls sn #i #j. SnapshotReleased('Image', 'all_vehicles', w1, ls) @ #i
+          & TimestampReleased('Image', 'all_vehicles', w2, sn) @ #j ==> #i < #j)
+     & not (Ex x r v k #i. TrustMetadata(x, r, 'Root', v, k) @ #i)
+     & (All t1 t2 #i #j. TimeAttested(t1) @ #i & TimeAttested(t2) @ #j ==> #i = #j)
+     & not (Ex t #i. ClockTick(t) @ #i)
+     & not (Ex x sx n #i. PrimaryStoredReport(x, sx, n) @ #i)
+     & not (Ex x c ph #i. Abort(x, c, ph) @ #i)
+     & not (Ex x c why #i. NoNewUpdates(x, c, why) @ #i)"
+
+/* §5.4.4.1: a partial-verification Secondary installs the Director-authorised image after the
+   Primary's full verification of both Director-listed images and its distribution step; the two
+   images differ. */
+lemma Exec_PartialUpdate [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s cp cs recP recS #ma #ap #as #rp #rs #snd #is.
+       ManifestAccepted(vin, p, s) @ #ma
+     & AuthorizeImage('Director', vin, p, recP) @ #ap
+     & AuthorizeImage('Director', vin, s, recS) @ #as
+     & ImageMetadataResolved(p, cp, p, recP, 'targets_file') @ #rp
+     & ImageMetadataResolved(p, cp, s, recS, 'targets_file') @ #rs
+     & PrimarySendImage(p, s, cp, recS) @ #snd
+     & Install(vin, s, 'partial', cs, recS) @ #is
+     & #ma < #as & #as < #snd & #snd < #is
+     & not (recP = recS)
+     /* canonical run */
+     & not (Ex r #k. CompromiseRepo(r) @ #k)
+     & not (Ex v e r #k. CompromiseECU(v, e, r) @ #k)
+     & (All v1 p1 s1 m1 v2 p2 s2 m2 #i #j. VehicleProvisioned(v1, p1, s1, m1) @ #i
+          & VehicleProvisioned(v2, p2, s2, m2) @ #j ==> #i = #j)
+     & (All x c1 c2 #i #j. CycleStart(x, c1) @ #i & CycleStart(x, c2) @ #j ==> #i = #j)
+     & (All x c1 c2 #i #j. CycleEnd(x, c1) @ #i & CycleStart(x, c2) @ #j ==> #j < #i)
+     & (All x cy tg r1 r2 o1 o2 #i #j. ImageMetadataResolved(x, cy, tg, r1, o1) @ #i
+          & ImageMetadataResolved(x, cy, tg, r2, o2) @ #j ==> #i = #j)
+     & (All x cy tg r1 r2 k1 k2 #i #j. ResolvedViaDelegation(x, cy, tg, r1, k1) @ #i
+          & ResolvedViaDelegation(x, cy, tg, r2, k2) @ #j ==> #i = #j)
+     & (All r n v1 v2 #i #j. TargetsReleased(r, n, v1) @ #i & TargetsReleased(r, n, v2) @ #j
+          ==> #i = #j)
+     & (All r n v1 v2 l1 l2 #i #j. SnapshotReleased(r, n, v1, l1) @ #i
+          & SnapshotReleased(r, n, v2, l2) @ #j ==> #i = #j)
+     & (All r n v1 v2 s1 s2 #i #j. TimestampReleased(r, n, v1, s1) @ #i
+          & TimestampReleased(r, n, v2, s2) @ #j ==> #i = #j)
+     & (All f b1 b2 h1 h2 r1 r2 c1 c2 #i #j. ImageReleased(f, b1, h1, r1, c1) @ #i
+          & ImageReleased(f, b2, h2, r2, c2) @ #j ==> #i = #j)
+     & (All r v rp #i. RootReleased(r, v, rp) @ #i ==> v = %1)
+     & (All ro w1 w2 ls #i #j. TargetsReleased('Image', ro, w1) @ #i
+          & SnapshotReleased('Image', 'all_vehicles', w2, ls) @ #j ==> #i < #j)
+     & (All w1 w2 ls sn #i #j. SnapshotReleased('Image', 'all_vehicles', w1, ls) @ #i
+          & TimestampReleased('Image', 'all_vehicles', w2, sn) @ #j ==> #i < #j)
+     & not (Ex x r v k #i. TrustMetadata(x, r, 'Root', v, k) @ #i)
+     & (All t1 t2 #i #j. TimeAttested(t1) @ #i & TimeAttested(t2) @ #j ==> #i = #j)
+     & not (Ex t #i. ClockTick(t) @ #i)
+     & not (Ex x sx n #i. PrimaryStoredReport(x, sx, n) @ #i)
+     & not (Ex x c ph #i. Abort(x, c, ph) @ #i)
+     & not (Ex x c why #i. NoNewUpdates(x, c, why) @ #i)"
+
+/* §5.4.4.7: the Primary's own image is authorised through one honest single-role delegation
+   (A), resolved via §5.4.4.7 step 4(c) -> step 1 -> step 2, matched and installed; the
+   Secondary's image is resolved at top level.
+   Canonical-run conjuncts specific to this lemma (each one only removes traces, so the lemma
+   is strictly stronger than without them): the authorising role is a delegated role, not the
+   top-level Targets file; the Secondary's image is not resolved through a delegation; no ECU
+   finishes its cycle (the run stops at the Primary's installation). */
+lemma Exec_Delegation [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s c recP recS role #m #a #r #rs #i.
+       ManifestSent(vin, p, c) @ #m
+     & AuthorizeImage('Image', role, 'any_ecu', recP) @ #a
+     & ResolvedViaDelegation(p, c, p, recP, 'single_role') @ #r
+     & ImageMetadataResolved(p, c, p, recP, role) @ #r
+     & ImageMetadataResolved(p, c, s, recS, 'targets_file') @ #rs
+     & Install(vin, p, 'full', c, recP) @ #i
+     & #a < #r & #r < #i
+     /* canonical run */
+     & not (role = 'targets_file')
+     & not (Ex rq kq #jq. ResolvedViaDelegation(p, c, s, rq, kq) @ #jq)
+     & not (Ex yq cq #jq. CycleEnd(yq, cq) @ #jq)
+     & not (Ex r2 #k. CompromiseRepo(r2) @ #k)
+     & not (Ex v e r3 #k. CompromiseECU(v, e, r3) @ #k)
+     & (All v1 p1 s1 m1 v2 p2 s2 m2 #i1 #j. VehicleProvisioned(v1, p1, s1, m1) @ #i1
+          & VehicleProvisioned(v2, p2, s2, m2) @ #j ==> #i1 = #j)
+     & (All x c1 c2 #i1 #j. CycleStart(x, c1) @ #i1 & CycleStart(x, c2) @ #j ==> #i1 = #j)
+     & (All x c1 c2 #i1 #j. CycleEnd(x, c1) @ #i1 & CycleStart(x, c2) @ #j ==> #j < #i1)
+     & (All x cy tg r1 r2 o1 o2 #i1 #j. ImageMetadataResolved(x, cy, tg, r1, o1) @ #i1
+          & ImageMetadataResolved(x, cy, tg, r2, o2) @ #j ==> #i1 = #j)
+     & (All x cy tg r1 r2 k1 k2 #i1 #j. ResolvedViaDelegation(x, cy, tg, r1, k1) @ #i1
+          & ResolvedViaDelegation(x, cy, tg, r2, k2) @ #j ==> #i1 = #j)
+     & (All r1 n v1 v2 #i1 #j. TargetsReleased(r1, n, v1) @ #i1 & TargetsReleased(r1, n, v2) @ #j
+          ==> #i1 = #j)
+     & (All r1 n v1 v2 l1 l2 #i1 #j. SnapshotReleased(r1, n, v1, l1) @ #i1
+          & SnapshotReleased(r1, n, v2, l2) @ #j ==> #i1 = #j)
+     & (All r1 n v1 v2 s1 s2 #i1 #j. TimestampReleased(r1, n, v1, s1) @ #i1
+          & TimestampReleased(r1, n, v2, s2) @ #j ==> #i1 = #j)
+     & (All f b1 b2 h1 h2 r1 r4 c1 c2 #i1 #j. ImageReleased(f, b1, h1, r1, c1) @ #i1
+          & ImageReleased(f, b2, h2, r4, c2) @ #j ==> #i1 = #j)
+     & (All r1 v rp #i1. RootReleased(r1, v, rp) @ #i1 ==> v = %1)
+     & (All ro w1 w2 ls #i1 #j. TargetsReleased('Image', ro, w1) @ #i1
+          & SnapshotReleased('Image', 'all_vehicles', w2, ls) @ #j ==> #i1 < #j)
+     & (All w1 w2 ls sn #i1 #j. SnapshotReleased('Image', 'all_vehicles', w1, ls) @ #i1
+          & TimestampReleased('Image', 'all_vehicles', w2, sn) @ #j ==> #i1 < #j)
+     & not (Ex x r1 v k #i1. TrustMetadata(x, r1, 'Root', v, k) @ #i1)
+     & (All t1 t2 #i1 #j. TimeAttested(t1) @ #i1 & TimeAttested(t2) @ #j ==> #i1 = #j)
+     & not (Ex t #i1. ClockTick(t) @ #i1)
+     & not (Ex x sx n #i1. PrimaryStoredReport(x, sx, n) @ #i1)
+     & not (Ex x c1 ph #i1. Abort(x, c1, ph) @ #i1)
+     & not (Ex x c1 why #i1. NoNewUpdates(x, c1, why) @ #i1)"
+
+/* §5.4.4.8: the Primary's own image is authorised by a multi-role delegation (B) with role
+   threshold 2 (both roles sign identical metadata), resolved, matched and installed.
+   Canonical-run conjuncts specific to this lemma (strengthening only): the Secondary's image
+   is not resolved through a delegation; no ECU finishes its cycle.  The last conjunct is valid
+   in every trace (DelegationApplies and DelegationNotApplies with equal arguments contradict
+   the restrictions Delegation_Applies / Delegation_NotApplies), so it does not change the set of
+   witnesses; it lets Tamarin close such a branch at once instead of splitting every disjunction
+   of the two restrictions first (search guidance). */
+lemma Exec_MultiRoleDelegation [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s c recP recS #m #r #rs #i.
+       ManifestSent(vin, p, c) @ #m
+     & ResolvedViaDelegation(p, c, p, recP, 'multi_role_thr2') @ #r
+     & ImageMetadataResolved(p, c, s, recS, 'targets_file') @ #rs
+     & Install(vin, p, 'full', c, recP) @ #i
+     & #r < #i
+     /* canonical run */
+     & not (Ex rq kq #jq. ResolvedViaDelegation(p, c, s, rq, kq) @ #jq)
+     & not (Ex yq cq #jq. CycleEnd(yq, cq) @ #jq)
+     & not (Ex fq wq pq hq #jq #kq. DelegationApplies(fq, wq, pq, hq) @ #jq
+              & DelegationNotApplies(fq, wq, pq, hq) @ #kq)
+     & not (Ex r2 #k. CompromiseRepo(r2) @ #k)
+     & not (Ex v e r3 #k. CompromiseECU(v, e, r3) @ #k)
+     & (All v1 p1 s1 m1 v2 p2 s2 m2 #i1 #j. VehicleProvisioned(v1, p1, s1, m1) @ #i1
+          & VehicleProvisioned(v2, p2, s2, m2) @ #j ==> #i1 = #j)
+     & (All x c1 c2 #i1 #j. CycleStart(x, c1) @ #i1 & CycleStart(x, c2) @ #j ==> #i1 = #j)
+     & (All x c1 c2 #i1 #j. CycleEnd(x, c1) @ #i1 & CycleStart(x, c2) @ #j ==> #j < #i1)
+     & (All x cy tg r1 r2 o1 o2 #i1 #j. ImageMetadataResolved(x, cy, tg, r1, o1) @ #i1
+          & ImageMetadataResolved(x, cy, tg, r2, o2) @ #j ==> #i1 = #j)
+     & (All x cy tg r1 r2 k1 k2 #i1 #j. ResolvedViaDelegation(x, cy, tg, r1, k1) @ #i1
+          & ResolvedViaDelegation(x, cy, tg, r2, k2) @ #j ==> #i1 = #j)
+     & (All r1 n v1 v2 #i1 #j. TargetsReleased(r1, n, v1) @ #i1 & TargetsReleased(r1, n, v2) @ #j
+          ==> #i1 = #j)
+     & (All r1 n v1 v2 l1 l2 #i1 #j. SnapshotReleased(r1, n, v1, l1) @ #i1
+          & SnapshotReleased(r1, n, v2, l2) @ #j ==> #i1 = #j)
+     & (All r1 n v1 v2 s1 s2 #i1 #j. TimestampReleased(r1, n, v1, s1) @ #i1
+          & TimestampReleased(r1, n, v2, s2) @ #j ==> #i1 = #j)
+     & (All f b1 b2 h1 h2 r1 r4 c1 c2 #i1 #j. ImageReleased(f, b1, h1, r1, c1) @ #i1
+          & ImageReleased(f, b2, h2, r4, c2) @ #j ==> #i1 = #j)
+     & (All r1 v rp #i1. RootReleased(r1, v, rp) @ #i1 ==> v = %1)
+     & (All ro w1 w2 ls #i1 #j. TargetsReleased('Image', ro, w1) @ #i1
+          & SnapshotReleased('Image', 'all_vehicles', w2, ls) @ #j ==> #i1 < #j)
+     & (All w1 w2 ls sn #i1 #j. SnapshotReleased('Image', 'all_vehicles', w1, ls) @ #i1
+          & TimestampReleased('Image', 'all_vehicles', w2, sn) @ #j ==> #i1 < #j)
+     & not (Ex x r1 v k #i1. TrustMetadata(x, r1, 'Root', v, k) @ #i1)
+     & (All t1 t2 #i1 #j. TimeAttested(t1) @ #i1 & TimeAttested(t2) @ #j ==> #i1 = #j)
+     & not (Ex t #i1. ClockTick(t) @ #i1)
+     & not (Ex x sx n #i1. PrimaryStoredReport(x, sx, n) @ #i1)
+     & not (Ex x c1 ph #i1. Abort(x, c1, ph) @ #i1)
+     & not (Ex x c1 why #i1. NoNewUpdates(x, c1, why) @ #i1)"
+
+/* §5.4.3.4 step 6, §5.2.3.1.1: an image encrypted by the Director for a partial-verification
+   Secondary is validated by the Primary as ciphertext (§5.4.4.2 10(b)(i) note), made available,
+   decrypted by the Secondary with its ECU key and installed.  The Primary's ciphertext check is
+   an explicit conjunct (PrimaryVerifiedEncryptedImage, rule K01); the canonical-run conjunct
+   "the Primary never verifies the Secondary's image as plaintext" (no PrimaryVerifiedImage for
+   the Secondary, rule K00) only removes traces. */
+lemma Exec_Encrypted [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s cp c recP rec b hc #e #rp #rs #pv #snd #i.
+       DirectorEncryptedFor(vin, s, b) @ #e
+     & ImageMetadataResolved(p, cp, p, recP, 'targets_file') @ #rp
+     & ImageMetadataResolved(p, cp, s, rec, 'targets_file') @ #rs
+     & PrimaryVerifiedEncryptedImage(p, cp, s, hc) @ #pv
+     & PrimarySendImage(p, s, cp, rec) @ #snd
+     & Install(vin, s, 'partial', c, rec) @ #i
+     & InstalledFromEncrypted(s, c, b) @ #i
+     & #e < #pv & #pv < #snd & #snd < #i
+     /* canonical run */
+     & not (Ex rq #jq. PrimaryVerifiedImage(p, cp, s, rq) @ #jq)
+     & not (Ex r #k. CompromiseRepo(r) @ #k)
+     & not (Ex v e2 r #k. CompromiseECU(v, e2, r) @ #k)
+     & (All v1 p1 s1 m1 v2 p2 s2 m2 #i1 #j. VehicleProvisioned(v1, p1, s1, m1) @ #i1
+          & VehicleProvisioned(v2, p2, s2, m2) @ #j ==> #i1 = #j)
+     & (All x c1 c2 #i1 #j. CycleStart(x, c1) @ #i1 & CycleStart(x, c2) @ #j ==> #i1 = #j)
+     & (All x c1 c2 #i1 #j. CycleEnd(x, c1) @ #i1 & CycleStart(x, c2) @ #j ==> #j < #i1)
+     & (All x cy tg r1 r2 o1 o2 #i1 #j. ImageMetadataResolved(x, cy, tg, r1, o1) @ #i1
+          & ImageMetadataResolved(x, cy, tg, r2, o2) @ #j ==> #i1 = #j)
+     & (All x cy tg r1 r2 k1 k2 #i1 #j. ResolvedViaDelegation(x, cy, tg, r1, k1) @ #i1
+          & ResolvedViaDelegation(x, cy, tg, r2, k2) @ #j ==> #i1 = #j)
+     & (All r1 n v1 v2 #i1 #j. TargetsReleased(r1, n, v1) @ #i1 & TargetsReleased(r1, n, v2) @ #j
+          ==> #i1 = #j)
+     & (All r1 n v1 v2 l1 l2 #i1 #j. SnapshotReleased(r1, n, v1, l1) @ #i1
+          & SnapshotReleased(r1, n, v2, l2) @ #j ==> #i1 = #j)
+     & (All r1 n v1 v2 s1 s2 #i1 #j. TimestampReleased(r1, n, v1, s1) @ #i1
+          & TimestampReleased(r1, n, v2, s2) @ #j ==> #i1 = #j)
+     & (All f b1 b2 h1 h2 r1 r4 c1 c2 #i1 #j. ImageReleased(f, b1, h1, r1, c1) @ #i1
+          & ImageReleased(f, b2, h2, r4, c2) @ #j ==> #i1 = #j)
+     & (All r1 v rp #i1. RootReleased(r1, v, rp) @ #i1 ==> v = %1)
+     & (All ro w1 w2 ls #i1 #j. TargetsReleased('Image', ro, w1) @ #i1
+          & SnapshotReleased('Image', 'all_vehicles', w2, ls) @ #j ==> #i1 < #j)
+     & (All w1 w2 ls sn #i1 #j. SnapshotReleased('Image', 'all_vehicles', w1, ls) @ #i1
+          & TimestampReleased('Image', 'all_vehicles', w2, sn) @ #j ==> #i1 < #j)
+     & not (Ex x r1 v k #i1. TrustMetadata(x, r1, 'Root', v, k) @ #i1)
+     & (All t1 t2 #i1 #j. TimeAttested(t1) @ #i1 & TimeAttested(t2) @ #j ==> #i1 = #j)
+     & not (Ex t #i1. ClockTick(t) @ #i1)
+     & not (Ex x sx n #i1. PrimaryStoredReport(x, sx, n) @ #i1)
+     & not (Ex x c1 ph #i1. Abort(x, c1, ph) @ #i1)
+     & not (Ex x c1 why #i1. NoNewUpdates(x, c1, why) @ #i1)"
+
+/* §5.4.4.3 step 4 [MERCURY]: after an attacker fast-forwards the Director Timestamp version with
+   a compromised Timestamp key, a Root rotation of the Timestamp/Snapshot keys lets the ECU accept
+   an honest Timestamp with a LOWER version (recovery is reachable).  Run shape: the only
+   compromise is the Director Timestamp key; no ECU compromise; one vehicle; ECU x runs two
+   cycles: cycle 1 accepts the forged high-version Timestamp and then aborts at the Snapshot step
+   (it cannot verify a Snapshot the honest Director never signed), cycle 2 accepts Director Root
+   version 2 (Timestamp/Snapshot keys rotated, previous Timestamp/Snapshot deleted) and then the
+   honest lower-version Timestamp; one Root rotation; single releases per (repository, role).
+   The only key that leaks is tsOld, so the Timestamp accepted in cycle 2 (signed with tsNew) can
+   only be the honest Director's release of version v (TimestampReleased at #hr).  No image is
+   installed and no delegation search terminates in this run (strengthening only), so the report
+   that ends cycle 1 can only be the one written by the abort at #ab.  The high-version Timestamp
+   of cycle 1 is not an honest release (no TimestampReleased of version vff): it is the attacker's
+   fast-forward, signed with the leaked key.  The Image repository releases nothing in this run
+   (the ECU never reaches the Image repository's metadata), which also rules out an Image
+   Timestamp being read as a Director one (the two payload formats are the same, §5.2.5).  No
+   image is released either, so the honest Director's only release is its no-update metadata
+   (rule F3, §5.3.2.1 step 5); the Timestamp of that release is the one accepted in cycle 2.
+   "One Root rotation" is stated as: every Root release is version 1, except one Director
+   Root of version 2; and the rotation changes the Timestamp key: tsNew is the public key of a
+   Timestamp key the Director created (RepoKeyCreated at #kx) and differs from tsOld. */
+lemma Exec_FastForwardRecovery [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex x c1 c2 tsOld tsNew snOld snNew vff v vn snv ktn #k #s1 #t1 #ab #e1 #s2 #kx #rot #hr #t2.
+       CompromiseKey('Director', 'Timestamp', tsOld) @ #k
+     & CycleStart(x, c1) @ #s1
+     & TrustMetadata(x, 'Director', 'Timestamp', vff, tsOld) @ #t1
+     & Abort(x, c1, 'dSn') @ #ab
+     & CycleEnd(x, c1) @ #e1
+     & CycleStart(x, c2) @ #s2
+     & TsSnRotation(x, 'Director', tsOld, tsNew, snOld, snNew) @ #rot
+     & TimestampReleased('Director', vn, v, snv) @ #hr
+     & TrustMetadata(x, 'Director', 'Timestamp', v, tsNew) @ #t2
+     & #k < #t1 & #s1 < #t1 & #t1 < #ab & #ab < #e1 & #e1 < #s2 & #s2 < #rot & #rot < #t2
+     & RepoKeyCreated('Director', 'Timestamp', ktn) @ #kx
+     & #hr < #t2
+     & #kx < #rot
+     & v << vff
+     & tsNew = pk(ktn)
+     & not (tsNew = tsOld)
+     /* run shape */
+     & (All r ro kk #i1. CompromiseKey(r, ro, kk) @ #i1
+          ==> (r = 'Director' & ro = 'Timestamp' & kk = tsOld))
+     & not (Ex r b #i1. RepositoryStorageLeak(r, b) @ #i1)
+     & not (Ex v1 e r #i1. CompromiseECU(v1, e, r) @ #i1)
+     & (All v1 p1 s1 m1 v2 p2 s2 m2 #i1 #j. VehicleProvisioned(v1, p1, s1, m1) @ #i1
+          & VehicleProvisioned(v2, p2, s2, m2) @ #j ==> #i1 = #j)
+     & (All y c #i1. CycleStart(y, c) @ #i1 ==> (#i1 = #s1 | #i1 = #s2))
+     & (All y c #i1. CycleEnd(y, c) @ #i1 ==> #i1 = #e1)
+     & (All y c ph #i1. Abort(y, c, ph) @ #i1 ==> #i1 = #ab)
+     & not (Ex y c why #i1. NoNewUpdates(y, c, why) @ #i1)
+     & not (Ex v1 y m c r #i1. Install(v1, y, m, c, r) @ #i1)
+     & not (Ex y c t r #i1. DelegationTerminated(y, c, t, r) @ #i1)
+     & not (Ex n sq #i1. TimestampReleased('Director', n, vff, sq) @ #i1)
+     & not (Ex n w #i1. TargetsReleased('Image', n, w) @ #i1)
+     & not (Ex n w l #i1. SnapshotReleased('Image', n, w, l) @ #i1)
+     & not (Ex n w sq #i1. TimestampReleased('Image', n, w, sq) @ #i1)
+     & not (Ex f b h r cf #i1. ImageReleased(f, b, h, r, cf) @ #i1)
+     & (All r n v1 v2 #i1 #j. TargetsReleased(r, n, v1) @ #i1 & TargetsReleased(r, n, v2) @ #j
+          ==> #i1 = #j)
+     & (All r n v1 v2 l1 l2 #i1 #j. SnapshotReleased(r, n, v1, l1) @ #i1
+          & SnapshotReleased(r, n, v2, l2) @ #j ==> #i1 = #j)
+     & (All r n v1 v2 sn1 sn2 #i1 #j. TimestampReleased(r, n, v1, sn1) @ #i1
+          & TimestampReleased(r, n, v2, sn2) @ #j ==> #i1 = #j)
+     & (All f b1 b2 h1 h2 r1 r2 cf1 cf2 #i1 #j. ImageReleased(f, b1, h1, r1, cf1) @ #i1
+          & ImageReleased(f, b2, h2, r2, cf2) @ #j ==> #i1 = #j)
+     & (All r v1 rp #i1. RootReleased(r, v1, rp) @ #i1
+          ==> (v1 = %1 | (r = 'Director' & v1 = %1 %+ %1)))
+     & (All r v1 rp1 rp2 #i1 #j. RootReleased(r, v1, rp1) @ #i1 & RootReleased(r, v1, rp2) @ #j
+          ==> #i1 = #j)
+     & (All y r v1 kk #i1. TrustMetadata(y, r, 'Root', v1, kk) @ #i1 ==> #i1 = #rot)
+     & (All ta1 ta2 #i1 #j. TimeAttested(ta1) @ #i1 & TimeAttested(ta2) @ #j ==> #i1 = #j)
+     & not (Ex ta #i1. ClockTick(ta) @ #i1)
+     & not (Ex y sx n #i1. PrimaryStoredReport(y, sx, n) @ #i1)"
+
+
+/* =============================================================================================
+ *  10b. RULE WITNESSES  (exists-trace; audit finding F10, roadmap 5.1 item 5)
+ *  One lemma per rule that no trace of Rounds 1 and 2 contained.  Rules and restrictions of this
+ *  file are byte-identical to uptane_2_1_0.spthy; these lemmas only add proof obligations.
+ *  Like the Exec_* lemmas above they are non-vacuity evidence, not security properties.
+ * ============================================================================================= */
+
+/* A1_TimeSource_Tick: the clock advances once. */
+lemma Exec_Witness_A1_ClockTick [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex t #i.
+       ClockTick(t) @ #i
+     & (All qt #qi. ClockTick(qt) @ #qi ==> #qi = #i)
+     & not (Ex qt #qi. TimeAttested(qt) @ #qi)"
+
+/* X0_Repo_RotateRoot_KeepTsSn: a Root release above version 1 that creates a new Targets key
+   (X1 creates Snapshot and Timestamp keys instead, B0 and B1 release version 1). */
+lemma Exec_Witness_X0_RootRotationKeepTsSn [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex r v rp k #i.
+       RootReleased(r, v, rp) @ #i
+     & RepoKeyCreated(r, 'Targets', k) @ #i
+     & not (v = %1)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> (qv = %1 | #qi = #i))
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)"
+
+/* E2_ImageRepo_SignTopTargets_DelegationsOnly: a top-level Image Targets release in a run
+   where no Image role ever authorises an image (E0 and E1 authorise one). */
+lemma Exec_Witness_E2_DelegationsOnlyTargets [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex v #i.
+       TargetsReleased('Image', 'targets_file', v) @ #i
+     & not (Ex qro qe qrec #qi. AuthorizeImage('Image', qro, qe, qrec) @ #qi)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)"
+
+/* Y1_Compromise_DelegatedKey: the leaked key is a delegated (supplier) key. */
+lemma Exec_Witness_Y1_DelegatedKeyCompromise [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex r k #c #i.
+       DelegKeyCreated(r, k) @ #c
+     & CompromiseKey('Image', r, pk(k)) @ #i
+     & (All qr qro qk #qi. CompromiseKey(qr, qro, qk) @ #qi ==> #qi = #i)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & not (Ex qr qb #qi. RepositoryStorageLeak(qr, qb) @ #qi)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)"
+
+/* Y2_Compromise_ImageRepoStorage: a confidential image leaks from the Image repository. */
+lemma Exec_Witness_Y2_ImageRepoStorageLeak [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex b #i.
+       RepositoryStorageLeak('Image', b) @ #i
+     & (All qr #qi. CompromiseRepo(qr) @ #qi ==> #qi = #i)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)"
+
+/* Y3_Compromise_DirectorStorage: a confidential image leaks from the Director repository. */
+lemma Exec_Witness_Y3_DirectorStorageLeak [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex b #i.
+       RepositoryStorageLeak('Director', b) @ #i
+     & (All qr #qi. CompromiseRepo(qr) @ #qi ==> #qi = #i)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)"
+
+/* Y4_Compromise_ECU: one ECU's keys leak. */
+lemma Exec_Witness_Y4_EcuCompromise [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex v x r #i.
+       CompromiseECU(v, x, r) @ #i
+     & (All qv qx qr #qi. CompromiseECU(qv, qx, qr) @ #qi ==> #qi = #i)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qy qc #qi. CycleStart(qy, qc) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)"
+
+/* G0_Primary_ReceiveVersionReport: the idle Primary stores the Secondary's provisioned report. */
+lemma Exec_Witness_G0_PrimaryStoresReport [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex x sx n #i.
+       PrimaryStoredReport(x, sx, n) @ #i
+     & (All qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi ==> #qi = #i)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qy qc #qi. CycleStart(qy, qc) @ #qi)"
+
+/* K10_Secondary_SendVersionReport: a Secondary starts a cycle, aborts it and reports.
+   s is the Secondary of the provisioned vehicle, so the cycle end cannot be the Primary's K09. */
+lemma Exec_Witness_K10_SecondaryReport [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex v p s m c #pv #st #ab #e.
+       VehicleProvisioned(v, p, s, m) @ #pv
+     & CycleStart(s, c) @ #st
+     & Abort(s, c, 'time') @ #ab
+     & CycleEnd(s, c) @ #e
+     & #st < #ab & #ab < #e
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> #qi = #st)
+     & (All qy qc qph #qi. Abort(qy, qc, qph) @ #qi ==> #qi = #ab)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qt #qi. TimeAttested(qt) @ #qi)"
+
+/* H03_ECU_DirRoot_Update_TsSnKept: an ECU accepts Director Root version 2, which keeps the
+   Timestamp and Snapshot keys (no TsSnRotation anywhere in the run). */
+lemma Exec_Witness_H03_DirRootUpdateKeepTsSn [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex x v k #i.
+       TrustMetadata(x, 'Director', 'Root', v, k) @ #i
+     & not (Ex qx qr qa qb qc qd #qi. TsSnRotation(qx, qr, qa, qb, qc, qd) @ #qi)
+     & (All qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi ==> #qi = #i)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> (qv = %1 | (qr = 'Director' & qv = %1 %+ %1)))
+     & (All qr qv qrp1 qrp2 #qi #qj. RootReleased(qr, qv, qrp1) @ #qi & RootReleased(qr, qv, qrp2) @ #qj
+          ==> #qi = #qj)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qr qn qw #qi. TargetsReleased(qr, qn, qw) @ #qi)
+     & not (Ex qr qn qw ql #qi. SnapshotReleased(qr, qn, qw, ql) @ #qi)
+     & not (Ex qr qn qw qs #qi. TimestampReleased(qr, qn, qw, qs) @ #qi)
+     & not (Ex qf qb qh qr qcf #qi. ImageReleased(qf, qb, qh, qr, qcf) @ #qi)"
+
+/* H10_ECU_DirTargets_NoImages: the Director answers a manifest with empty Targets and an
+   ECU ends its cycle on it. */
+lemma Exec_Witness_H10_EmptyDirectorTargets [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s x c #m #nn.
+       ManifestAccepted(vin, p, s) @ #m
+     & NoNewUpdates(x, c, 'Director_Targets_empty') @ #nn
+     & #m < #nn
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleEnd(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qj < #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qx qcy qtg qr1 qr2 qk1 qk2 #qi #qj. ResolvedViaDelegation(qx, qcy, qtg, qr1, qk1) @ #qi
+          & ResolvedViaDelegation(qx, qcy, qtg, qr2, qk2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & (All qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi ==> #qi = #nn)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qf qb qh qr qcf #qi. ImageReleased(qf, qb, qh, qr, qcf) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & not (Ex qn qw ql #qi. SnapshotReleased('Image', qn, qw, ql) @ #qi)
+     & not (Ex qn qw qs #qi. TimestampReleased('Image', qn, qw, qs) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)"
+
+/* H12_ECU_ImgRoot_Update_TsSnKept: after checking Director Targets that list images, an ECU
+   accepts Image Root version 2, which keeps the Timestamp and Snapshot keys. */
+lemma Exec_Witness_H12_ImgRootUpdateKeepTsSn [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex x v k #i.
+       TrustMetadata(x, 'Image', 'Root', v, k) @ #i
+     & not (Ex qx qr qa qb qc qd #qi. TsSnRotation(qx, qr, qa, qb, qc, qd) @ #qi)
+     & (All qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi ==> #qi = #i)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> (qv = %1 | (qr = 'Image' & qv = %1 %+ %1)))
+     & (All qr qv qrp1 qrp2 #qi #qj. RootReleased(qr, qv, qrp1) @ #qi & RootReleased(qr, qv, qrp2) @ #qj
+          ==> #qi = #qj)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & not (Ex qn qw ql #qi. SnapshotReleased('Image', qn, qw, ql) @ #qi)
+     & not (Ex qn qw qs #qi. TimestampReleased('Image', qn, qw, qs) @ #qi)"
+
+/* H13_ECU_ImgRoot_Update_TsSnRotated: as H12, with an Image Root that rotates the Timestamp
+   and Snapshot keys. */
+lemma Exec_Witness_H13_ImgRootUpdateRotateTsSn [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex x a b c2 d #i.
+       TsSnRotation(x, 'Image', a, b, c2, d) @ #i
+     & (All qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi ==> #qi = #i)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> (qv = %1 | (qr = 'Image' & qv = %1 %+ %1)))
+     & (All qr qv qrp1 qrp2 #qi #qj. RootReleased(qr, qv, qrp1) @ #qi & RootReleased(qr, qv, qrp2) @ #qj
+          ==> #qi = #qj)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & not (Ex qn qw ql #qi. SnapshotReleased('Image', qn, qw, ql) @ #qi)
+     & not (Ex qn qw qs #qi. TimestampReleased('Image', qn, qw, qs) @ #qi)"
+
+/* J07_Res_DelA_MissNonTerminating: role A's Targets file is trusted, does not list the
+   searched image, and the delegation is not terminating (no resolution, no termination). */
+lemma Exec_Witness_J07_DelegationMissNonTerminating [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p c v k #m #t.
+       ManifestSent(vin, p, c) @ #m
+     & TrustMetadata(p, 'Image', 'Delegated_A', v, k) @ #t
+     & #m < #t
+     & not (Ex qx qc qtg qrec qkind #qi. ResolvedViaDelegation(qx, qc, qtg, qrec, qkind) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleEnd(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qj < #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qx qcy qtg qr1 qr2 qk1 qk2 #qi #qj. ResolvedViaDelegation(qx, qcy, qtg, qr1, qk1) @ #qi
+          & ResolvedViaDelegation(qx, qcy, qtg, qr2, qk2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qf qw qp qh #qi #qj. DelegationApplies(qf, qw, qp, qh) @ #qi
+          & DelegationNotApplies(qf, qw, qp, qh) @ #qj)"
+
+/* J08_Res_DelA_MissTerminating: a terminating delegation to role A ends the search. */
+lemma Exec_Witness_J08_DelegationMissTerminating [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p c tg r #m #t.
+       ManifestSent(vin, p, c) @ #m
+     & DelegationTerminated(p, c, tg, r) @ #t
+     & #m < #t
+     & not (Ex qx qc qtg qrec qkind #qi. ResolvedViaDelegation(qx, qc, qtg, qrec, qkind) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleEnd(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qj < #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qx qcy qtg qr1 qr2 qk1 qk2 #qi #qj. ResolvedViaDelegation(qx, qcy, qtg, qr1, qk1) @ #qi
+          & ResolvedViaDelegation(qx, qcy, qtg, qr2, qk2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qf qw qp qh #qi #qj. DelegationApplies(qf, qw, qp, qh) @ #qi
+          & DelegationNotApplies(qf, qw, qp, qh) @ #qj)"
+
+/* J10_Res_DelB_Thr1_FirstRole: threshold-1 multi-role delegation resolved by role B1 alone. */
+lemma Exec_Witness_J10_MultiRoleThr1FirstRole [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p c tg rec #m #r.
+       ManifestSent(vin, p, c) @ #m
+     & ResolvedViaDelegation(p, c, tg, rec, 'multi_role_thr1') @ #r
+     & #m < #r
+     & not (Ex qx qv qk #qi. TrustMetadata(qx, 'Image', 'Delegated_B2', qv, qk) @ #qi)
+     & not (Ex qx qv qk #qi. TrustMetadata(qx, 'Image', 'Delegated_A', qv, qk) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleEnd(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qj < #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qx qcy qtg qr1 qr2 qk1 qk2 #qi #qj. ResolvedViaDelegation(qx, qcy, qtg, qr1, qk1) @ #qi
+          & ResolvedViaDelegation(qx, qcy, qtg, qr2, qk2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qf qw qp qh #qi #qj. DelegationApplies(qf, qw, qp, qh) @ #qi
+          & DelegationNotApplies(qf, qw, qp, qh) @ #qj)"
+
+/* J11_Res_DelB_Thr1_SecondRole: role B1's file misses the image and role B2's file lists it. */
+lemma Exec_Witness_J11_MultiRoleThr1SecondRole [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p c tg rec v k #m #r.
+       ManifestSent(vin, p, c) @ #m
+     & ResolvedViaDelegation(p, c, tg, rec, 'multi_role_thr1') @ #r
+     & TrustMetadata(p, 'Image', 'Delegated_B2', v, k) @ #r
+     & #m < #r
+     & not (Ex qx qv qk #qi. TrustMetadata(qx, 'Image', 'Delegated_A', qv, qk) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleEnd(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qj < #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qx qcy qtg qr1 qr2 qk1 qk2 #qi #qj. ResolvedViaDelegation(qx, qcy, qtg, qr1, qk1) @ #qi
+          & ResolvedViaDelegation(qx, qcy, qtg, qr2, qk2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qf qw qp qh #qi #qj. DelegationApplies(qf, qw, qp, qh) @ #qi
+          & DelegationNotApplies(qf, qw, qp, qh) @ #qj)"
+
+/* K05_FullSecondary_Install_Encrypted: a full-verification Secondary decrypts and installs
+   an image the Director encrypted for it. */
+lemma Exec_Witness_K05_FullSecondaryEncryptedInstall [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin s c rec b #e #i.
+       DirectorEncryptedFor(vin, s, b) @ #e
+     & Install(vin, s, 'full', c, rec) @ #i
+     & InstalledFromEncrypted(s, c, b) @ #i
+     & #e < #i
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleEnd(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qj < #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qx qcy qtg qr1 qr2 qk1 qk2 #qi #qj. ResolvedViaDelegation(qx, qcy, qtg, qr1, qk1) @ #qi
+          & ResolvedViaDelegation(qx, qcy, qtg, qr2, qk2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & (All qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi ==> #qi = #i)"
+
+/* H17_ECU_ImgSnapshot_Unchanged: the Primary caches the Image Snapshot in cycle c1 (aborted
+   after the Snapshot check), and in cycle c2 the Image Timestamp still lists that Snapshot,
+   so the cached copy is used.  Cycle c2 needs fresh Director metadata, hence a second
+   manifest with a fresh Secondary report (Secondary cycle cs, stored by G0). */
+lemma Exec_Witness_H17_ImageSnapshotUnchanged [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s c1 c2 cs snv lst #s1 #ma1 #u1 #ab1 #e1 #ss #abS #eS #g0 #s2 #ma2 #cch.
+       ManifestSent(vin, p, c1) @ #s1
+     & ManifestAccepted(vin, p, s) @ #ma1
+     & UsedSnapshot(p, c1, 'Image', 'all_vehicles', snv, lst) @ #u1
+     & Abort(p, c1, 'iTg') @ #ab1
+     & CycleEnd(p, c1) @ #e1
+     & CycleStart(s, cs) @ #ss
+     & Abort(s, cs, 'time') @ #abS
+     & CycleEnd(s, cs) @ #eS
+     & PrimaryStoredReport(p, s, cs) @ #g0
+     & ManifestSent(vin, p, c2) @ #s2
+     & ManifestAccepted(vin, p, s) @ #ma2
+     & #s1 < #ma1 & #ma1 < #u1 & #u1 < #ab1 & #ab1 < #e1 & #e1 < #g0
+     & #ss < #abS & #abS < #eS & #eS < #g0 & #g0 < #s2 & #s2 < #ma2
+     & ImageSnapshotCached(p, c2, snv) @ #cch
+     & #ma2 < #cch
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> (#qi = #s1 | #qi = #s2 | #qi = #ss))
+     & (All qy qc #qi. CycleEnd(qy, qc) @ #qi ==> (#qi = #e1 | #qi = #eS))
+     & (All qy qc qph #qi. Abort(qy, qc, qph) @ #qi ==> (#qi = #ab1 | #qi = #abS))
+     & (All qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi ==> #qi = #g0)
+     & (All qv qp qs #qi. ManifestAccepted(qv, qp, qs) @ #qi ==> (#qi = #ma1 | #qi = #ma2))
+     & (All qn qw1 qw2 qw3 #qi #qj #qk. TargetsReleased('Director', qn, qw1) @ #qi & TargetsReleased('Director', qn, qw2) @ #qj
+          & TargetsReleased('Director', qn, qw3) @ #qk ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & (All qw1 qw2 ql1 ql2 #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, ql1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, ql2) @ #qj ==> #qi = #qj)
+     & (All qw1 qw2 qs1 qs2 #qi #qj. TimestampReleased('Image', 'all_vehicles', qw1, qs1) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qs2) @ #qj ==> #qi = #qj)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)"
+
+/* H16_ECU_ImgSnapshot_New_WithPrevious: as H17, but the Image repository releases a second
+   Snapshot and Timestamp, so cycle c2 replaces the cached Snapshot (no cached use anywhere). */
+lemma Exec_Witness_H16_ImageSnapshotReplaced [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s c1 c2 cs snv lst #s1 #ma1 #u1 #ab1 #e1 #ss #abS #eS #g0 #s2 #ma2 snv2 lst2 #u2.
+       ManifestSent(vin, p, c1) @ #s1
+     & ManifestAccepted(vin, p, s) @ #ma1
+     & UsedSnapshot(p, c1, 'Image', 'all_vehicles', snv, lst) @ #u1
+     & Abort(p, c1, 'iTg') @ #ab1
+     & CycleEnd(p, c1) @ #e1
+     & CycleStart(s, cs) @ #ss
+     & Abort(s, cs, 'time') @ #abS
+     & CycleEnd(s, cs) @ #eS
+     & PrimaryStoredReport(p, s, cs) @ #g0
+     & ManifestSent(vin, p, c2) @ #s2
+     & ManifestAccepted(vin, p, s) @ #ma2
+     & #s1 < #ma1 & #ma1 < #u1 & #u1 < #ab1 & #ab1 < #e1 & #e1 < #g0
+     & #ss < #abS & #abS < #eS & #eS < #g0 & #g0 < #s2 & #s2 < #ma2
+     & UsedSnapshot(p, c2, 'Image', 'all_vehicles', snv2, lst2) @ #u2
+     & #ma2 < #u2
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> (#qi = #s1 | #qi = #s2 | #qi = #ss))
+     & (All qy qc #qi. CycleEnd(qy, qc) @ #qi ==> (#qi = #e1 | #qi = #eS))
+     & (All qy qc qph #qi. Abort(qy, qc, qph) @ #qi ==> (#qi = #ab1 | #qi = #abS))
+     & (All qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi ==> #qi = #g0)
+     & (All qv qp qs #qi. ManifestAccepted(qv, qp, qs) @ #qi ==> (#qi = #ma1 | #qi = #ma2))
+     & (All qn qw1 qw2 qw3 #qi #qj #qk. TargetsReleased('Director', qn, qw1) @ #qi & TargetsReleased('Director', qn, qw2) @ #qj
+          & TargetsReleased('Director', qn, qw3) @ #qk ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & not (Ex qx qc qv #qi. ImageSnapshotCached(qx, qc, qv) @ #qi)
+     & (All qw1 qw2 qw3 ql1 ql2 ql3 #qi #qj #qk. SnapshotReleased('Image', 'all_vehicles', qw1, ql1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, ql2) @ #qj & SnapshotReleased('Image', 'all_vehicles', qw3, ql3) @ #qk
+          ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & (All qw1 qw2 qw3 qs1 qs2 qs3 #qi #qj #qk. TimestampReleased('Image', 'all_vehicles', qw1, qs1) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qs2) @ #qj & TimestampReleased('Image', 'all_vehicles', qw3, qs3) @ #qk
+          ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)"
+
+/* H07_ECU_DirSnapshot_Unchanged: cycle c1 stores the Director Snapshot and aborts; cycle c2
+   sees the same Snapshot again and stops with 'no new updates'. */
+lemma Exec_Witness_H07_DirectorSnapshotUnchanged [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex x c1 c2 #s1 #ab #e1 #s2 #nn.
+       CycleStart(x, c1) @ #s1
+     & Abort(x, c1, 'dTg') @ #ab
+     & CycleEnd(x, c1) @ #e1
+     & CycleStart(x, c2) @ #s2
+     & NoNewUpdates(x, c2, 'Director_Snapshot_unchanged') @ #nn
+     & #s1 < #ab & #ab < #e1 & #e1 < #s2 & #s2 < #nn
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> (#qi = #s1 | #qi = #s2))
+     & (All qy qc #qi. CycleEnd(qy, qc) @ #qi ==> #qi = #e1)
+     & (All qy qc qph #qi. Abort(qy, qc, qph) @ #qi ==> #qi = #ab)
+     & (All qy qc qwhy #qi. NoNewUpdates(qy, qc, qwhy) @ #qi ==> #qi = #nn)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & not (Ex qf qb qh qr qcf #qi. ImageReleased(qf, qb, qh, qr, qcf) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & not (Ex qn qw ql #qi. SnapshotReleased('Image', qn, qw, ql) @ #qi)
+     & not (Ex qn qw qs #qi. TimestampReleased('Image', qn, qw, qs) @ #qi)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)"
+
+/* =============================================================================================
+ *  10c. ATTACK WITNESSES  (exists-trace; roadmap 5.2, findings F4 and F7)
+ *  A verified lemma here is a concrete trace of the UNMODIFIED rules.  DOCS/ATTACK_IMPLICATIONS.md
+ *  shows that the first three imply the negation of the corresponding all-traces lemma.
+ * ============================================================================================= */
+
+/* Refutes Sec_NoFreeze (conjunct 2, Standard 5.4.4.2 step 8) with ZERO compromises.
+   Cycle c1 caches the Image Snapshot (expiry e).  The clock really advances to t2 with e <= t2,
+   the honest Image Timestamp role signs a new Timestamp over the same Snapshot, and in cycle c2
+   the Primary accepts the true time t2, takes the cached-Snapshot branch (H17), whose expiry is
+   not re-checked, and installs. */
+lemma Attack_Freeze_CachedImageSnapshot [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin p s c1 c2 cs snv lst #s1 #ma1 #u1 #ab1 #e1 #ss #abS #eS #g0 #s2 #ma2 rec e t2 #k #a2 #cch #inst.
+       ManifestSent(vin, p, c1) @ #s1
+     & ManifestAccepted(vin, p, s) @ #ma1
+     & UsedSnapshot(p, c1, 'Image', 'all_vehicles', snv, lst) @ #u1
+     & Abort(p, c1, 'iTg') @ #ab1
+     & CycleEnd(p, c1) @ #e1
+     & CycleStart(s, cs) @ #ss
+     & Abort(s, cs, 'time') @ #abS
+     & CycleEnd(s, cs) @ #eS
+     & PrimaryStoredReport(p, s, cs) @ #g0
+     & ManifestSent(vin, p, c2) @ #s2
+     & ManifestAccepted(vin, p, s) @ #ma2
+     & #s1 < #ma1 & #ma1 < #u1 & #u1 < #ab1 & #ab1 < #e1 & #e1 < #g0
+     & #ss < #abS & #abS < #eS & #eS < #g0 & #g0 < #s2 & #s2 < #ma2
+     & ClockTick(t2) @ #k
+     & AcceptTime(p, c2, t2) @ #a2
+     & ImageSnapshotCached(p, c2, snv) @ #cch
+     & ExpireNotRechecked(p, c2, 'Image', 'Snapshot', snv, e) @ #cch
+     & Install(vin, p, 'full', c2, rec) @ #inst
+     & #e1 < #k & #k < #a2 & #s2 < #a2 & #a2 < #cch & #cch < #inst
+     & (e = t2 | e << t2)
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> (#qi = #s1 | #qi = #s2 | #qi = #ss))
+     & (All qy qc #qi. CycleEnd(qy, qc) @ #qi ==> (#qi = #e1 | #qi = #eS))
+     & (All qy qc qph #qi. Abort(qy, qc, qph) @ #qi ==> (#qi = #ab1 | #qi = #abS))
+     & (All qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi ==> #qi = #g0)
+     & (All qv qp qs #qi. ManifestAccepted(qv, qp, qs) @ #qi ==> (#qi = #ma1 | #qi = #ma2))
+     & (All qn qw1 qw2 qw3 #qi #qj #qk. TargetsReleased('Director', qn, qw1) @ #qi & TargetsReleased('Director', qn, qw2) @ #qj
+          & TargetsReleased('Director', qn, qw3) @ #qk ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & (All qt #qi. ClockTick(qt) @ #qi ==> #qi = #k)
+     & (All qt1 qt2 qt3 #qi #qj #qk. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj & TimeAttested(qt3) @ #qk
+          ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & (All qw1 qw2 ql1 ql2 #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, ql1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, ql2) @ #qj ==> #qi = #qj)
+     & (All qw1 qw2 qw3 qs1 qs2 qs3 #qi #qj #qk. TimestampReleased('Image', 'all_vehicles', qw1, qs1) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qs2) @ #qj & TimestampReleased('Image', 'all_vehicles', qw3, qs3) @ #qk
+          ==> (#qi = #qj | #qi = #qk | #qj = #qk))
+     & (All qn qw1 qw2 #qi #qj. TargetsReleased('Image', qn, qw1) @ #qi & TargetsReleased('Image', qn, qw2) @ #qj
+          ==> #qi = #qj)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi ==> #qi = #inst)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc qt qr #qi. DelegationTerminated(qy, qc, qt, qr) @ #qi)
+     & not (Ex qx qc qtg qrec qkind #qi. ResolvedViaDelegation(qx, qc, qtg, qrec, qkind) @ #qi)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)"
+
+/* Refutes Obs_DirectorSnapshotVehicleBinding with ZERO compromises.  The full-verification
+   Secondary of vehicle A installs after using a Director Snapshot (version sv, listing lst)
+   that the Director released for vehicle B only: never for vehicle A. */
+lemma Attack_CrossVehicle_DirectorSnapshot [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vinA pA sA mA vinB pB sB mB c rec sv lst #pa #pb #s #u #i.
+       VehicleProvisioned(vinA, pA, sA, mA) @ #pa
+     & VehicleProvisioned(vinB, pB, sB, mB) @ #pb
+     & not (vinA = vinB)
+     & SnapshotReleased('Director', vinB, sv, lst) @ #s
+     & UsedSnapshot(sA, c, 'Director', vinA, sv, lst) @ #u
+     & Install(vinA, sA, 'full', c, rec) @ #i
+     & ImageMetadataMatched(sA, c, sA, rec) @ #i
+     & #s < #u & #u < #i
+     & not (Ex #qs. SnapshotReleased('Director', vinA, sv, lst) @ #qs)
+     & (All qv qp qs qm #qi. VehicleProvisioned(qv, qp, qs, qm) @ #qi ==> (#qi = #pa | #qi = #pb))
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> (qy = pA | qy = pB | qy = sA))
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qro qw1 qw2 qls #qi #qj. TargetsReleased('Image', qro, qw1) @ #qi
+          & SnapshotReleased('Image', 'all_vehicles', qw2, qls) @ #qj ==> #qi < #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & (All qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi ==> #qi = #i)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & not (Ex qx qc qtg qrec qkind #qi. ResolvedViaDelegation(qx, qc, qtg, qrec, qkind) @ #qi)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)"
+
+#ifdef NO_REPO_BOUND
+/* Run with -D=NO_REPO_BOUND.  Refutes Sec_CompromiseResilience once Bound_OneRepository is
+   dropped: with the Director Targets key and the Image Targets key leaked, a full-verification
+   ECU installs an image record that NO role of either repository ever authorised.
+   (ImageMetadataMatched at the install step names the installing rule, K04: the full-verification
+   Secondary installing a plain image.  It only guides the search.) */
+lemma Attack_BothRepositories [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin x c rec kd ki #cd #ci #i.
+       CompromiseKey('Director', 'Targets', kd) @ #cd
+     & CompromiseKey('Image', 'Targets', ki) @ #ci
+     & Install(vin, x, 'full', c, rec) @ #i
+     & ImageMetadataMatched(x, c, x, rec) @ #i
+     & #cd < #i & #ci < #i
+     & not (Ex qr qn qe qrec #qa. AuthorizeImage(qr, qn, qe, qrec) @ #qa)
+     & (All qr qro qk #qi. CompromiseKey(qr, qro, qk) @ #qi ==> (#qi = #cd | #qi = #ci))
+     & not (Ex qr qb #qi. RepositoryStorageLeak(qr, qb) @ #qi)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & not (Ex qf qb qh qr qcf #qi. ImageReleased(qf, qb, qh, qr, qcf) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qw1 qw2 qls qsn #qi #qj. SnapshotReleased('Image', 'all_vehicles', qw1, qls) @ #qi
+          & TimestampReleased('Image', 'all_vehicles', qw2, qsn) @ #qj ==> #qi < #qj)
+     & (All qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi ==> #qi = #i)
+     & (All qx qcy qtg qr1 qr2 qo1 qo2 #qi #qj. ImageMetadataResolved(qx, qcy, qtg, qr1, qo1) @ #qi
+          & ImageMetadataResolved(qx, qcy, qtg, qr2, qo2) @ #qj ==> #qi = #qj)
+     & not (Ex qx qc qtg qrec qkind #qi. ResolvedViaDelegation(qx, qc, qtg, qrec, qkind) @ #qi)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)"
+#endif
+
+/* Audit finding F4 with ZERO compromises.  The Director's Targets file (expiry e) is released,
+   then the clock advances to tNow with e < tNow.  A partial-verification Secondary is then
+   given the OLD time attestation tOld < e, accepts it, passes the expiry check and installs.
+   Sec_NoFreeze and Sec_NoFreeze_CheckedInCycle cannot see this: they compare e with the
+   accepted time, not with the clock. */
+lemma Attack_StaleTime_Freeze [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin s c rec tOld tNow v e #at #d #k #a #x #i.
+       TimeAttested(tOld) @ #at
+     & TargetsReleased('Director', vin, v) @ #d
+     & ClockTick(tNow) @ #k
+     & AcceptTime(s, c, tOld) @ #a
+     & Expire(s, c, 'Director', 'Targets', v, e) @ #x
+     & Install(vin, s, 'partial', c, rec) @ #i
+     & #at < #k & #d < #k & #k < #a & #a < #x & #x < #i
+     & tOld << e & e << tNow
+     & (All qt #qi. ClockTick(qt) @ #qi ==> #qi = #k)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qf qb1 qb2 qh1 qh2 qr1 qr2 qc1 qc2 #qi #qj. ImageReleased(qf, qb1, qh1, qr1, qc1) @ #qi
+          & ImageReleased(qf, qb2, qh2, qr2, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi ==> #qi = #i)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & not (Ex qn qw ql #qi. SnapshotReleased('Image', qn, qw, ql) @ #qi)
+     & not (Ex qn qw qs #qi. TimestampReleased('Image', qn, qw, qs) @ #qi)"
+
+/* Audit finding F7 with ZERO compromises.  The Director never releases anything for vehicle A.
+   It releases empty Targets for vehicle B.  The Secondary of vehicle A accepts that file,
+   commits its version and ends its cycle with 'no new updates': the vehicle identifier in
+   the file (required by Standard 5.2.3.1 for Targets without images, 'in order to avoid a
+   replay attack') is never compared (vinF is unconstrained in H10). */
+lemma Attack_CrossVehicle_EmptyDirectorTargets [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vinA pA sA mA vinB pB sB mB c v k #pa #pb #d #st #nn.
+       VehicleProvisioned(vinA, pA, sA, mA) @ #pa
+     & VehicleProvisioned(vinB, pB, sB, mB) @ #pb
+     & not (vinA = vinB)
+     & TargetsReleased('Director', vinB, v) @ #d
+     & CycleStart(sA, c) @ #st
+     & NoNewUpdates(sA, c, 'Director_Targets_empty') @ #nn
+     & TrustMetadata(sA, 'Director', 'Targets', v, k) @ #nn
+     & #d < #nn & #st < #nn
+     & not (Ex qw #qi. TargetsReleased('Director', vinA, qw) @ #qi)
+     & (All qv qp qs qm #qi. VehicleProvisioned(qv, qp, qs, qm) @ #qi ==> (#qi = #pa | #qi = #pb))
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> (qy = sA | qy = pB))
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 #qi #qj. TargetsReleased(qr, qn, qv1) @ #qi & TargetsReleased(qr, qn, qv2) @ #qj
+          ==> #qi = #qj)
+     & (All qr qn qv1 qv2 ql1 ql2 #qi #qj. SnapshotReleased(qr, qn, qv1, ql1) @ #qi
+          & SnapshotReleased(qr, qn, qv2, ql2) @ #qj ==> #qi = #qj)
+     & (All qr qn qv1 qv2 qs1 qs2 #qi #qj. TimestampReleased(qr, qn, qv1, qs1) @ #qi
+          & TimestampReleased(qr, qn, qv2, qs2) @ #qj ==> #qi = #qj)
+     & (All qy qc qwhy #qi. NoNewUpdates(qy, qc, qwhy) @ #qi ==> #qi = #nn)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)
+     & not (Ex qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi)
+     & not (Ex qf qb qh qr qcf #qi. ImageReleased(qf, qb, qh, qr, qcf) @ #qi)
+     & not (Ex qn qw #qi. TargetsReleased('Image', qn, qw) @ #qi)
+     & not (Ex qn qw ql #qi. SnapshotReleased('Image', qn, qw, ql) @ #qi)
+     & not (Ex qn qw qs #qi. TimestampReleased('Image', qn, qw, qs) @ #qi)
+     & not (Ex qr #qk. CompromiseRepo(qr) @ #qk)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)"
+
+/* Refutes Sec_DirectorControlsPartial (which has no compromise disjunct): with the Director Targets
+   key leaked, a partial-verification Secondary installs an image record the Director never
+   authorised.  Sec_DirectorControlsPartial_HonestDirector is the statement that is expected to hold. */
+lemma Attack_PartialInstall_DirectorCompromise [heuristic=O "oracle.py"]:
+  exists-trace
+  "Ex vin s c rec kd #cd #i.
+       CompromiseKey('Director', 'Targets', kd) @ #cd
+     & Install(vin, s, 'partial', c, rec) @ #i
+     & #cd < #i
+     & not (Ex qr qn qe qrec #qa. AuthorizeImage(qr, qn, qe, qrec) @ #qa)
+     & (All qr qro qk #qi. CompromiseKey(qr, qro, qk) @ #qi ==> #qi = #cd)
+     & not (Ex qr qb #qi. RepositoryStorageLeak(qr, qb) @ #qi)
+     & not (Ex qv qe qr #qk. CompromiseECU(qv, qe, qr) @ #qk)
+     & (All qv1 qp1 qs1 qm1 qv2 qp2 qs2 qm2 #qi #qj. VehicleProvisioned(qv1, qp1, qs1, qm1) @ #qi
+          & VehicleProvisioned(qv2, qp2, qs2, qm2) @ #qj ==> #qi = #qj)
+     & (All qy qc #qi. CycleStart(qy, qc) @ #qi ==> qy = s)
+     & (All qx qc1 qc2 #qi #qj. CycleStart(qx, qc1) @ #qi & CycleStart(qx, qc2) @ #qj ==> #qi = #qj)
+     & (All qv qy qm qc qr #qi. Install(qv, qy, qm, qc, qr) @ #qi ==> #qi = #i)
+     & not (Ex qr qn qw #qi. TargetsReleased(qr, qn, qw) @ #qi)
+     & not (Ex qr qn qw ql #qi. SnapshotReleased(qr, qn, qw, ql) @ #qi)
+     & not (Ex qr qn qw qs #qi. TimestampReleased(qr, qn, qw, qs) @ #qi)
+     & not (Ex qf qb qh qr qcf #qi. ImageReleased(qf, qb, qh, qr, qcf) @ #qi)
+     & (All qr qv qrp #qi. RootReleased(qr, qv, qrp) @ #qi ==> qv = %1)
+     & not (Ex qx qr qv qk #qi. TrustMetadata(qx, qr, 'Root', qv, qk) @ #qi)
+     & (All qt1 qt2 #qi #qj. TimeAttested(qt1) @ #qi & TimeAttested(qt2) @ #qj ==> #qi = #qj)
+     & not (Ex qt #qi. ClockTick(qt) @ #qi)
+     & not (Ex qx qsx qn #qi. PrimaryStoredReport(qx, qsx, qn) @ #qi)
+     & not (Ex qx qc qph #qi. Abort(qx, qc, qph) @ #qi)
+     & not (Ex qx qc qwhy #qi. NoNewUpdates(qx, qc, qwhy) @ #qi)
+     & not (Ex qy qc #qi. CycleEnd(qy, qc) @ #qi)"
+
+/* =============================================================================================
+ *  11. SECURITY LEMMAS  (all-traces)  --  OPERATOR-RUN, deliberately unproved here.
+ *  Each lemma comment gives: property; Standard clause(s); §4.3 attack negated; adversary bounds
+ *  in force; meaning of a counterexample; suggested run settings.  Bounds in force everywhere:
+ *  Bound_OneRepository (unless -D=NO_REPO_BOUND), Bound_OneECUPerVehicle.  The four Aux_*
+ *  helper lemmas come first and are [reuse]; the operator run-book proves them first.
+ * ============================================================================================= */
+
+/* ---- Helper lemmas (reuse).  Prove these first: every lemma below them uses them as
+        assumptions (Tamarin applies a [reuse] lemma to all lemmas that follow it in the file,
+        and to none before it, so no Exec_* proof depends on them). ----------------------------- */
+
+// OPERATOR-RUN
+/* Aux_TimeKeySecrecy -- helper.  The time source's signing key never becomes known to the
+   adversary (the time source is honest and uncompromisable by assumption, register row T1).
+   Expected: verified (no rule outputs ~kTime).  Reused by every freeze-related lemma. */
+lemma Aux_TimeKeySecrecy [reuse]:
+  "All k #i #j. TimeKeyCreated(k) @ #i & K(k) @ #j ==> F"
+
+// OPERATOR-RUN
+/* Aux_RepoKeySecrecy -- helper.  A repository role key (any version) becomes known to the
+   adversary only after the compromise rule leaked exactly that key (§4.2).  Expected: verified. */
+lemma Aux_RepoKeySecrecy [reuse]:
+  "All r ro k #i #j. RepoKeyCreated(r, ro, k) @ #i & K(k) @ #j
+     ==> Ex #c. CompromiseKey(r, ro, pk(k)) @ #c & #c < #j"
+
+// OPERATOR-RUN
+/* Aux_DelegKeySecrecy -- helper.  A delegated (supplier) role key becomes known to the adversary
+   only after its compromise (§5.2.4 threat "a delegated supplier key is compromised").
+   Expected: verified. */
+lemma Aux_DelegKeySecrecy [reuse]:
+  "All r k #i #j. DelegKeyCreated(r, k) @ #i & K(k) @ #j
+     ==> Ex #c. CompromiseKey('Image', r, pk(k)) @ #c & #c < #j"
+
+// OPERATOR-RUN
+/* Aux_EcuKeySecrecy -- helper.  An ECU's signing or decryption key becomes known to the
+   adversary only after that ECU is compromised (§4.2, §5.4.1 item 3).  Expected: verified. */
+lemma Aux_EcuKeySecrecy [reuse]:
+  "All x v k #i #j. EcuKeyCreated(x, v, k) @ #i & K(k) @ #j
+     ==> Ex ro #c. CompromiseECU(v, x, ro) @ #c & #c < #j"
+
+// OPERATOR-RUN
+/* Sec_InstallIntegrity -- core theorem (Arbitrary software attack §4.3.4; §5.4.4.2 step 10,
+   §5.4.2.4, §5.4.3.4).  If a full-verification ECU installs image record rec, then the Director
+   authorised rec for exactly that ECU unless the Director is compromised, AND some Image-
+   repository Targets role (top-level or delegated) authorised rec unless the Image side is
+   compromised.  Per-repository form; it does not need Bound_OneRepository.
+   Counterexample = a full-verification ECU installs an image that an uncompromised repository
+   never authorised: a break of the Director/Image agreement in this model. */
+lemma Sec_InstallIntegrity:
+  "All vin x c rec #i.
+       Install(vin, x, 'full', c, rec) @ #i
+     ==>
+       ( (Ex #a. AuthorizeImage('Director', vin, x, rec) @ #a & #a < #i)
+       | (Ex #k. CompromiseRepo('Director') @ #k & #k < #i) )
+     & ( (Ex role #b. AuthorizeImage('Image', role, 'any_ecu', rec) @ #b & #b < #i)
+       | (Ex #k. CompromiseRepo('Image') @ #k & #k < #i) )"
+
+// OPERATOR-RUN
+/* Sec_CompromiseResilience -- §3.5 design requirement under the §4.2 bound (restriction
+   Bound_OneRepository).  No adversary makes a full-verification ECU install an image that no
+   honest repository authorised.  Expected: verified with the bound; falsified with
+   -D=NO_REPO_BOUND (both repositories compromised), which demonstrates that the bound is
+   load-bearing. */
+lemma Sec_CompromiseResilience:
+  "All vin x c rec #i.
+       Install(vin, x, 'full', c, rec) @ #i
+     ==>
+       (Ex #a. AuthorizeImage('Director', vin, x, rec) @ #a & #a < #i)
+     | (Ex role #b. AuthorizeImage('Image', role, 'any_ecu', rec) @ #b & #b < #i)"
+
+// OPERATOR-RUN
+/* Sec_NoRollback -- Rollback attack §4.3.3; §5.4.4.3 2(d), §5.4.4.4 step 3, §5.4.4.5 steps 4-5,
+   §5.4.4.6 step 4.  An ECU never trusts a metadata file (repository, role slot) with a version
+   below one it trusted earlier, except that Timestamp and Snapshot may restart after the
+   §5.4.4.3 step 4 deletion (fast-forward recovery).  No compromise exemption: the check is local.
+   Counterexample = an ECU commits an older version without an intervening deletion. */
+lemma Sec_NoRollback:
+  "All x repo role v1 v2 k1 k2 #i #j.
+       TrustMetadata(x, repo, role, v1, k1) @ #i
+     & TrustMetadata(x, repo, role, v2, k2) @ #j
+     & #i < #j
+     ==>
+       (v1 = v2 | v1 << v2)
+     | (Ex #d. DeleteTsSn(x, repo) @ #d & #i < #d & #d < #j
+               & (role = 'Timestamp' | role = 'Snapshot'))"
+
+// OPERATOR-RUN
+/* Sec_NoImageRollback -- Rollback attack §4.3.3 at image level; §5.2.3.1.1 release counter
+   (SHOULD be provided; modelled as provided), §5.4.3.4 step 5, §5.4.4.2 10(b)(iii).
+   The release counters of the images an ECU installs never decrease, whatever is compromised.
+   Image record pattern: <filename, h(image), <hardwareId, releaseCounter>>. */
+lemma Sec_NoImageRollback:
+  "All vin x m1 m2 c1 c2 f1 f2 h1 h2 w1 w2 r1 r2 #i #j.
+       Install(vin, x, m1, c1, <f1, h1, <w1, r1>>) @ #i
+     & Install(vin, x, m2, c2, <f2, h2, <w2, r2>>) @ #j
+     & #i < #j
+     ==> (r1 = r2 | r1 << r2)"
+
+// OPERATOR-RUN
+/* Sec_NoFreeze -- Freeze attack §4.3.2; §5.4.4.3 step 3, §5.4.4.4 step 4, §5.4.4.5 step 7,
+   §5.4.4.6 step 5.  With a correct time source (the time accepted in the cycle is the current
+   time), an ECU never installs on the basis of metadata whose expiration is not later than that
+   time.  Conjunct 1 covers every file checked in the install cycle; conjunct 2 covers the cached
+   Image Snapshot used on the §5.4.4.2 step 8 short-circuit, whose expiration the Standard does
+   not re-check.  EXPECTED: conjunct 2 falsified (the honest Timestamp role may re-list an
+   expired Snapshot); this is a property of the 2.1.0 text, not an adversary capability.
+   Use Sec_NoFreeze_CheckedInCycle for the guarantee the checks themselves give. */
+lemma Sec_NoFreeze:
+  "(All vin x m c rec repo role v e t #i #u #a.
+       Install(vin, x, m, c, rec) @ #i
+     & Expire(x, c, repo, role, v, e) @ #u
+     & AcceptTime(x, c, t) @ #a
+     ==> t << e)
+ & (All vin x m c rec repo role v e t #i #u #a.
+       Install(vin, x, m, c, rec) @ #i
+     & ExpireNotRechecked(x, c, repo, role, v, e) @ #u
+     & AcceptTime(x, c, t) @ #a
+     ==> t << e)"
+
+// OPERATOR-RUN
+/* Sec_NoFreeze_CheckedInCycle -- conjunct 1 of Sec_NoFreeze alone.  Expected: verified. */
+lemma Sec_NoFreeze_CheckedInCycle:
+  "All vin x m c rec repo role v e t #i #u #a.
+       Install(vin, x, m, c, rec) @ #i
+     & Expire(x, c, repo, role, v, e) @ #u
+     & AcceptTime(x, c, t) @ #a
+     ==> t << e"
+
+// OPERATOR-RUN
+/* Sec_NoMixAndMatch -- Mix-and-match attack §4.3.3; §5.2.4, §5.4.4.5 step 2, §5.4.4.6 step 2.
+   Every install that relied on an Image Snapshot relied on a Snapshot (version and complete
+   Targets-version listing) that the honest Image Snapshot role released, unless the Image side
+   is compromised; the ECU's own checks force every Image Targets file used to have exactly the
+   listed version, so the set of Targets files is one jointly released set.  The Director part
+   only requires that some vehicle's Director Snapshot carried that listing (see
+   Obs_DirectorSnapshotVehicleBinding).  Partial-verification installs use no Snapshot: they get
+   no mix-and-match protection (designed limitation of §5.4.4.1). */
+lemma Sec_NoMixAndMatch:
+  "(All vin x m c rec sv lst #i #u.
+       Install(vin, x, m, c, rec) @ #i
+     & UsedSnapshot(x, c, 'Image', 'all_vehicles', sv, lst) @ #u
+     ==> (Ex #s. SnapshotReleased('Image', 'all_vehicles', sv, lst) @ #s & #s < #i)
+       | (Ex #k. CompromiseRepo('Image') @ #k & #k < #i))
+ & (All vin x m c rec sv lst #i #u.
+       Install(vin, x, m, c, rec) @ #i
+     & UsedSnapshot(x, c, 'Director', vin, sv, lst) @ #u
+     ==> (Ex v2 #s. SnapshotReleased('Director', v2, sv, lst) @ #s & #s < #i)
+       | (Ex #k. CompromiseRepo('Director') @ #k & #k < #i))"
+
+// OPERATOR-RUN
+/* Obs_DirectorSnapshotVehicleBinding -- OBSERVATION lemma, not a §4.3 guarantee.  States that
+   the Director Snapshot an ECU used was released for ITS OWN vehicle.  2.1.0 puts no vehicle
+   identifier into Director Snapshot/Timestamp (§5.2.4, §5.2.5; only Targets without images must
+   carry one, §5.2.3.1), and the model uses one Director key set for all vehicles (the Standard
+   is silent).  EXPECTED: falsified by cross-vehicle substitution of Director Snapshot/Timestamp
+   when per-vehicle Targets versions coincide; a counterexample documents the missing binding. */
+lemma Obs_DirectorSnapshotVehicleBinding:
+  "All vin x m c rec sv lst #i #u.
+       Install(vin, x, m, c, rec) @ #i
+     & UsedSnapshot(x, c, 'Director', vin, sv, lst) @ #u
+     ==> (Ex #s. SnapshotReleased('Director', vin, sv, lst) @ #s & #s < #i)
+       | (Ex #k. CompromiseRepo('Director') @ #k & #k < #i)"
+
+// OPERATOR-RUN
+/* Sec_DirectorControlsPartial -- §3.2.2, §5.4, §5.4.4.1.  A partial-verification Secondary
+   installs only what the Director's Targets authorised for it.  Stated WITHOUT a Director-
+   compromise exemption on purpose.  EXPECTED: falsified, with every counterexample containing
+   CompromiseRepo('Director'): a compromised Director drives a partial ECU (arbitrary software,
+   §4.3.4).  This is the documented limitation of partial verification and the reason the
+   Standard recommends full verification (§5.4 "SHOULD perform full verification if possible");
+   it is not a model defect. */
+lemma Sec_DirectorControlsPartial:
+  "All vin x c rec #i.
+       Install(vin, x, 'partial', c, rec) @ #i
+     ==> (Ex #a. AuthorizeImage('Director', vin, x, rec) @ #a & #a < #i)"
+
+// OPERATOR-RUN
+/* Sec_DirectorControlsPartial_HonestDirector -- companion: with an uncompromised Director the
+   partial ECU installs only Director-authorised images (Image-repository and ECU compromise
+   allowed within the bounds).  Expected: verified. */
+lemma Sec_DirectorControlsPartial_HonestDirector:
+  "All vin x c rec #i.
+       Install(vin, x, 'partial', c, rec) @ #i
+     ==> (Ex #a. AuthorizeImage('Director', vin, x, rec) @ #a & #a < #i)
+       | (Ex #k. CompromiseRepo('Director') @ #k & #k < #i)"
+
+// OPERATOR-RUN
+/* Sec_FastForwardRecovery -- §5.4.4.3 step 4 [MERCURY]; Rollback (§4.3.3) / Freeze (§4.3.2)
+   after key compromise.  Once an ECU has accepted a Root that rotates the Timestamp (resp.
+   Snapshot) key away from k, it never again trusts Timestamp (resp. Snapshot) metadata signed
+   with k, unless some Root key of that repository was compromised (only a Root signed by the
+   adversary can re-introduce k).  Counterexample = old-key metadata accepted after rotation
+   without Root compromise.  Hint: use_induction. */
+lemma Sec_FastForwardRecovery [use_induction]:
+  "(All x r tsO tsN snO snN v #rot #t.
+       TsSnRotation(x, r, tsO, tsN, snO, snN) @ #rot
+     & TrustMetadata(x, r, 'Timestamp', v, tsO) @ #t
+     & #rot < #t & not (tsO = tsN)
+     ==> (Ex rk #c. CompromiseKey(r, 'Root', rk) @ #c & #c < #t))
+ & (All x r tsO tsN snO snN v #rot #t.
+       TsSnRotation(x, r, tsO, tsN, snO, snN) @ #rot
+     & TrustMetadata(x, r, 'Snapshot', v, snO) @ #t
+     & #rot < #t & not (snO = snN)
+     ==> (Ex rk #c. CompromiseKey(r, 'Root', rk) @ #c & #c < #t))"
+
+// OPERATOR-RUN
+/* Sec_ImageConfidentiality -- Eavesdrop attack §4.3.1 (optional goal); §5.2.3.1.1 (encrypted
+   image information), §5.3.2 (Director encrypts), §5.4.3.4 step 6.  A confidential image stays
+   secret unless a repository holding it is compromised or an ECU it was encrypted for is
+   compromised.  In particular, compromising the Primary (which validates but cannot decrypt the
+   Secondary's image) does not reveal it.  Counterexample = K(image) without those events. */
+lemma Sec_ImageConfidentiality:
+  "All b #i.
+       ConfidentialImage(b) @ #i
+     & not (Ex #k. CompromiseRepo('Director') @ #k)
+     & not (Ex #k. CompromiseRepo('Image') @ #k)
+     & not (Ex vin x role #e #k. DirectorEncryptedFor(vin, x, b) @ #e & CompromiseECU(vin, x, role) @ #k)
+     ==> not (Ex #j. K(b) @ #j)"
+
+// OPERATOR-RUN
+/* Sec_VersionReportAuthenticity -- §5.3.2.1 step 3 (signature checks: SHOULD), §5.4.2.1.2.
+   Supports "deny installation" (§4.3.2) and Director mis-direction resistance: a version report
+   the Director accepts was produced by that ECU (same nonce, installed image, attack indicator),
+   unless that ECU's key was compromised.  Each (ECU, nonce) is accepted at most once by the
+   Director_NonceUsedOnce restriction (§5.3.2.1 step 4). */
+lemma Sec_VersionReportAuthenticity:
+  "All vin x n inst ind #i.
+       DirectorAcceptReport(vin, x, n, inst, ind) @ #i
+     ==> (Ex #j. EcuSentReport(x, n, inst, ind) @ #j & #j < #i)
+       | (Ex role #k. CompromiseECU(vin, x, role) @ #k & #k < #i)"
+
+// OPERATOR-RUN
+/* Sec_PrimaryForwardIntegrity -- §5.4 ("SHALL verify image metadata ... before installing an
+   image or making it available to other ECUs"), §5.4.2.4, §5.4.4.2 step 10.  An image the
+   Primary makes available to a Secondary is Director-authorised for that Secondary and
+   Image-authorised, per repository unless that repository is compromised. */
+lemma Sec_PrimaryForwardIntegrity:
+  "All vin p s rec #i.
+       PrimaryDistributeImage(vin, p, s, rec) @ #i
+     ==>
+       ( (Ex #a. AuthorizeImage('Director', vin, s, rec) @ #a & #a < #i)
+       | (Ex #k. CompromiseRepo('Director') @ #k & #k < #i) )
+     & ( (Ex role #b. AuthorizeImage('Image', role, 'any_ecu', rec) @ #b & #b < #i)
+       | (Ex #k. CompromiseRepo('Image') @ #k & #k < #i) )"
+
+end

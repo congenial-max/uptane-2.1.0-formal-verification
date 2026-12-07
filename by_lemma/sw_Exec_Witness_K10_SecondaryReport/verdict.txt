@@ -1,0 +1,63 @@
+run_id: sw_Exec_Witness_K10_SecondaryReport
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_Witness_K10_SecondaryReport
+quantifier: exists-trace
+verdict: verified
+steps: 12
+exit_code: 0
+systemd_result: success
+wall_sec: 31.48
+max_rss_mib: 1146.5
+cgroup_peak_mib: 1145.3
+ghc_max_residency_mib: 339.9
+spthy: 04_split_ecu_safety/spthy/sw_Exec_Witness_K10_SecondaryReport.spthy
+dot: 04_split_ecu_safety/dot/sw_Exec_Witness_K10_SecondaryReport.dot
+json: 04_split_ecu_safety/json/sw_Exec_Witness_K10_SecondaryReport.json
+out: 04_split_ecu_safety/logs/sw_Exec_Witness_K10_SecondaryReport.out
+err: 04_split_ecu_safety/logs/sw_Exec_Witness_K10_SecondaryReport.err
+time: 04_split_ecu_safety/logs/sw_Exec_Witness_K10_SecondaryReport.time
+systemd: 04_split_ecu_safety/logs/sw_Exec_Witness_K10_SecondaryReport.systemd
+summary_line: Exec_Witness_K10_SecondaryReport (exists-trace): verified (12 steps)
+expected: verified: rule witness / non-vacuity on the split-ECU rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 31.11
+runner_mode: systemd
+systemd_unit: uptane3-sw_Exec_Witness_K10_SecondaryReport-977200-1796129218.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sw_Exec_Witness_K10_SecondaryReport.cgroup
+systemd_cpu_time: 1min 10.179s
+ghc_total_memory_mib: 1122
+ghc_gc_elapsed_sec: 3.892
+ghc_mut_elapsed_sec: 27.488
+ghc_productivity_pct: 88.9
+ghc_heap_exhausted: no
+cpu_user_sec: 68.59
+cpu_sys_sec: 1.2
+cpu_percent: 221
+major_page_faults: 0
+minor_page_faults: 347203
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T12:46:58Z
+finished_utc: 2026-12-01T12:47:30Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

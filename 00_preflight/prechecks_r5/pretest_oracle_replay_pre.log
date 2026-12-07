@@ -1,0 +1,14 @@
+1. recorded test data (tools/pretest/data)
+  ok   cf_fidelity_H5_Rank.calls.gz       lemma=H5_Rank    calls=  656 differing=0
+  ok   cf_split_H5_Contig.calls.gz        lemma=H5_Contig  calls=  148 differing=0
+  ok   cf_split_H5_Rank.calls.gz          lemma=H5_Rank    calls=  664 differing=0
+  ok   r5_fidelity_Sec_NoMixAndMatch_JointTargets.calls.gz lemma=Sec_NoMixAndMatch_JointTargets calls=    1 differing=0
+  ok   r5_split_I1_StoresSingle.calls.gz  lemma=I1_StoresSingle calls=   15 differing=0
+  ok   r5_split_I3_FullPhases.calls.gz    lemma=I3_FullPhases calls=   51 differing=0
+  ok   r5_split_Sec_FastForwardRecovery.calls.gz lemma=Sec_FastForwardRecovery calls=   45 differing=0
+2. finished runs of the archive
+  skipped (no archive given or no by_lemma/)
+3. sanity
+  ok   unknown lemma: empty answer
+  ok   every all-traces lemma gets every goal exactly once (142 lemmas) 
+RESULT: all checks passed

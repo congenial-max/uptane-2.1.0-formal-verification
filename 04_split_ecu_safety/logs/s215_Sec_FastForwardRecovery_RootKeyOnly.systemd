@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T14:07:54Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_FastForwardRecovery_RootKeyOnly --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/s215_Sec_FastForwardRecovery_RootKeyOnly.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/s215_Sec_FastForwardRecovery_RootKeyOnly.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/s215_Sec_FastForwardRecovery_RootKeyOnly.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-s215_Sec_FastForwardRecovery_RootKeyOnly-977200-1796220474.service
+Running as unit: uptane3-s215_Sec_FastForwardRecovery_RootKeyOnly-977200-1796220474.service; invocation ID: ec509255c43b4e38855056e8a0f2e61f
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 27.232s
+CPU time consumed: 1min 10.088s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T14:08:22Z
+runner_exit_code: 0

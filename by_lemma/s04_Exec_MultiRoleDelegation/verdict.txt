@@ -1,0 +1,63 @@
+run_id: s04_Exec_MultiRoleDelegation
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_MultiRoleDelegation
+quantifier: exists-trace
+verdict: verified
+steps: 217
+exit_code: 0
+systemd_result: success
+wall_sec: 1565.89
+max_rss_mib: 4384.7
+cgroup_peak_mib: 4398.9
+ghc_max_residency_mib: 1360.3
+spthy: 04_split_ecu_safety/spthy/s04_Exec_MultiRoleDelegation.spthy
+dot: 04_split_ecu_safety/dot/s04_Exec_MultiRoleDelegation.dot
+json: 04_split_ecu_safety/json/s04_Exec_MultiRoleDelegation.json
+out: 04_split_ecu_safety/logs/s04_Exec_MultiRoleDelegation.out
+err: 04_split_ecu_safety/logs/s04_Exec_MultiRoleDelegation.err
+time: 04_split_ecu_safety/logs/s04_Exec_MultiRoleDelegation.time
+systemd: 04_split_ecu_safety/logs/s04_Exec_MultiRoleDelegation.systemd
+summary_line: Exec_MultiRoleDelegation (exists-trace): verified (217 steps)
+expected: verified: regression of the refactoring (same statement as on the original model) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 1565.33
+runner_mode: systemd
+systemd_unit: uptane3-s04_Exec_MultiRoleDelegation-977200-1796109377.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 04_split_ecu_safety/logs/s04_Exec_MultiRoleDelegation.cgroup
+systemd_cpu_time: 27min 20.296s
+ghc_total_memory_mib: 4360
+ghc_gc_elapsed_sec: 36.804
+ghc_mut_elapsed_sec: 1528.844
+ghc_productivity_pct: 95.6
+ghc_heap_exhausted: no
+cpu_user_sec: 1634.22
+cpu_sys_sec: 5.54
+cpu_percent: 104
+major_page_faults: 0
+minor_page_faults: 1683237
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T07:16:17Z
+finished_utc: 2026-12-01T07:42:23Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

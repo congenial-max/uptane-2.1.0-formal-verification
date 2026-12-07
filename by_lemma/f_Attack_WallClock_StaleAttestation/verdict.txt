@@ -1,0 +1,63 @@
+run_id: f_Attack_WallClock_StaleAttestation
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Attack_WallClock_StaleAttestation
+quantifier: exists-trace
+verdict: verified
+steps: 59
+exit_code: 0
+systemd_result: success
+wall_sec: 116.79
+max_rss_mib: 1533.1
+cgroup_peak_mib: 1531.6
+ghc_max_residency_mib: 447.2
+spthy: 05_fidelity_fixes/spthy/f_Attack_WallClock_StaleAttestation.spthy
+dot: 05_fidelity_fixes/dot/f_Attack_WallClock_StaleAttestation.dot
+json: 05_fidelity_fixes/json/f_Attack_WallClock_StaleAttestation.json
+out: 05_fidelity_fixes/logs/f_Attack_WallClock_StaleAttestation.out
+err: 05_fidelity_fixes/logs/f_Attack_WallClock_StaleAttestation.err
+time: 05_fidelity_fixes/logs/f_Attack_WallClock_StaleAttestation.time
+systemd: 05_fidelity_fixes/logs/f_Attack_WallClock_StaleAttestation.systemd
+summary_line: Attack_WallClock_StaleAttestation (exists-trace): verified (59 steps)
+expected: verified: refutes Obs_NoFreeze_WallClock [authoring sandbox: verified, 59 steps, 501 s, 741 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 116.44
+runner_mode: systemd
+systemd_unit: uptane3-f_Attack_WallClock_StaleAttestation-977200-1796169894.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.3
+cgroup: 05_fidelity_fixes/logs/f_Attack_WallClock_StaleAttestation.cgroup
+systemd_cpu_time: 2min 39.958s
+ghc_total_memory_mib: 1508
+ghc_gc_elapsed_sec: 7.86
+ghc_mut_elapsed_sec: 108.823
+ghc_productivity_pct: 90.2
+ghc_heap_exhausted: no
+cpu_user_sec: 157.92
+cpu_sys_sec: 1.63
+cpu_percent: 136
+major_page_faults: 0
+minor_page_faults: 504034
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T00:04:54Z
+finished_utc: 2026-12-02T00:06:51Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

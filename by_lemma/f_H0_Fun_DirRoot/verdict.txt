@@ -1,0 +1,63 @@
+run_id: f_H0_Fun_DirRoot
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: H0_Fun_DirRoot
+quantifier: all-traces
+verdict: verified
+steps: 164
+exit_code: 0
+systemd_result: success
+wall_sec: 24.65
+max_rss_mib: 1143.1
+cgroup_peak_mib: 1219.1
+ghc_max_residency_mib: 330.4
+spthy: 05_fidelity_fixes/spthy/f_H0_Fun_DirRoot.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_H0_Fun_DirRoot.json
+out: 05_fidelity_fixes/logs/f_H0_Fun_DirRoot.out
+err: 05_fidelity_fixes/logs/f_H0_Fun_DirRoot.err
+time: 05_fidelity_fixes/logs/f_H0_Fun_DirRoot.time
+systemd: 05_fidelity_fixes/logs/f_H0_Fun_DirRoot.systemd
+summary_line: H0_Fun_DirRoot (all-traces): verified (164 steps)
+expected: verified: helper, re-proved on the fidelity model [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 24.29
+runner_mode: systemd
+systemd_unit: uptane3-f_H0_Fun_DirRoot-977200-1796206507.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/f_H0_Fun_DirRoot.cgroup
+systemd_cpu_time: 1min 10.939s
+ghc_total_memory_mib: 1119
+ghc_gc_elapsed_sec: 3.823
+ghc_mut_elapsed_sec: 20.723
+ghc_productivity_pct: 88.9
+ghc_heap_exhausted: no
+cpu_user_sec: 68.97
+cpu_sys_sec: 1.56
+cpu_percent: 286
+major_page_faults: 1
+minor_page_faults: 451429
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T10:15:07Z
+finished_utc: 2026-12-02T10:15:31Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

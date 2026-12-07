@@ -1,0 +1,14 @@
+
+==============================================================================
+summary of summaries:
+
+analyzed: smoke_naturals_book.spthy
+
+  output:          <ARCHIVE_ROOT>/00_preflight/smoke_naturals_analyzed.spthy
+  processing time: 0.05s
+  
+  increasing (all-traces): verified (10 steps)
+  decreasing (all-traces): falsified - found trace (6 steps)
+  no_duplicates (all-traces): verified (12 steps)
+
+==============================================================================

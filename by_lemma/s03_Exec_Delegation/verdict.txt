@@ -1,0 +1,63 @@
+run_id: s03_Exec_Delegation
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_Delegation
+quantifier: exists-trace
+verdict: verified
+steps: 206
+exit_code: 0
+systemd_result: success
+wall_sec: 1228.12
+max_rss_mib: 4138.8
+cgroup_peak_mib: 4150.5
+ghc_max_residency_mib: 1281.4
+spthy: 04_split_ecu_safety/spthy/s03_Exec_Delegation.spthy
+dot: 04_split_ecu_safety/dot/s03_Exec_Delegation.dot
+json: 04_split_ecu_safety/json/s03_Exec_Delegation.json
+out: 04_split_ecu_safety/logs/s03_Exec_Delegation.out
+err: 04_split_ecu_safety/logs/s03_Exec_Delegation.err
+time: 04_split_ecu_safety/logs/s03_Exec_Delegation.time
+systemd: 04_split_ecu_safety/logs/s03_Exec_Delegation.systemd
+summary_line: Exec_Delegation (exists-trace): verified (206 steps)
+expected: verified: regression of the refactoring (same statement as on the original model) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 1227.47
+runner_mode: systemd
+systemd_unit: uptane3-s03_Exec_Delegation-977200-1796108143.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/s03_Exec_Delegation.cgroup
+systemd_cpu_time: 21min 34.852s
+ghc_total_memory_mib: 4114
+ghc_gc_elapsed_sec: 32.28
+ghc_mut_elapsed_sec: 1195.6
+ghc_productivity_pct: 95.1
+ghc_heap_exhausted: no
+cpu_user_sec: 1287.72
+cpu_sys_sec: 6.59
+cpu_percent: 105
+major_page_faults: 0
+minor_page_faults: 1538798
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T06:55:43Z
+finished_utc: 2026-12-01T07:16:11Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

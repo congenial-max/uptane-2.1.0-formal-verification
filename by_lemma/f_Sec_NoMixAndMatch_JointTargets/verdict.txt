@@ -1,0 +1,63 @@
+run_id: f_Sec_NoMixAndMatch_JointTargets
+track: 05_fidelity_fixes
+kind: prove
+model: uptane_2_1_0_fidelity_fixed.spthy
+defines: -
+lemma: Sec_NoMixAndMatch_JointTargets
+quantifier: all-traces
+verdict: verified
+steps: 14
+exit_code: 0
+systemd_result: success
+wall_sec: 24.33
+max_rss_mib: 1118.8
+cgroup_peak_mib: 1111.7
+ghc_max_residency_mib: 317.9
+spthy: 05_fidelity_fixes/spthy/f_Sec_NoMixAndMatch_JointTargets.spthy
+dot: NA
+json: 05_fidelity_fixes/json/f_Sec_NoMixAndMatch_JointTargets.json
+out: 05_fidelity_fixes/logs/f_Sec_NoMixAndMatch_JointTargets.out
+err: 05_fidelity_fixes/logs/f_Sec_NoMixAndMatch_JointTargets.err
+time: 05_fidelity_fixes/logs/f_Sec_NoMixAndMatch_JointTargets.time
+systemd: 05_fidelity_fixes/logs/f_Sec_NoMixAndMatch_JointTargets.systemd
+summary_line: Sec_NoMixAndMatch_JointTargets (all-traces): verified (14 steps)
+expected: verified: a proof only together with every lemma it rests on (PROOF_STATUS.md) [statement or helpers new in round 4; not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.99
+runner_mode: systemd
+systemd_unit: uptane3-f_Sec_NoMixAndMatch_JointTargets-977200-1796221010.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 05_fidelity_fixes/logs/f_Sec_NoMixAndMatch_JointTargets.cgroup
+systemd_cpu_time: 1min 6.005s
+ghc_total_memory_mib: 1095
+ghc_gc_elapsed_sec: 3.695
+ghc_mut_elapsed_sec: 20.526
+ghc_productivity_pct: 89.0
+ghc_heap_exhausted: no
+cpu_user_sec: 64.72
+cpu_sys_sec: 0.88
+cpu_percent: 269
+major_page_faults: 0
+minor_page_faults: 287861
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:16:50Z
+finished_utc: 2026-12-02T14:17:14Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

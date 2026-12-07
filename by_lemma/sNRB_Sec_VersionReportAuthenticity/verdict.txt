@@ -1,0 +1,63 @@
+run_id: sNRB_Sec_VersionReportAuthenticity
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: NO_REPO_BOUND
+lemma: Sec_VersionReportAuthenticity
+quantifier: all-traces
+verdict: verified
+steps: 820
+exit_code: 0
+systemd_result: success
+wall_sec: 159.78
+max_rss_mib: 3109.5
+cgroup_peak_mib: 3124.9
+ghc_max_residency_mib: 1096.0
+spthy: 04_split_ecu_safety/spthy/sNRB_Sec_VersionReportAuthenticity.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sNRB_Sec_VersionReportAuthenticity.json
+out: 04_split_ecu_safety/logs/sNRB_Sec_VersionReportAuthenticity.out
+err: 04_split_ecu_safety/logs/sNRB_Sec_VersionReportAuthenticity.err
+time: 04_split_ecu_safety/logs/sNRB_Sec_VersionReportAuthenticity.time
+systemd: 04_split_ecu_safety/logs/sNRB_Sec_VersionReportAuthenticity.systemd
+summary_line: Sec_VersionReportAuthenticity (all-traces): verified (820 steps)
+expected: verified: per-repository security theorem WITHOUT Bound_OneRepository (-D=NO_REPO_BOUND; round 5, R4-m1); a proof only together with every lemma it rests on (PROOF_STATUS.md) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 159.08
+runner_mode: systemd
+systemd_unit: uptane3-sNRB_Sec_VersionReportAuthenticity-977200-1796220653.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.5
+cgroup: 04_split_ecu_safety/logs/sNRB_Sec_VersionReportAuthenticity.cgroup
+systemd_cpu_time: 5min 4.780s
+ghc_total_memory_mib: 3085
+ghc_gc_elapsed_sec: 23.414
+ghc_mut_elapsed_sec: 136.11
+ghc_productivity_pct: 84.1
+ghc_heap_exhausted: no
+cpu_user_sec: 297.84
+cpu_sys_sec: 6.47
+cpu_percent: 190
+major_page_faults: 0
+minor_page_faults: 1531326
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-02T14:10:53Z
+finished_utc: 2026-12-02T14:13:33Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

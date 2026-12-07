@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T14:03:55Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_ImageConfidentiality --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/s211_Sec_ImageConfidentiality.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/s211_Sec_ImageConfidentiality.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/s211_Sec_ImageConfidentiality.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-s211_Sec_ImageConfidentiality-977200-1796220235.service
+Running as unit: uptane3-s211_Sec_ImageConfidentiality-977200-1796220235.service; invocation ID: 0dde315a81804739a22607b381c84028
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 25.294s
+CPU time consumed: 1min 1.930s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T14:04:21Z
+runner_exit_code: 0

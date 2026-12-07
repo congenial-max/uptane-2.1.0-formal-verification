@@ -1,0 +1,63 @@
+run_id: w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_guided_traces.spthy
+defines: -
+lemma: Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest
+quantifier: exists-trace
+verdict: verified
+steps: 17
+exit_code: 0
+systemd_result: success
+wall_sec: 52.27
+max_rss_mib: 1130.6
+cgroup_peak_mib: 1127.9
+ghc_max_residency_mib: 318.1
+spthy: 02_rule_witnesses/spthy/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.spthy
+dot: 02_rule_witnesses/dot/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.dot
+json: 02_rule_witnesses/json/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.json
+out: 02_rule_witnesses/logs/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.out
+err: 02_rule_witnesses/logs/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.err
+time: 02_rule_witnesses/logs/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.time
+systemd: 02_rule_witnesses/logs/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.systemd
+summary_line: Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest (exists-trace): verified (17 steps)
+expected: verified: compromise-free witness for rule H04 (honest Director Root rotation with Ts/Sn key rotation; round 5, R4-m2) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 52.05
+runner_mode: systemd
+systemd_unit: uptane3-w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest-977200-1796095772.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 02_rule_witnesses/logs/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.cgroup
+systemd_cpu_time: 1min 21.793s
+ghc_total_memory_mib: 1106
+ghc_gc_elapsed_sec: 4.774
+ghc_mut_elapsed_sec: 47.41
+ghc_productivity_pct: 88.3
+ghc_heap_exhausted: no
+cpu_user_sec: 79.16
+cpu_sys_sec: 1.22
+cpu_percent: 153
+major_page_faults: 0
+minor_page_faults: 327248
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T03:29:32Z
+finished_utc: 2026-12-01T03:30:24Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

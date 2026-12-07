@@ -1,0 +1,63 @@
+run_id: sNRB_H5_Pass2
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: NO_REPO_BOUND
+lemma: H5_Pass2
+quantifier: all-traces
+verdict: verified
+steps: 108
+exit_code: 0
+systemd_result: success
+wall_sec: 24.73
+max_rss_mib: 1120.0
+cgroup_peak_mib: 1194.9
+ghc_max_residency_mib: 322.0
+spthy: 04_split_ecu_safety/spthy/sNRB_H5_Pass2.spthy
+dot: NA
+json: 04_split_ecu_safety/json/sNRB_H5_Pass2.json
+out: 04_split_ecu_safety/logs/sNRB_H5_Pass2.out
+err: 04_split_ecu_safety/logs/sNRB_H5_Pass2.err
+time: 04_split_ecu_safety/logs/sNRB_H5_Pass2.time
+systemd: 04_split_ecu_safety/logs/sNRB_H5_Pass2.systemd
+summary_line: H5_Pass2 (all-traces): verified (108 steps)
+expected: verified: helper under -D=NO_REPO_BOUND (round 5, R4-m1) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 24.37
+runner_mode: systemd
+systemd_unit: uptane3-sNRB_H5_Pass2-977200-1796164723.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sNRB_H5_Pass2.cgroup
+systemd_cpu_time: 1min 7.942s
+ghc_total_memory_mib: 1096
+ghc_gc_elapsed_sec: 3.732
+ghc_mut_elapsed_sec: 20.891
+ghc_productivity_pct: 88.9
+ghc_heap_exhausted: no
+cpu_user_sec: 66.22
+cpu_sys_sec: 1.33
+cpu_percent: 273
+major_page_faults: 1
+minor_page_faults: 383616
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T22:38:43Z
+finished_utc: 2026-12-01T22:39:08Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

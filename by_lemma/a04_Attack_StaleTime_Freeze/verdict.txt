@@ -1,0 +1,63 @@
+run_id: a04_Attack_StaleTime_Freeze
+track: 03_attacks
+kind: prove
+model: uptane_2_1_0_attacks_and_witnesses.spthy
+defines: -
+lemma: Attack_StaleTime_Freeze
+quantifier: exists-trace
+verdict: verified
+steps: 47
+exit_code: 0
+systemd_result: success
+wall_sec: 78.92
+max_rss_mib: 1133.6
+cgroup_peak_mib: 1130.5
+ghc_max_residency_mib: 315.7
+spthy: 03_attacks/spthy/a04_Attack_StaleTime_Freeze.spthy
+dot: 03_attacks/dot/a04_Attack_StaleTime_Freeze.dot
+json: 03_attacks/json/a04_Attack_StaleTime_Freeze.json
+out: 03_attacks/logs/a04_Attack_StaleTime_Freeze.out
+err: 03_attacks/logs/a04_Attack_StaleTime_Freeze.err
+time: 03_attacks/logs/a04_Attack_StaleTime_Freeze.time
+systemd: 03_attacks/logs/a04_Attack_StaleTime_Freeze.systemd
+summary_line: Attack_StaleTime_Freeze (exists-trace): verified (47 steps)
+expected: verified: audit finding F4 (stale time attestation) [authoring sandbox: verified, 47 steps, 270 s, 576 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 78.68
+runner_mode: systemd
+systemd_unit: uptane3-a04_Attack_StaleTime_Freeze-977200-1796099118.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 03_attacks/logs/a04_Attack_StaleTime_Freeze.cgroup
+systemd_cpu_time: 1min 50.812s
+ghc_total_memory_mib: 1109
+ghc_gc_elapsed_sec: 5.451
+ghc_mut_elapsed_sec: 73.388
+ghc_productivity_pct: 90.2
+ghc_heap_exhausted: no
+cpu_user_sec: 109.03
+cpu_sys_sec: 1.35
+cpu_percent: 139
+major_page_faults: 0
+minor_page_faults: 379866
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T04:25:18Z
+finished_utc: 2026-12-01T04:26:37Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

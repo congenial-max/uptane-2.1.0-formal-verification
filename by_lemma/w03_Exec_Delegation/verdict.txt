@@ -1,0 +1,63 @@
+run_id: w03_Exec_Delegation
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_base.spthy
+defines: -
+lemma: Exec_Delegation
+quantifier: exists-trace
+verdict: verified
+steps: 97
+exit_code: 0
+systemd_result: success
+wall_sec: 617.04
+max_rss_mib: 2115.4
+cgroup_peak_mib: 2125.6
+ghc_max_residency_mib: 639.6
+spthy: 02_rule_witnesses/spthy/w03_Exec_Delegation.spthy
+dot: 02_rule_witnesses/dot/w03_Exec_Delegation.dot
+json: 02_rule_witnesses/json/w03_Exec_Delegation.json
+out: 02_rule_witnesses/logs/w03_Exec_Delegation.out
+err: 02_rule_witnesses/logs/w03_Exec_Delegation.err
+time: 02_rule_witnesses/logs/w03_Exec_Delegation.time
+systemd: 02_rule_witnesses/logs/w03_Exec_Delegation.systemd
+summary_line: Exec_Delegation (exists-trace): verified (97 steps)
+expected: verified (Round 1: 97 steps) [authoring sandbox: verified, 97 steps, 817 s, 2158 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 616.77
+runner_mode: systemd
+systemd_unit: uptane3-w03_Exec_Delegation-977200-1796080328.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 02_rule_witnesses/logs/w03_Exec_Delegation.cgroup
+systemd_cpu_time: 11min 341ms
+ghc_total_memory_mib: 2091
+ghc_gc_elapsed_sec: 15.696
+ghc_mut_elapsed_sec: 601.209
+ghc_productivity_pct: 95.3
+ghc_heap_exhausted: no
+cpu_user_sec: 657.47
+cpu_sys_sec: 2.35
+cpu_percent: 106
+major_page_faults: 0
+minor_page_faults: 719302
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-11-30T23:12:08Z
+finished_utc: 2026-11-30T23:22:25Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=Sec_NoMixAndMatch --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/s206_Sec_NoMixAndMatch.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/s206_Sec_NoMixAndMatch.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/s206_Sec_NoMixAndMatch.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 901.84
+	System time (seconds): 33.93
+	Percent of CPU this job got: 176%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:50.52
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11796112
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 8083015
+	Voluntary context switches: 221570
+	Involuntary context switches: 6447
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 15600
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

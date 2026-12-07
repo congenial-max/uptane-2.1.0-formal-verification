@@ -1,0 +1,63 @@
+run_id: w05_Exec_Encrypted
+track: 02_rule_witnesses
+kind: prove
+model: uptane_2_1_0_base.spthy
+defines: -
+lemma: Exec_Encrypted
+quantifier: exists-trace
+verdict: verified
+steps: 94
+exit_code: 0
+systemd_result: success
+wall_sec: 802.56
+max_rss_mib: 2549.4
+cgroup_peak_mib: 2559.8
+ghc_max_residency_mib: 803.3
+spthy: 02_rule_witnesses/spthy/w05_Exec_Encrypted.spthy
+dot: 02_rule_witnesses/dot/w05_Exec_Encrypted.dot
+json: 02_rule_witnesses/json/w05_Exec_Encrypted.json
+out: 02_rule_witnesses/logs/w05_Exec_Encrypted.out
+err: 02_rule_witnesses/logs/w05_Exec_Encrypted.err
+time: 02_rule_witnesses/logs/w05_Exec_Encrypted.time
+systemd: 02_rule_witnesses/logs/w05_Exec_Encrypted.systemd
+summary_line: Exec_Encrypted (exists-trace): verified (94 steps)
+expected: verified (Round 1: 94 steps) [authoring sandbox: verified, 94 steps, 774 s, 2487 MiB]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 802.07
+runner_mode: systemd
+systemd_unit: uptane3-w05_Exec_Encrypted-977200-1796081828.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 0.2
+cgroup: 02_rule_witnesses/logs/w05_Exec_Encrypted.cgroup
+systemd_cpu_time: 14min 12.789s
+ghc_total_memory_mib: 2525
+ghc_gc_elapsed_sec: 19.45
+ghc_mut_elapsed_sec: 782.901
+ghc_productivity_pct: 95.5
+ghc_heap_exhausted: no
+cpu_user_sec: 848.8
+cpu_sys_sec: 3.5
+cpu_percent: 106
+major_page_faults: 0
+minor_page_faults: 942538
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-11-30T23:37:08Z
+finished_utc: 2026-11-30T23:50:31Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0

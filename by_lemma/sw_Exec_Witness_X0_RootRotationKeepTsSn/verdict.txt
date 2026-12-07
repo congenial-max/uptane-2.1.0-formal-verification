@@ -1,0 +1,63 @@
+run_id: sw_Exec_Witness_X0_RootRotationKeepTsSn
+track: 04_split_ecu_safety
+kind: prove
+model: uptane_2_1_0_split_ecu.spthy
+defines: -
+lemma: Exec_Witness_X0_RootRotationKeepTsSn
+quantifier: exists-trace
+verdict: verified
+steps: 5
+exit_code: 0
+systemd_result: success
+wall_sec: 24.22
+max_rss_mib: 1065.3
+cgroup_peak_mib: 1063.6
+ghc_max_residency_mib: 303.1
+spthy: 04_split_ecu_safety/spthy/sw_Exec_Witness_X0_RootRotationKeepTsSn.spthy
+dot: 04_split_ecu_safety/dot/sw_Exec_Witness_X0_RootRotationKeepTsSn.dot
+json: 04_split_ecu_safety/json/sw_Exec_Witness_X0_RootRotationKeepTsSn.json
+out: 04_split_ecu_safety/logs/sw_Exec_Witness_X0_RootRotationKeepTsSn.out
+err: 04_split_ecu_safety/logs/sw_Exec_Witness_X0_RootRotationKeepTsSn.err
+time: 04_split_ecu_safety/logs/sw_Exec_Witness_X0_RootRotationKeepTsSn.time
+systemd: 04_split_ecu_safety/logs/sw_Exec_Witness_X0_RootRotationKeepTsSn.systemd
+summary_line: Exec_Witness_X0_RootRotationKeepTsSn (exists-trace): verified (5 steps)
+expected: verified: rule witness / non-vacuity on the split-ECU rules (rounds 4-5) [not run in the authoring sandbox]
+expect: verified
+assessment: as-expected
+termination: clean-exit
+tamarin_flags: --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py
+tamarin_processing_sec: 23.85
+runner_mode: systemd
+systemd_unit: uptane3-sw_Exec_Witness_X0_RootRotationKeepTsSn-977200-1796129040.service
+systemd_main: exited/0
+cgroup_swap_peak_mib: 0.0
+cgroup_peak_source: kernel memory.peak
+cgroup_oom_kills: 0
+cgroup_events_max: 0
+cgroup_events_high: 0
+cgroup_events_oom: 0
+cgroup_throttled: no
+cgroup_memory_max: 107374182400
+cgroup_swap_max: 0
+systemd_reported_peak_mib: 1.0
+cgroup: 04_split_ecu_safety/logs/sw_Exec_Witness_X0_RootRotationKeepTsSn.cgroup
+systemd_cpu_time: 1min 4.316s
+ghc_total_memory_mib: 1041
+ghc_gc_elapsed_sec: 3.592
+ghc_mut_elapsed_sec: 20.532
+ghc_productivity_pct: 89.0
+ghc_heap_exhausted: no
+cpu_user_sec: 63.06
+cpu_sys_sec: 0.85
+cpu_percent: 263
+major_page_faults: 0
+minor_page_faults: 277820
+time_file_present: yes
+runner_exit_code: 0
+started_utc: 2026-12-01T12:44:00Z
+finished_utc: 2026-12-01T12:44:24Z
+mem_max: 100G
+timeout_sec: 21600
+ghc_heap: 80G
+threads: 4
+wf_warnings: 0
