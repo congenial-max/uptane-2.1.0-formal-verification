@@ -1,0 +1,48 @@
+[refine_archive] 13 oracle calls removed from this log; original SHA-256 53d612911f9889b3d022430ce3245fe88c5f27f5395c2ae8ab4f224420b3182f
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Uptane_2_1_0_SplitEcu] Theory loaded
+[Theory Uptane_2_1_0_SplitEcu] Theory translated
+[Theory Uptane_2_1_0_SplitEcu] Theory closed
+
+
+
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+
+
+
+
+
+
+
+
+
+
+ 103,784,774,896 bytes allocated in the heap
+   3,428,443,056 bytes copied during GC
+     345,520,112 bytes maximum residency (14 sample(s))
+         931,856 bytes maximum slop
+            1121 MiB total memory in use (0 MiB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0       387 colls,   387 par    4.413s   2.248s     0.0058s    0.0426s
+  Gen  1        14 colls,    13 par    2.458s   1.319s     0.0942s    0.3235s
+
+  Parallel GC work balance: 92.45% (serial 0%, perfect 100%)
+
+  TASKS: 14 (1 bound, 13 peak workers (13 total), using -N4)
+
+  SPARKS: 683 (643 converted, 0 overflowed, 0 dud, 1 GC'd, 39 fizzled)
+
+  INIT    time    0.010s  (  0.009s elapsed)
+  MUT     time   53.980s  ( 17.711s elapsed)
+  GC      time    6.871s  (  3.567s elapsed)
+  EXIT    time    0.070s  (  0.003s elapsed)
+  Total   time   60.931s  ( 21.291s elapsed)
+
+  Alloc rate    1,922,663,754 bytes per MUT second
+
+  Productivity  88.6% of total user, 83.2% of total elapsed
+

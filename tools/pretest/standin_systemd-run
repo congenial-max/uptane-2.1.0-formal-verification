@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# FAKE systemd-run for testing the systemd branch of the runner on a host without a user manager.
+# It runs the command with a CLEAN environment (only the -E variables), in the given working
+# directory, with stdout/stderr sent to the StandardOutput=/StandardError= file targets, and then
+# prints the summary lines that 'systemd-run --user --wait' prints.  It enforces nothing.
+props=(); envs=(); unit="run-fake"; wd="/"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --help) echo "  --expand-environment=BOOL    Control expansion of environment variables"; exit 0 ;;
+    --version) echo "systemd 259 (fake for tests)"; exit 0 ;;
+    --user|--wait|--collect|--quiet) shift ;;
+    --unit=*) unit="${1#--unit=}"; shift ;;
+    --description=*|--expand-environment=*) shift ;;
+    --working-directory=*) wd="${1#--working-directory=}"; shift ;;
+    -p) props+=("$2"); shift 2 ;;
+    -E) envs+=("$2"); shift 2 ;;
+    -*) echo "fake systemd-run: unknown option $1" >&2; exit 1 ;;
+    *) break ;;
+  esac
+done
+out=/dev/stdout; err=/dev/stderr; memmax=""
+for p in "${props[@]}"; do
+  case "$p" in
+    StandardOutput=file:*) out="${p#StandardOutput=file:}" ;;
+    StandardError=file:*)  err="${p#StandardError=file:}" ;;
+    MemoryMax=*)           memmax="${p#MemoryMax=}" ;;
+    RemainAfterExit=*)     echo "fake systemd-run: RemainAfterExit must not be used with --wait" >&2; exit 1 ;;
+  esac
+done
+echo "Running as unit: $unit.service; invocation ID: 0123456789abcdef" >&2
+case "$*" in
+  *cgroup_probe.sh*)
+    # command line: /bin/bash unit_exec.sh OUT ERR CGFILE -- /bin/bash cgroup_probe.sh 1
+    n="${memmax%G}"
+    { echo "cgroup=/user.slice/fake/$unit.service"; echo "memory.max=$((n * 1024 * 1024 * 1024))"; echo "memory.swap.max=0"; } > "$3"
+    rc=0 ;;
+  *)
+    ( cd "$wd" && env -i "${envs[@]}" "$@" ); rc=$? ;;
+esac
+result=success; [ "$rc" -ne 0 ] && result=exit-code
+case "$unit" in *"${FAKE_SYSTEMD_OOM_UNIT:-@@none@@}"*) result=oom-kill ;; esac
+{
+  echo "Finished with result: $result"
+  echo "Main processes terminated with: code=exited/status=$rc"
+  echo "Service runtime: 1.234s"
+  echo "CPU time consumed: 2.345s"
+  echo "Memory peak: 1.5G"
+  echo "Memory swap peak: 0B"
+} >&2
+exit "$rc"

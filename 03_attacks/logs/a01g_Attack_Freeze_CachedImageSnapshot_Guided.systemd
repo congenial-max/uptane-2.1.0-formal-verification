@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T04:30:53Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Attack_Freeze_CachedImageSnapshot_Guided --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/03_attacks/spthy/a01g_Attack_Freeze_CachedImageSnapshot_Guided.spthy --output-dot=<ARCHIVE_ROOT>/03_attacks/dot/a01g_Attack_Freeze_CachedImageSnapshot_Guided.dot --output-json=<ARCHIVE_ROOT>/03_attacks/json/a01g_Attack_Freeze_CachedImageSnapshot_Guided.json uptane_2_1_0_guided_traces.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-a01g_Attack_Freeze_CachedImageSnapshot_Guided-977200-1796099453.service
+Running as unit: uptane3-a01g_Attack_Freeze_CachedImageSnapshot_Guided-977200-1796099453.service; invocation ID: 8133cbaab4dc4772b46329d1676b80b6
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1h 22min 15.564s
+CPU time consumed: 1h 23min 50.617s
+Memory peak: 1000.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T05:53:08Z
+runner_exit_code: 0

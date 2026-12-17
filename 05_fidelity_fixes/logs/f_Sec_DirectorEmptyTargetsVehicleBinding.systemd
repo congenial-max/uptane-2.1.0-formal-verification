@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T14:15:28Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_DirectorEmptyTargetsVehicleBinding --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/f_Sec_DirectorEmptyTargetsVehicleBinding.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/f_Sec_DirectorEmptyTargetsVehicleBinding.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/f_Sec_DirectorEmptyTargetsVehicleBinding.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-f_Sec_DirectorEmptyTargetsVehicleBinding-977200-1796220928.service
+Running as unit: uptane3-f_Sec_DirectorEmptyTargetsVehicleBinding-977200-1796220928.service; invocation ID: 01403528f76f4e49ab114f06ab4cb61e
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 1min 21.696s
+CPU time consumed: 3min 10.125s
+Memory peak: 1.0M
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T14:16:49Z
+runner_exit_code: 0

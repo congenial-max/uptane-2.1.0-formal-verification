@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T13:52:36Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_NoFreeze_CheckedInCycle --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/s205_Sec_NoFreeze_CheckedInCycle.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/s205_Sec_NoFreeze_CheckedInCycle.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/s205_Sec_NoFreeze_CheckedInCycle.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-s205_Sec_NoFreeze_CheckedInCycle-977200-1796219556.service
+Running as unit: uptane3-s205_Sec_NoFreeze_CheckedInCycle-977200-1796219556.service; invocation ID: ffbc6f7ef6104ec0ac1373470ac0cc31
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 23.606s
+CPU time consumed: 1min 4.095s
+Memory peak: 504.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T13:53:00Z
+runner_exit_code: 0

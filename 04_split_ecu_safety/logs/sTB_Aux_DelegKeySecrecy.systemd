@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T20:09:32Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Aux_DelegKeySecrecy --derivcheck-timeout=0 --open-chains=20 --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sTB_Aux_DelegKeySecrecy.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sTB_Aux_DelegKeySecrecy.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sTB_Aux_DelegKeySecrecy.json uptane_2_1_0_split_ecu_targets_binding.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sTB_Aux_DelegKeySecrecy-1135834-1796242172.service
+Running as unit: uptane3-sTB_Aux_DelegKeySecrecy-1135834-1796242172.service; invocation ID: ca71d91a92b347a3b76ef6ab54e2e53a
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 24.468s
+CPU time consumed: 1min 4.039s
+Memory peak: 1.6M
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T20:09:57Z
+runner_exit_code: 0

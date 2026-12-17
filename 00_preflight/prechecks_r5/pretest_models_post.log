@@ -1,0 +1,68 @@
+1. attacks_and_witnesses versus base
+  ok    base text is unchanged around one inserted block of lemmas
+  ok    the 24 original lemmas are present and identical
+  ok    27 added lemmas, all exists-trace
+1b. guided_traces versus base
+  ok    base text is unchanged around one inserted block of lemmas
+  ok    the 24 original lemmas are present and identical
+  ok    Attack_Freeze_CachedImageSnapshot_Guided keeps the 26 existential variables and 55 conjuncts of Attack_Freeze_CachedImageSnapshot
+  ok    uptane_2_1_0_split_ecu.spthy: Attack_Freeze_CachedImageSnapshot_Guided has the same statement as in guided_traces
+  ok    Exec_Witness_H16_ImageSnapshotReplaced_Guided keeps the 22 existential variables and 44 conjuncts of Exec_Witness_H16_ImageSnapshotReplaced
+  ok    uptane_2_1_0_split_ecu.spthy: Exec_Witness_H16_ImageSnapshotReplaced_Guided has the same statement as in guided_traces
+  ok    uptane_2_1_0_fidelity_fixed.spthy: Exec_Witness_H16_ImageSnapshotReplaced_Guided has the same statement as in guided_traces
+2a. uptane_2_1_0_split_ecu.spthy versus base
+  ok    same 76 rule names (76 parsed)
+  ok    restrictions identical (default configuration)
+  ok    restrictions identical (-D=NO_REPO_BOUND)
+  ok    the 24 original lemma statements are identical
+  ok    every rule keeps its original actions in order; added actions are Obs_* only 
+  ok    rules outside the ECU block keep premises and conclusions 
+  ok    ECU rules keep every premise and conclusion that is not a state fact 
+  ok    47 ECU rules consume exactly one EcuPc; D0 and D1 consume none (49 rules in the ECU block)
+  ok    no Ecu( fact is left
+2b. uptane_2_1_0_fidelity_fixed.spthy versus base
+  ok    same 76 rule names (76 parsed)
+  ok    restrictions identical (default configuration)
+  ok    restrictions identical (-D=NO_REPO_BOUND)
+  ok    the 24 original lemma statements are identical
+  ok    F9: Neq actions added in exactly B1 G1 G2 J02 J03 (B1 G1 G2 J02 J03)
+  ok    every rule keeps its original actions in order; added actions are Obs_* only 
+  ok    rules outside the ECU block keep premises and conclusions 
+  ok    ECU rules keep every premise and conclusion that is not a state fact 
+  ok    intended extra premise (F7: the ECU's own !EcuInfo) in exactly H10, K06
+  ok    47 ECU rules consume exactly one EcuPc; D0 and D1 consume none (49 rules in the ECU block)
+  ok    no Ecu( fact is left
+        -D=FRESH_TIME_ATTESTATION changes rules: A2, G1, G2, H00, H01
+        -D=SEPARATE_SUPPLIER_COMPROMISE changes rules: Y1
+        -D=OMIT_MANIFEST_NONCE_CHECK changes rules: F0
+        -D=OMIT_RELEASE_COUNTER_CHECK changes rules: J12, K00, K01, K03, K04, K05, K07, K08
+        default configuration differs from the split model in rules: A0, A1, A2, B1, G1, G2, H08, H09, H10, J02, J03, K06
+        default configuration differs from the split model in actions of: A0, A1, A2, B1, G1, G2, J02, J03
+  ok    the only rule differences to the split model are F7 (H08 H09 H10 K06), clock observers (A0 A1 A2) and F9 (B1 G1 G2 J02 J03)
+2c. no_derivcheck variants (round 5, R4-m4)
+  ok    uptane_2_1_0_no_derivcheck.spthy strips [no_derivcheck] from exactly E0 E1 E2 G0 G1 of uptane_2_1_0_base.spthy (5 rule header(s))
+  ok    uptane_2_1_0_split_ecu_no_derivcheck.spthy strips [no_derivcheck] from exactly E0 E1 E2 G0 G1 of uptane_2_1_0_split_ecu.spthy (5 rule header(s))
+  ok    uptane_2_1_0_fidelity_fixed_no_derivcheck.spthy strips [no_derivcheck] from exactly E0 E1 E2 G0 G1 of uptane_2_1_0_fidelity_fixed.spthy (6 rule header(s))
+2d. forward-simulation side condition (rounds 5b-6, R5-m3, R6-m3)
+  ok    all 27 mentions of kind-specific stores exclude omitted ECU kinds (4 DirTsSn 5-tuples cannot unify with <'tgp',%v>; 23 other tuples cannot unify with 'na') 
+2e. split_ecu_targets_binding companion theory (round 5b, R5-m4)
+  ok    uptane_2_1_0_split_ecu_targets_binding.spthy matches gen_split_targets_binding.py byte-for-byte
+  ok    split_ecu rules, restrictions and all 167 earlier lemmas are byte-identical around the single appended theorem
+  ok    Sec_DirectorTargetsVehicleBinding statement is identical to uptane_2_1_0_fidelity_fixed.spthy
+3. oracle
+  ok    models/oracle.py is exactly the generator's output (tables from the models and lemma tables, core)
+  ok    the ranking code (below the tables) names none of the 189 lemmas of the models 
+  ok    models/oracle.py is executable
+4. campaign plans
+  ok    441 active + 11 optional runs, run ids unique over both plans
+  ok    every planned lemma exists in its model and configuration 
+  ok    the quantifier recorded in the plan matches the lemma 
+  ok    every lemma a planned theorem rests on is planned in the same model and -D configuration 
+  ok    no reuse lemma is in scope of any exists-trace lemma 
+5. helper scoping
+  ok    uptane_2_1_0_split_ecu.spthy: for 127 lemmas the visible helpers are exactly the listed ones 
+  ok    uptane_2_1_0_fidelity_fixed.spthy: for 137 lemmas the visible helpers are exactly the listed ones 
+6. invariant I2 by construction
+  ok    uptane_2_1_0_split_ecu.spthy: every write at the 17 natural-number store positions is a nat term or a copy 
+  ok    uptane_2_1_0_fidelity_fixed.spthy: every write at the 17 natural-number store positions is a nat term or a copy 
+RESULT: all checks passed

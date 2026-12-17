@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T13:34:26Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Attack_ManifestReplay_NoNonceCheck --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py -D=OMIT_MANIFEST_NONCE_CHECK --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fN_Attack_ManifestReplay_NoNonceCheck.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fN_Attack_ManifestReplay_NoNonceCheck.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fN_Attack_ManifestReplay_NoNonceCheck.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-fN_Attack_ManifestReplay_NoNonceCheck-977200-1796218466.service
+Running as unit: uptane3-fN_Attack_ManifestReplay_NoNonceCheck-977200-1796218466.service; invocation ID: 69ec93bcb8644223b716e1665657c269
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 44.244s
+CPU time consumed: 1min 24.980s
+Memory peak: 512.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T13:35:10Z
+runner_exit_code: 0

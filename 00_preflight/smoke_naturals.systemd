@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-06T22:49:33Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/00_preflight/inputs
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove --derivcheck-timeout=0 --output=<ARCHIVE_ROOT>/00_preflight/smoke_naturals_analyzed.spthy smoke_naturals_book.spthy +RTS -N2 -RTS
+runner_unit: uptane5-smoke_naturals-1324201-1796597373.service
+Running as unit: uptane5-smoke_naturals-1324201-1796597373.service; invocation ID: fc611d1d9ad84968bca4f91452b7ec12
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 210ms
+CPU time consumed: 115ms
+Memory peak: 508.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-06T22:49:33Z
+runner_exit_code: 0

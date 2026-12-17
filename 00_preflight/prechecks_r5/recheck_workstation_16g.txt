@@ -1,0 +1,13 @@
+PROOF RE-CHECK REPORT (oracle-free, round 5 / R4-m7)
+generated_utc: 2026-12-06T22:02:17Z
+root: <ARCHIVE_ROOT>
+tamarin: <HOME>/.local/bin/tamarin-prover
+filter_max_rss_mib: none
+caps: timeout=1800s ghc_heap=16G threads=4 systemd_mem_max=24G
+memory_probe: time=/usr/bin/time cgroup=kernel memory.peak via unit_exec.sh; PEAK_MIB=max(RSS_MIB, CGROUP_MIB)
+
+RUN_ID                                           STATUS     VERDICT    STEPS      ORIG_ST    WALL_S     PEAK_MIB    RSS_MIB CGROUP_MIB NOTE
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+s206_Sec_NoMixAndMatch                           PASS       verified   4903       4903         382.2s    12298.9    12284.4    12298.9 
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+RESULT: 1 checked (1 PASS, 0 FAIL), 0 skipped by --max-rss-mib | peak_mib max=12298.9 median=12298.9; rss_mib max=12284.4 median=12284.4; cgroup_mib max=12298.9 median=12298.9

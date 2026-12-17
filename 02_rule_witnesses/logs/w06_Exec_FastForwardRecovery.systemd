@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-11-30T23:50:37Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Exec_FastForwardRecovery --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/02_rule_witnesses/spthy/w06_Exec_FastForwardRecovery.spthy --output-dot=<ARCHIVE_ROOT>/02_rule_witnesses/dot/w06_Exec_FastForwardRecovery.dot --output-json=<ARCHIVE_ROOT>/02_rule_witnesses/json/w06_Exec_FastForwardRecovery.json uptane_2_1_0_base.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-w06_Exec_FastForwardRecovery-977200-1796082637.service
+Running as unit: uptane3-w06_Exec_FastForwardRecovery-977200-1796082637.service; invocation ID: e968e04a9abb4a88a054ece4b575ade0
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 3min 6.201s
+CPU time consumed: 3min 39.382s
+Memory peak: 1016.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-11-30T23:53:43Z
+runner_exit_code: 0

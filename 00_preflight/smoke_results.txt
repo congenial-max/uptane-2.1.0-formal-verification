@@ -1,0 +1,6 @@
+smoke_symenc: Smoke_Secrecy expected=verified got='Smoke_Secrecy (all-traces): verified (3 steps)'
+smoke_symenc: PASS (exit 0)
+smoke_naturals: increasing expected=verified got='increasing (all-traces): verified (10 steps)'
+smoke_naturals: decreasing expected=falsified got='decreasing (all-traces): falsified - found trace (6 steps)'
+smoke_naturals: no_duplicates expected=verified got='no_duplicates (all-traces): verified (12 steps)'
+smoke_naturals: PASS (exit 0)

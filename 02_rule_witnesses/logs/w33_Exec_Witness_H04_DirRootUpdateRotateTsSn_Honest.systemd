@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T03:29:32Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/02_rule_witnesses/spthy/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.spthy --output-dot=<ARCHIVE_ROOT>/02_rule_witnesses/dot/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.dot --output-json=<ARCHIVE_ROOT>/02_rule_witnesses/json/w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest.json uptane_2_1_0_guided_traces.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest-977200-1796095772.service
+Running as unit: uptane3-w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest-977200-1796095772.service; invocation ID: cdd070e40753464bb145aa81b21dbe4d
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 52.318s
+CPU time consumed: 1min 21.793s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T03:30:24Z
+runner_exit_code: 0

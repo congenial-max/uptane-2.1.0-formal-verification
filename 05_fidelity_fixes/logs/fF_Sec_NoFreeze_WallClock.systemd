@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T14:17:41Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_NoFreeze_WallClock --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py -D=FRESH_TIME_ATTESTATION --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fF_Sec_NoFreeze_WallClock.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fF_Sec_NoFreeze_WallClock.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fF_Sec_NoFreeze_WallClock.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-fF_Sec_NoFreeze_WallClock-977200-1796221061.service
+Running as unit: uptane3-fF_Sec_NoFreeze_WallClock-977200-1796221061.service; invocation ID: bd47321e24e64255914242ad62c5629f
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 25.973s
+CPU time consumed: 1min 7.591s
+Memory peak: 1020.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T14:18:07Z
+runner_exit_code: 0

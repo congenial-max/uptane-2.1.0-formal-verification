@@ -1,0 +1,8 @@
+theory Maude_Smoke_Check
+begin
+builtins: symmetric-encryption
+rule Gen_Enc:
+  [ Fr(~k), Fr(~m) ] --[ Secret(~m) ]-> [ Out(senc(~m, ~k)) ]
+lemma Smoke_Secrecy:
+  "All m #i. Secret(m) @ #i ==> not (Ex #j. K(m) @ #j)"
+end

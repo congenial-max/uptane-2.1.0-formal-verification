@@ -1,0 +1,19 @@
+digraph "trace_Uptane_2_1_0_SplitEcu_SL2-AS0-CL0-A1-C1-NB_Exec_Witness_A1_ClockTick-A0_TimeSource_Init-SubtermSplit1" {
+nodesep="0.3";
+ranksep="0.3";
+node[fontsize="8",fontname="Helvetica",width="0.3",height="0.2"];
+edge[fontsize="8",fontname="Helvetica"];
+n4[shape="record",label="{{<n0> Clock( ~ck, %1 )|<n1> In( NA1 )}|{<n2> #i : A1_TimeSource_Tick[LessThan( %1, NA1 ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ClockTick( NA1 )]\l}|{<n3> Clock( ~ck, NA1 )}}",fillcolor="#d5d897",style="filled",fontcolor="black",role="Undefined"];
+n5[label="#vf : isend",shape="ellipse"];
+n13[shape="record",label="{{<n6> Fr( ~kTime )|<n7> Fr( ~ck )}|{<n8> #vr : A0_TimeSource_Init[OnlyOnce( 'TimeSource_Init' ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TimeKeyCreated( ~kTime )]\l}|{<n9> !TimeKey( ~kTime )|<n10> !TimePk( PK1 )|<n11> Clock( ~ck, %1 )|<n12> Out( PK1 )}}",fillcolor="#badb99",style="filled",fontcolor="black",role="Undefined"];
+n5 -> n4:n1[color="gray30"];
+n13:n11 -> n4:n0[style="bold",weight="10.0"];
+{
+rank="sink";
+n14[shape="plain",label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="1"><TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">NA1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">(%newVar%+%1)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">PK1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">pk(~kTime)</TD></TR></TABLE>>];
+
+}
+n4:n2 -> n14[style="invis"];
+
+}

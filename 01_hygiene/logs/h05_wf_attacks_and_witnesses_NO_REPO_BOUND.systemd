@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-11-30T21:57:30Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --derivcheck-timeout=3600 --open-chains=20 -D=NO_REPO_BOUND --output=<ARCHIVE_ROOT>/01_hygiene/spthy/h05_wf_attacks_and_witnesses_NO_REPO_BOUND.spthy uptane_2_1_0_attacks_and_witnesses.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-h05_wf_attacks_and_witnesses_NO_REPO_BOUND-977200-1796075850.service
+Running as unit: uptane3-h05_wf_attacks_and_witnesses_NO_REPO_BOUND-977200-1796075850.service; invocation ID: 86d70aa443084c518c2203132db7c6de
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 8min 20.104s
+CPU time consumed: 9min 16.792s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-11-30T22:05:50Z
+runner_exit_code: 0

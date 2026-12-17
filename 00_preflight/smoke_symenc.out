@@ -1,0 +1,12 @@
+
+==============================================================================
+summary of summaries:
+
+analyzed: smoke_symenc.spthy
+
+  output:          <ARCHIVE_ROOT>/00_preflight/smoke_symenc_analyzed.spthy
+  processing time: 0.06s
+  
+  Smoke_Secrecy (all-traces): verified (3 steps)
+
+==============================================================================

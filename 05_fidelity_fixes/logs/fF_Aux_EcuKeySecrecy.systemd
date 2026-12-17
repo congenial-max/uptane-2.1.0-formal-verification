@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T12:11:46Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Aux_EcuKeySecrecy --derivcheck-timeout=0 --open-chains=20 -D=FRESH_TIME_ATTESTATION --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fF_Aux_EcuKeySecrecy.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fF_Aux_EcuKeySecrecy.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fF_Aux_EcuKeySecrecy.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-fF_Aux_EcuKeySecrecy-977200-1796213506.service
+Running as unit: uptane3-fF_Aux_EcuKeySecrecy-977200-1796213506.service; invocation ID: 2ab0098a71b3445aa093263cb5470abb
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 30.451s
+CPU time consumed: 1min 14.561s
+Memory peak: 512.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T12:12:16Z
+runner_exit_code: 0

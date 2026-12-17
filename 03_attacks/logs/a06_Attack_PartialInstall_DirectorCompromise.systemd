@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T04:30:20Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Attack_PartialInstall_DirectorCompromise --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/03_attacks/spthy/a06_Attack_PartialInstall_DirectorCompromise.spthy --output-dot=<ARCHIVE_ROOT>/03_attacks/dot/a06_Attack_PartialInstall_DirectorCompromise.dot --output-json=<ARCHIVE_ROOT>/03_attacks/json/a06_Attack_PartialInstall_DirectorCompromise.json uptane_2_1_0_attacks_and_witnesses.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-a06_Attack_PartialInstall_DirectorCompromise-977200-1796099420.service
+Running as unit: uptane3-a06_Attack_PartialInstall_DirectorCompromise-977200-1796099420.service; invocation ID: 7cc6905a6c7d46d795c6f673dd113f07
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 31.726s
+CPU time consumed: 1min 1.563s
+Memory peak: 1016.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T04:30:52Z
+runner_exit_code: 0

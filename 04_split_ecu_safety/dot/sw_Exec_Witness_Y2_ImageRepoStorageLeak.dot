@@ -1,0 +1,21 @@
+digraph "trace_Uptane_2_1_0_SplitEcu_SL2-AS0-CL0-A1-C1-NB_Exec_Witness_Y2_ImageRepoStorageLeak-Y2_Compromise_ImageRepoStorage-C2_OEM_ReleaseImage_Confidential-C0_OEM_InitReleaseCounter-SubtermSplit1" {
+nodesep="0.3";
+ranksep="0.3";
+node[fontsize="8",fontname="Helvetica",width="0.3",height="0.2"];
+edge[fontsize="8",fontname="Helvetica"];
+n3[shape="record",label="{{<n0> !Released( $fn, ~b, $hw, NA1, CO1 )}|{<n1> #i : Y2_Compromise_ImageRepoStorage[CompromiseRepo( 'Image' ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RepositoryStorageLeak( 'Image', ~b )]\l}|{<n2> Out( ~b )}}",fillcolor="#d5d897",style="filled",fontcolor="black",role="Undefined"];
+n10[shape="record",label="{{<n4> RelCtr( ~ctr, $fn, %1 )|<n5> Fr( ~b )|<n6> In( NA1 )}|{<n7> #vr : C2_OEM_ReleaseImage_Confidential[LessThan( %1, NA1 ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ImageReleased( $fn, ~b, $hw, NA1, CO1 ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ConfidentialImage( ~b )]\l}|{<n8> RelCtr( ~ctr, $fn, NA1 )|<n9> !Released( $fn, ~b, $hw, NA1, CO1 )}}",fillcolor="#c3da98",style="filled",fontcolor="black",role="Undefined"];
+n11[label="#vf.1 : isend",shape="ellipse"];
+n15[shape="record",label="{{<n12> Fr( ~ctr )}|{<n13> #vr.1 : C0_OEM_InitReleaseCounter[Unique( \<'release_counter', $fn\> ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Neq( $fn, 'none' )]\l}|{<n14> RelCtr( ~ctr, $fn, %1 )}}",fillcolor="#b1dc9a",style="filled",fontcolor="black",role="Undefined"];
+n10:n9 -> n3:n0[style="bold",weight="10.0",color="gray50"];
+n11 -> n10:n6[color="gray30"];
+n15:n14 -> n10:n4[style="bold",weight="10.0"];
+{
+rank="sink";
+n16[shape="plain",label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="1"><TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">CO1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">'confidential'</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">NA1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">(%newVar%+%1)</TD></TR></TABLE>>];
+
+}
+n3:n1 -> n16[style="invis"];
+
+}

@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-11-30T22:39:30Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --precompute-only --open-chains=20 --derivcheck-timeout=0 -D=NO_REPO_BOUND uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-h24_pre_split_ecu_NO_REPO_BOUND-977200-1796078370.service
+Running as unit: uptane3-h24_pre_split_ecu_NO_REPO_BOUND-977200-1796078370.service; invocation ID: 1293f6a454084b139c2005fdde13c5cd
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 20.882s
+CPU time consumed: 59.654s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-11-30T22:39:50Z
+runner_exit_code: 0

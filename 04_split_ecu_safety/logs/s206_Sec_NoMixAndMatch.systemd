@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T13:53:00Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Sec_NoMixAndMatch --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/s206_Sec_NoMixAndMatch.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/s206_Sec_NoMixAndMatch.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/s206_Sec_NoMixAndMatch.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-s206_Sec_NoMixAndMatch-977200-1796219580.service
+Running as unit: uptane3-s206_Sec_NoMixAndMatch-977200-1796219580.service; invocation ID: 965e6e4b065b451484726cfb454ea419
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 8min 50.570s
+CPU time consumed: 15min 46.258s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T14:01:50Z
+runner_exit_code: 0

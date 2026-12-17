@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --derivcheck-timeout=3600 --open-chains=20 --output=<ARCHIVE_ROOT>/01_hygiene/spthy/h03_wf_no_derivcheck.spthy uptane_2_1_0_no_derivcheck.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 581.47
+	System time (seconds): 1.49
+	Percent of CPU this job got: 110%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:45.66
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 374380
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 241559
+	Voluntary context switches: 101389
+	Involuntary context switches: 5687
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 384
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

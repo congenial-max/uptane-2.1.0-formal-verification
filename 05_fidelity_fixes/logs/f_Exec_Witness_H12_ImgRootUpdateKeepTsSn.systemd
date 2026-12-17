@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T01:37:01Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Exec_Witness_H12_ImgRootUpdateKeepTsSn --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/f_Exec_Witness_H12_ImgRootUpdateKeepTsSn.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/f_Exec_Witness_H12_ImgRootUpdateKeepTsSn.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/f_Exec_Witness_H12_ImgRootUpdateKeepTsSn.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-f_Exec_Witness_H12_ImgRootUpdateKeepTsSn-977200-1796175421.service
+Running as unit: uptane3-f_Exec_Witness_H12_ImgRootUpdateKeepTsSn-977200-1796175421.service; invocation ID: 31827ef409464e5d9b0a282fcdf970f7
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 8min 1.927s
+CPU time consumed: 8min 58.781s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T01:45:03Z
+runner_exit_code: 0

@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-02T20:10:26Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=H0_AuthorizedVin --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sTB_H0_AuthorizedVin.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sTB_H0_AuthorizedVin.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sTB_H0_AuthorizedVin.json uptane_2_1_0_split_ecu_targets_binding.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sTB_H0_AuthorizedVin-1135834-1796242226.service
+Running as unit: uptane3-sTB_H0_AuthorizedVin-1135834-1796242226.service; invocation ID: 86ef3ccc5e074dcea281164352b2f852
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 26.718s
+CPU time consumed: 1min 10.211s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-02T20:10:53Z
+runner_exit_code: 0

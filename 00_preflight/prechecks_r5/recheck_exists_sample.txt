@@ -1,0 +1,18 @@
+PROOF RE-CHECK REPORT (oracle-free, round 5 / R4-m7)
+generated_utc: 2026-12-06T21:39:28Z
+root: <ARCHIVE_ROOT>
+tamarin: <HOME>/.local/bin/tamarin-prover
+filter_max_rss_mib: 4096.0
+caps: timeout=900s ghc_heap=3G threads=4 systemd_mem_max=4G
+memory_probe: time=/usr/bin/time cgroup=kernel memory.peak via unit_exec.sh; PEAK_MIB=max(RSS_MIB, CGROUP_MIB)
+
+RUN_ID                                           STATUS     VERDICT    STEPS      ORIG_ST    WALL_S     PEAK_MIB    RSS_MIB CGROUP_MIB NOTE
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+a05_Attack_CrossVehicle_EmptyDirectorTargets     PASS       verified   403        70           193.7s     2806.9     2806.9     2802.0 exists-trace added_sorry=333 (403-333=70)
+h70_bound22_seqdfs_Sec_DirectorControlsPartial   PASS       falsified  182        22            25.2s      996.7      996.7      989.0 SEQDFS bounded steps differ (verdict matches)
+s12_Attack_PartialInstall_DirectorCompromise     PASS       verified   121        27            28.3s     1402.0     1402.0     1395.3 exists-trace added_sorry=94 (121-94=27)
+s13_Attack_CrossVehicle_EmptyDirectorTargets_SameVersion PASS       verified   495        88           556.7s     2948.5     2948.5     2943.9 exists-trace added_sorry=407 (495-407=88)
+sw_Exec_Witness_FastForwardRecovery_RootCompromise PASS       verified   305        61           156.9s     1960.4     1960.4     1954.0 exists-trace added_sorry=244 (305-244=61)
+w32_Exec_Witness_UpgradeSameEcu                  PASS       verified   248        81           408.9s     2164.8     2164.8     2158.2 exists-trace added_sorry=167 (248-167=81)
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+RESULT: 6 checked (6 PASS, 0 FAIL), 0 skipped by --max-rss-mib | peak_mib max=2948.5 median=2062.6; rss_mib max=2948.5 median=2062.6; cgroup_mib max=2943.9 median=2056.1

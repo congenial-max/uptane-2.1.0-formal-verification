@@ -1,0 +1,420 @@
+{
+    "graphs": [
+        {
+            "jgAbbrevs": [
+                {
+                    "jgaAbbrev": {
+                        "jgnConst": "PK1"
+                    },
+                    "jgaExpansion": {
+                        "jgnFunct": "pk",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "~kTime"
+                            }
+                        ],
+                        "jgnShow": "pk(~kTime)"
+                    },
+                    "jgaTerm": {
+                        "jgnFunct": "pk",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "~kTime"
+                            }
+                        ],
+                        "jgnShow": "pk(~kTime)"
+                    }
+                },
+                {
+                    "jgaAbbrev": {
+                        "jgnConst": "NA1"
+                    },
+                    "jgaExpansion": {
+                        "jgnFunct": "NatPlus",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "%newVar"
+                            },
+                            {
+                                "jgnFunct": "tone",
+                                "jgnParams": [],
+                                "jgnShow": "tone"
+                            }
+                        ],
+                        "jgnShow": "NatPlus(%newVar,tone)"
+                    },
+                    "jgaTerm": {
+                        "jgnFunct": "NatPlus",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "%newVar"
+                            },
+                            {
+                                "jgnFunct": "tone",
+                                "jgnParams": [],
+                                "jgnShow": "tone"
+                            }
+                        ],
+                        "jgnShow": "NatPlus(%newVar,tone)"
+                    }
+                }
+            ],
+            "jgClusters": [],
+            "jgDirected": true,
+            "jgEdges": [
+                {
+                    "jgeRelation": "default",
+                    "jgeSource": "#vf:c0",
+                    "jgeTarget": "#i:p1"
+                },
+                {
+                    "jgeRelation": "ProtoFact",
+                    "jgeSource": "#vr:c2",
+                    "jgeTarget": "#i:p0"
+                }
+            ],
+            "jgLabel": "trace_Uptane_2_1_0_SplitEcu_SL2-AS0-CL0-A1-C1-NB_Exec_Witness_A1_ClockTick-A0_TimeSource_Init-SubtermSplit1",
+            "jgNodes": [
+                {
+                    "jgnId": "#i",
+                    "jgnLabel": "A1_TimeSource_Tick",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "LessThan",
+                                "jgnFactShow": "LessThan( %1, (%newVar%+%1) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "tone",
+                                        "jgnParams": [],
+                                        "jgnShow": "tone"
+                                    },
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "ClockTick",
+                                "jgnFactShow": "ClockTick( (%newVar%+%1) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#i:c0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Clock",
+                                "jgnFactShow": "Clock( ~ck, (%newVar%+%1) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~ck"
+                                    },
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#i:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Clock",
+                                "jgnFactShow": "Clock( ~ck, %1 )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~ck"
+                                    },
+                                    {
+                                        "jgnFunct": "tone",
+                                        "jgnParams": [],
+                                        "jgnShow": "tone"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#i:p1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "In",
+                                "jgnFactShow": "In( (%newVar%+%1) )",
+                                "jgnFactTag": "InFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vf",
+                    "jgnLabel": "Send",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "K",
+                                "jgnFactShow": "K( (%newVar%+%1) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vf:c0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "In",
+                                "jgnFactShow": "In( (%newVar%+%1) )",
+                                "jgnFactTag": "InFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vf:p0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KU",
+                                "jgnFactShow": "!KU( (%newVar%+%1) )",
+                                "jgnFactTag": "KUFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "NatPlus",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "%newVar"
+                                            },
+                                            {
+                                                "jgnFunct": "tone",
+                                                "jgnParams": [],
+                                                "jgnShow": "tone"
+                                            }
+                                        ],
+                                        "jgnShow": "NatPlus(%newVar,tone)"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isIntruderRule"
+                },
+                {
+                    "jgnId": "#vr",
+                    "jgnLabel": "A0_TimeSource_Init",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "OnlyOnce",
+                                "jgnFactShow": "OnlyOnce( 'TimeSource_Init' )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "'TimeSource_Init'"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "TimeKeyCreated",
+                                "jgnFactShow": "TimeKeyCreated( ~kTime )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~kTime"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vr:c0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!TimeKey",
+                                "jgnFactShow": "!TimeKey( ~kTime )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~kTime"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:c1",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!TimePk",
+                                "jgnFactShow": "!TimePk( pk(~kTime) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~kTime"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~kTime)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:c2",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Clock",
+                                "jgnFactShow": "Clock( ~ck, %1 )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~ck"
+                                    },
+                                    {
+                                        "jgnFunct": "tone",
+                                        "jgnParams": [],
+                                        "jgnShow": "tone"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:c3",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Out",
+                                "jgnFactShow": "Out( pk(~kTime) )",
+                                "jgnFactTag": "OutFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~kTime"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~kTime)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vr:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~kTime )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~kTime"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:p1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~ck )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~ck"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                }
+            ],
+            "jgType": "Tamarin prover constraint system"
+        }
+    ]
+}

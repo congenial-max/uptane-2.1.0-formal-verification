@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=Attack_ManifestReplay_NoNonceCheck --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py -D=OMIT_MANIFEST_NONCE_CHECK --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fN_Attack_ManifestReplay_NoNonceCheck.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fN_Attack_ManifestReplay_NoNonceCheck.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fN_Attack_ManifestReplay_NoNonceCheck.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 83.44
+	System time (seconds): 1.13
+	Percent of CPU this job got: 191%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.17
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1276336
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 352192
+	Voluntary context switches: 11679
+	Involuntary context switches: 562
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 7016
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

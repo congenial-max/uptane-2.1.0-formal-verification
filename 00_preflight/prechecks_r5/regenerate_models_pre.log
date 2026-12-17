@@ -1,0 +1,20 @@
+  identical  models/uptane_2_1_0_attacks_and_witnesses.spthy
+  identical  models/uptane_2_1_0_split_ecu.spthy
+  identical  models/uptane_2_1_0_fidelity_fixed.spthy
+  identical  models/uptane_2_1_0_guided_traces.spthy
+  identical  models/uptane_2_1_0_no_derivcheck.spthy
+  identical  models/uptane_2_1_0_split_ecu_no_derivcheck.spthy
+  identical  models/uptane_2_1_0_fidelity_fixed_no_derivcheck.spthy
+  identical  models/oracle.py
+  identical  tools/campaign_plan.psv
+  identical  tools/campaign_plan_optional.psv
+  identical  tools/gen/lemma_deps_split.tsv
+  identical  tools/gen/lemma_deps_fidelity.tsv
+  identical  README.md
+  identical  DOCS/AUDIT_TRACEABILITY_MATRIX.md
+  identical  DOCS/REFACTORING_EQUIVALENCE.md
+  identical  DOCS/LEMMA_DEPENDENCIES.md
+  identical  DOCS/ATTACK_IMPLICATIONS.md
+  identical  DOCS/MODELLING_NOTES.md
+  identical  DOCS/ABSTRACTION_REGISTER.md
+RESULT: every generated file is reproduced exactly

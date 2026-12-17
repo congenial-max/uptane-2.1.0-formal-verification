@@ -1,0 +1,508 @@
+Uptane 2.1.0 Tamarin campaign, round 5 (100 GiB / 6 h per run, tracks 0-5)
+A verdict is Tamarin's own summary line. 'no verdict (...)' is neither a proof nor an attack.
+
+=== invocation 2026-11-30T21:16:31Z | mode=systemd | MemoryMax=100G swap=0 timeout=21600s | +RTS -N4 -A64m -qn2 -M80G -s -RTS ===
+    tamarin-prover 1.12.0, (C) David Basin, Cas Cremers, Jannik Dreier, Simon Meier, Ralf Sasse, Benedikt Schmidt, 2010-2023
+    Maude version 3.5.1
+    Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+run_id                                          track               verdict                                   steps   exit   systemd     wall_s    rss_MiB    cg_MiB     ghc_MiB    assessment
+h01_wf_base                                     01_hygiene          wf_ok                                     NA      0      success     525.27    360.8      359.0      27.5       as-expected
+h02_wf_base_NO_REPO_BOUND                       01_hygiene          wf_ok                                     NA      0      success     526.75    367.0      365.0      27.5       as-expected
+h03_wf_no_derivcheck                            01_hygiene          wf_warnings                               NA      0      success     525.66    365.6      364.2      27.8       as-expected
+h03b_wf_split_no_derivcheck                     01_hygiene          wf_warnings                               NA      0      success     188.85    397.8      396.1      53.1       as-expected
+h03c_wf_fidelity_no_derivcheck                  01_hygiene          wf_warnings                               NA      0      success     189.33    402.0      392.7      55.8       as-expected
+h04_wf_attacks_and_witnesses                    01_hygiene          wf_ok                                     NA      0      success     501.55    379.6      377.4      37.8       as-expected
+h05_wf_attacks_and_witnesses_NO_REPO_BOUND      01_hygiene          wf_ok                                     NA      0      success     500.05    383.1      381.2      39.0       as-expected
+h06_wf_split_ecu                                01_hygiene          wf_ok                                     NA      0      success     176.57    422.4      413.3      49.7       as-expected
+h08_wf_guided_traces                            01_hygiene          wf_ok                                     NA      0      success     499.2     373.6      372.1      29.2       as-expected
+h07_wf_split_ecu_NO_REPO_BOUND                  01_hygiene          wf_ok                                     NA      0      success     187.02    402.6      397.8      57.0       as-expected
+h10_wf_fidelity                                 01_hygiene          wf_ok                                     NA      0      success     175.47    406.8      398.0      60.9       as-expected
+h11_wf_fidelity_FRESH_TIME_ATTESTATION          01_hygiene          wf_ok                                     NA      0      success     176.7     417.4      408.1      53.2       as-expected
+h12_wf_fidelity_SEPARATE_SUPPLIER_COMPROMISE    01_hygiene          wf_ok                                     NA      0      success     185.55    399.4      397.2      61.4       as-expected
+h13_wf_fidelity_OMIT_MANIFEST_NONCE_CHECK       01_hygiene          wf_ok                                     NA      0      success     179.87    398.7      396.9      54.4       as-expected
+h14_wf_fidelity_OMIT_RELEASE_COUNTER_CHECK      01_hygiene          wf_ok                                     NA      0      success     183.99    397.7      393.2      59.5       as-expected
+h15_wf_fidelity_NO_REPO_BOUND                   01_hygiene          wf_ok                                     NA      0      success     182.89    397.9      395.5      55.4       as-expected
+h20_pre_base                                    01_hygiene          precomputed (deconstructions complete)    NA      0      success     15.18     878.7      875.1      221.9      as-expected
+h21_pre_base_NO_REPO_BOUND                      01_hygiene          precomputed (deconstructions complete)    NA      0      success     16.34     863.5      860.4      221.3      as-expected
+h22_pre_attacks_and_witnesses                   01_hygiene          precomputed (deconstructions complete)    NA      0      success     14.98     884.9      876.6      224.1      as-expected
+h23_pre_split_ecu                               01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.07     1079.8     1071.8     305.7      as-expected
+h24_pre_split_ecu_NO_REPO_BOUND                 01_hygiene          precomputed (deconstructions complete)    NA      0      success     20.8      1050.5     1042.2     298.6      as-expected
+h25_pre_fidelity                                01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.5      1086.1     1078.0     306.8      as-expected
+h26_pre_fidelity_FRESH_TIME_ATTESTATION         01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.86     1040.9     1033.2     299.4      as-expected
+h27_pre_fidelity_SEPARATE_SUPPLIER_COMPROMISE   01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.38     1085.9     1078.8     311.6      as-expected
+h28_pre_fidelity_OMIT_MANIFEST_NONCE_CHECK      01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.71     1093.7     1086.0     310.5      as-expected
+h29_pre_fidelity_OMIT_RELEASE_COUNTER_CHECK     01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.02     1117.9     1110.1     319.7      as-expected
+h30_pre_fidelity_NO_REPO_BOUND                  01_hygiene          precomputed (deconstructions complete)    NA      0      success     23.08     1058.6     1050.2     299.7      as-expected
+h40_Aux_TimeKeySecrecy                          01_hygiene          verified                                  2       0      success     18.45     860.0      851.3      222.8      as-expected
+h50_Aux_TimeKeySecrecy_NO_REPO_BOUND            01_hygiene          verified                                  2       0      success     18.47     904.0      896.3      240.8      as-expected
+h41_Aux_RepoKeySecrecy                          01_hygiene          verified                                  28      0      success     21.62     1032.1     1023.8     272.0      as-expected
+h51_Aux_RepoKeySecrecy_NO_REPO_BOUND            01_hygiene          verified                                  28      0      success     21.59     1100.1     1092.4     322.4      as-expected
+h42_Aux_DelegKeySecrecy                         01_hygiene          verified                                  8       0      success     19.36     804.1      796.0      203.5      as-expected
+h52_Aux_DelegKeySecrecy_NO_REPO_BOUND           01_hygiene          verified                                  8       0      success     18.76     904.1      895.7      242.1      as-expected
+h43_Aux_EcuKeySecrecy                           01_hygiene          verified                                  34      0      success     21.87     881.5      872.8      229.0      as-expected
+h53_Aux_EcuKeySecrecy_NO_REPO_BOUND             01_hygiene          verified                                  34      0      success     19.44     879.9      871.7      226.4      as-expected
+h60_Sec_ImageConfidentiality                    01_hygiene          verified                                  10      0      success     20.69     931.6      923.3      257.7      as-expected
+h70_bound22_seqdfs_Sec_DirectorControlsPartial  01_hygiene          falsified                                 22      0      success     39.8      1032.3     1024.8     253.8      as-expected
+w01_Exec_FullUpdate                             02_rule_witnesses   verified                                  113     0      success     977.94    2672.7     2686.8     850.8      as-expected
+w02_Exec_PartialUpdate                          02_rule_witnesses   verified                                  93      0      success     585.23    2297.7     2306.4     712.9      as-expected
+w03_Exec_Delegation                             02_rule_witnesses   verified                                  97      0      success     617.04    2115.4     2125.6     639.6      as-expected
+w04_Exec_MultiRoleDelegation                    02_rule_witnesses   verified                                  105     0      success     872.4     2260.2     2271.9     702.0      as-expected
+w05_Exec_Encrypted                              02_rule_witnesses   verified                                  94      0      success     802.56    2549.4     2559.8     803.3      as-expected
+w06_Exec_FastForwardRecovery                    02_rule_witnesses   verified                                  71      0      success     186.15    1422.1     1421.2     437.3      as-expected
+w10_Exec_Witness_A1_ClockTick                   02_rule_witnesses   verified                                  4       0      success     17.58     889.7      887.4      220.9      as-expected
+w11_Exec_Witness_X0_RootRotationKeepTsSn        02_rule_witnesses   verified                                  5       0      success     19.01     901.5      899.4      232.4      as-expected
+w12_Exec_Witness_E2_DelegationsOnlyTargets      02_rule_witnesses   verified                                  7       0      success     18.27     948.5      945.4      262.2      as-expected
+w13_Exec_Witness_Y1_DelegatedKeyCompromise      02_rule_witnesses   verified                                  5       0      success     16.5      938.4      935.8      253.6      as-expected
+w14_Exec_Witness_Y2_ImageRepoStorageLeak        02_rule_witnesses   verified                                  6       0      success     16.6      1027.4     1019.1     302.1      as-expected
+w15_Exec_Witness_Y3_DirectorStorageLeak         02_rule_witnesses   verified                                  6       0      success     17.7      917.4      915.2      235.9      as-expected
+w16_Exec_Witness_Y4_EcuCompromise               02_rule_witnesses   verified                                  5       0      success     17.87     906.4      904.7      229.9      as-expected
+w17_Exec_Witness_G0_PrimaryStoresReport         02_rule_witnesses   verified                                  7       0      success     23.21     981.7      973.7      226.8      as-expected
+w18_Exec_Witness_K10_SecondaryReport            02_rule_witnesses   verified                                  10      0      success     23.26     862.5      860.4      220.6      as-expected
+w19_Exec_Witness_H03_DirRootUpdateKeepTsSn      02_rule_witnesses   verified                                  17      0      success     43.71     1031.6     1029.6     274.6      as-expected
+w20_Exec_Witness_H10_EmptyDirectorTargets       02_rule_witnesses   verified                                  37      0      success     82.43     1102.4     1100.3     275.0      as-expected
+w21_Exec_Witness_H12_ImgRootUpdateKeepTsSn      02_rule_witnesses   verified                                  49      0      success     229.95    1582.5     1581.9     529.4      as-expected
+w22_Exec_Witness_H13_ImgRootUpdateRotateTsSn    02_rule_witnesses   verified                                  49      0      success     314.74    1989.5     1990.0     661.1      as-expected
+w23_Exec_Witness_J07_DelegationMissNonTerminating  02_rule_witnesses   verified                                  84      0      success     566.49    2439.6     2447.6     766.4      as-expected
+w24_Exec_Witness_J08_DelegationMissTerminating  02_rule_witnesses   verified                                  83      0      success     549.67    2454.4     2462.4     754.8      as-expected
+w25_Exec_Witness_J10_MultiRoleThr1FirstRole     02_rule_witnesses   verified                                  91      0      success     591.81    2117.7     2125.8     639.2      as-expected
+w26_Exec_Witness_J11_MultiRoleThr1SecondRole    02_rule_witnesses   verified                                  98      0      success     822.57    3647.5     3658.9     1181.9     as-expected
+w27_Exec_Witness_K05_FullSecondaryEncryptedInstall  02_rule_witnesses   verified                                  81      0      success     1093.2    3961.6     3970.8     1300.5     as-expected
+w28_Exec_Witness_H17_ImageSnapshotUnchanged     02_rule_witnesses   verified                                  154     0      success     2878.68   6024.6     6046.5     2165.6     as-expected
+w30_Exec_Witness_H07_DirectorSnapshotUnchanged  02_rule_witnesses   verified                                  49      0      success     92.17     1193.2     1192.9     345.2      as-expected
+w29g_Exec_Witness_H16_ImageSnapshotReplaced_Guided  02_rule_witnesses   verified                                  189     0      success     4740.0    8554.4     8583.5     3059.0     as-expected
+w31_Exec_Witness_TwoInstallsSameEcu             02_rule_witnesses   verified                                  64      0      success     207.4     1532.4     1532.1     482.0      as-expected
+w32_Exec_Witness_UpgradeSameEcu                 02_rule_witnesses   verified                                  81      0      success     504.34    1979.6     1980.5     623.7      as-expected
+w33_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest  02_rule_witnesses   verified                                  17      0      success     52.27     1130.6     1127.9     318.1      as-expected
+a02_Attack_CrossVehicle_DirectorSnapshot        03_attacks          verified                                  137     0      success     2632.34   9129.6     9151.9     3389.2     as-expected
+a03_Attack_BothRepositories                     03_attacks          verified                                  70      0      success     649.53    4723.9     4733.7     1739.6     as-expected
+a04_Attack_StaleTime_Freeze                     03_attacks          verified                                  47      0      success     78.92     1133.6     1130.5     315.7      as-expected
+a05_Attack_CrossVehicle_EmptyDirectorTargets    03_attacks          verified                                  70      0      success     219.95    2803.2     2804.9     1050.3     as-expected
+a06_Attack_PartialInstall_DirectorCompromise    03_attacks          verified                                  19      0      success     31.68     1026.0     1018.7     241.6      as-expected
+a01g_Attack_Freeze_CachedImageSnapshot_Guided   03_attacks          verified                                  209     0      success     4935.0    6146.4     6175.3     2063.1     as-expected
+s01_Exec_FullUpdate                             04_split_ecu_safety  verified                                  286     0      success     2590.42   6670.8     6692.0     2121.9     as-expected
+s02_Exec_PartialUpdate                          04_split_ecu_safety  verified                                  160     0      success     1139.89   4000.6     4012.7     1263.4     as-expected
+s03_Exec_Delegation                             04_split_ecu_safety  verified                                  206     0      success     1228.12   4138.8     4150.5     1281.4     as-expected
+s04_Exec_MultiRoleDelegation                    04_split_ecu_safety  verified                                  217     0      success     1565.89   4384.7     4398.9     1360.3     as-expected
+s05_Exec_Encrypted                              04_split_ecu_safety  verified                                  161     0      success     1799.22   8127.6     8148.6     2615.3     as-expected
+s06_Exec_FastForwardRecovery                    04_split_ecu_safety  verified                                  106     0      success     334.13    2235.8     2235.8     703.7      as-expected
+s11_Attack_CrossVehicle_DirectorSnapshot        04_split_ecu_safety  verified                                  191     0      success     3961.0    14617.5    14653.7    5183.7     as-expected
+s12_Attack_PartialInstall_DirectorCompromise    04_split_ecu_safety  verified                                  27      0      success     47.08     1233.8     1231.4     311.4      as-expected
+s10g_Attack_Freeze_CachedImageSnapshot_Guided   04_split_ecu_safety  verified                                  441     0      success     11267.0   11310.2    11347.6    3886.3     as-expected
+s13_Attack_CrossVehicle_EmptyDirectorTargets_SameVersion  04_split_ecu_safety  verified                                  88      0      success     620.69    3951.5     3956.5     1362.2     as-expected
+sw_Exec_Witness_A1_ClockTick                    04_split_ecu_safety  verified                                  4       0      success     21.85     1206.4     1198.2     371.7      as-expected
+sw_Exec_Witness_X0_RootRotationKeepTsSn         04_split_ecu_safety  verified                                  5       0      success     24.22     1065.3     1063.6     303.1      as-expected
+sw_Exec_Witness_E2_DelegationsOnlyTargets       04_split_ecu_safety  verified                                  7       0      success     24.17     1099.4     1097.9     315.8      as-expected
+sw_Exec_Witness_Y1_DelegatedKeyCompromise       04_split_ecu_safety  verified                                  5       0      success     23.71     1054.1     1051.9     297.7      as-expected
+sw_Exec_Witness_Y2_ImageRepoStorageLeak         04_split_ecu_safety  verified                                  6       0      success     23.03     1086.4     1084.2     306.7      as-expected
+sw_Exec_Witness_Y3_DirectorStorageLeak          04_split_ecu_safety  verified                                  6       0      success     23.36     1091.4     1089.1     313.9      as-expected
+sw_Exec_Witness_Y4_EcuCompromise                04_split_ecu_safety  verified                                  5       0      success     24.85     1170.3     1168.3     348.3      as-expected
+sw_Exec_Witness_G0_PrimaryStoresReport          04_split_ecu_safety  verified                                  8       0      success     31.11     1134.4     1133.1     335.0      as-expected
+sw_Exec_Witness_K10_SecondaryReport             04_split_ecu_safety  verified                                  12      0      success     31.48     1146.5     1145.3     339.9      as-expected
+sw_Exec_Witness_H03_DirRootUpdateKeepTsSn       04_split_ecu_safety  verified                                  21      0      success     61.85     1305.7     1303.9     372.9      as-expected
+sw_Exec_Witness_H10_EmptyDirectorTargets        04_split_ecu_safety  verified                                  59      0      success     141.62    1617.7     1615.4     466.2      as-expected
+sw_Exec_Witness_H12_ImgRootUpdateKeepTsSn       04_split_ecu_safety  verified                                  72      0      success     484.88    2606.2     2607.7     804.4      as-expected
+sw_Exec_Witness_H13_ImgRootUpdateRotateTsSn     04_split_ecu_safety  verified                                  73      0      success     538.63    2948.3     2950.6     927.0      as-expected
+sw_Exec_Witness_J07_DelegationMissNonTerminating  04_split_ecu_safety  verified                                  142     0      success     963.31    3481.4     3490.5     1078.0     as-expected
+sw_Exec_Witness_J08_DelegationMissTerminating   04_split_ecu_safety  verified                                  141     0      success     973.91    3469.4     3478.1     1071.5     as-expected
+sw_Exec_Witness_J10_MultiRoleThr1FirstRole      04_split_ecu_safety  verified                                  149     0      success     1004.71   3395.6     3404.6     1053.4     as-expected
+sw_Exec_Witness_J11_MultiRoleThr1SecondRole     04_split_ecu_safety  verified                                  156     0      success     1343.98   5039.6     5053.3     1575.9     as-expected
+sw_Exec_Witness_K05_FullSecondaryEncryptedInstall  04_split_ecu_safety  verified                                  151     0      success     1940.02   5291.2     5304.6     1666.7     as-expected
+sw_Exec_Witness_H17_ImageSnapshotUnchanged      04_split_ecu_safety  verified                                  325     0      success     5680.0    8590.3     8615.8     2834.7     as-expected
+sw_Exec_Witness_H07_DirectorSnapshotUnchanged   04_split_ecu_safety  verified                                  101     0      success     194.17    1864.6     1864.0     574.9      as-expected
+sw_Exec_Witness_H16_ImageSnapshotReplaced_Guided  04_split_ecu_safety  verified                                  367     0      success     15461.0   45162.5    45296.9    16020.7    as-expected
+sw_Exec_Witness_TwoInstallsSameEcu              04_split_ecu_safety  verified                                  99      0      success     457.61    2468.6     2470.1     790.4      as-expected
+sw_Exec_Witness_UpgradeSameEcu                  04_split_ecu_safety  verified                                  116     0      success     926.42    3005.7     3009.0     983.1      as-expected
+sw_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest  04_split_ecu_safety  verified                                  22      0      success     68.4      1482.5     1476.9     472.9      as-expected
+sw_Exec_Witness_FastForwardRecovery_RootCompromise  04_split_ecu_safety  verified                                  61      0      success     198.09    2087.5     2087.1     684.2      as-expected
+s20_Aux_TimeKeySecrecy                          04_split_ecu_safety  verified                                  2       0      success     20.24     1200.6     1193.0     368.0      as-expected
+s21_Aux_RepoKeySecrecy                          04_split_ecu_safety  verified                                  28      0      success     26.9      1461.9     1454.5     432.7      as-expected
+s22_Aux_DelegKeySecrecy                         04_split_ecu_safety  verified                                  8       0      success     25.14     1181.3     1173.9     353.3      as-expected
+s23_Aux_EcuKeySecrecy                           04_split_ecu_safety  verified                                  34      0      success     26.94     1139.1     1131.6     336.2      as-expected
+sh_H0_EcuOrigin                                 04_split_ecu_safety  verified                                  350     0      success     29.62     1688.2     1682.4     504.7      as-expected
+sh_H0_CreatedOnce                               04_split_ecu_safety  verified                                  39      0      success     21.0      1092.3     1154.9     315.8      as-expected
+sh_H0_UniqueHandle                              04_split_ecu_safety  verified                                  14      0      success     21.66     1072.0     1090.0     302.5      as-expected
+sh_H0_AuthorizedVin                             04_split_ecu_safety  verified                                  70      0      success     25.53     1084.1     1126.2     303.4      as-expected
+sh_H0_Link_Pc                                   04_split_ecu_safety  verified                                  19153   0      success     204.3     17966.3    18004.7    8303.9     as-expected
+sh_H0_Link_DirRoot                              04_split_ecu_safety  verified                                  1757    0      success     48.5      3468.5     3465.6     1393.9     as-expected
+sh_H0_Link_ImgRoot                              04_split_ecu_safety  verified                                  737     0      success     27.85     2467.6     2463.5     1009.7     as-expected
+sh_H0_Link_DirTsSn                              04_split_ecu_safety  verified                                  220     0      success     26.45     1400.3     1393.4     468.2      as-expected
+sh_H0_Link_ImgTsSn                              04_split_ecu_safety  verified                                  250     0      success     26.28     1587.4     1581.1     600.2      as-expected
+sh_H0_Link_DirTgVer                             04_split_ecu_safety  verified                                  1550    0      success     44.15     2840.6     2836.2     1081.0     as-expected
+sh_H0_Link_ImgTgVer                             04_split_ecu_safety  verified                                  16      0      success     25.06     1138.4     1156.3     336.0      as-expected
+sh_H0_Link_DelAVer                              04_split_ecu_safety  verified                                  1319    0      success     41.91     2243.7     2276.2     942.8      as-expected
+sh_H0_Link_DelBVer                              04_split_ecu_safety  verified                                  1319    0      success     50.54     2075.6     2108.2     838.5      as-expected
+sh_H0_Link_RcOwn                                04_split_ecu_safety  verified                                  554     0      success     29.36     2007.1     2001.9     779.8      as-expected
+sh_H0_Link_OwnReport                            04_split_ecu_safety  verified                                  52      0      success     24.19     1080.0     1109.2     311.4      as-expected
+sh_H0_Link_PeerReport                           04_split_ecu_safety  verified                                  52      0      success     24.51     1090.3     1120.7     309.5      as-expected
+sh_H0_Link_Time                                 04_split_ecu_safety  verified                                  294     0      success     28.22     1407.3     1400.6     465.2      as-expected
+sh_H0_Link_Image                                04_split_ecu_safety  verified                                  891     0      success     35.76     2537.1     2533.4     1003.8     as-expected
+sh_H0_Link_RcPeer                               04_split_ecu_safety  verified                                  143     0      success     24.56     1137.1     1180.1     326.1      as-expected
+sh_H0_Fun_Pc                                    04_split_ecu_safety  verified                                  802     0      success     29.38     1341.6     1347.8     427.4      as-expected
+sh_H0_Fun_DirRoot                               04_split_ecu_safety  verified                                  164     0      success     24.02     1162.5     1237.3     333.2      as-expected
+sh_H0_Fun_ImgRoot                               04_split_ecu_safety  verified                                  128     0      success     23.95     1120.2     1176.9     320.4      as-expected
+sh_H0_Fun_DirTsSn                               04_split_ecu_safety  verified                                  62      0      success     23.68     1050.4     1087.1     295.7      as-expected
+sh_H0_Fun_ImgTsSn                               04_split_ecu_safety  verified                                  70      0      success     23.58     1056.2     1100.3     302.1      as-expected
+sh_H0_Fun_DirTgVer                              04_split_ecu_safety  verified                                  28      0      success     22.98     1101.3     1172.6     314.6      as-expected
+sh_H0_Fun_ImgTgVer                              04_split_ecu_safety  verified                                  10      0      success     23.78     1114.3     1131.4     319.4      as-expected
+sh_H0_Fun_DelAVer                               04_split_ecu_safety  verified                                  41      0      success     23.41     1089.3     1119.3     314.3      as-expected
+sh_H0_Fun_DelBVer                               04_split_ecu_safety  verified                                  82      0      success     24.5      1067.2     1134.9     299.1      as-expected
+sh_H0_Fun_RcOwn                                 04_split_ecu_safety  verified                                  22      0      success     23.55     1077.3     1132.2     301.6      as-expected
+sh_H1_KU_TimeKey                                04_split_ecu_safety  verified                                  2       0      success     24.59     1147.2     1139.6     337.0      as-expected
+sh_H1_KU_RepoKey                                04_split_ecu_safety  verified                                  28      0      success     23.89     1355.1     1348.3     396.5      as-expected
+sh_H1_KU_DelegKey                               04_split_ecu_safety  verified                                  8       0      success     23.86     1108.3     1119.2     316.5      as-expected
+sh_H1_KU_EcuKey                                 04_split_ecu_safety  verified                                  18      0      success     25.21     1342.3     1335.8     417.7      as-expected
+sh_H1_Sig_Root                                  04_split_ecu_safety  verified                                  9       0      success     23.12     1097.1     1095.7     313.5      as-expected
+sh_H1_Sig_Targets                               04_split_ecu_safety  verified                                  22      0      success     23.79     1116.5     1114.1     322.6      as-expected
+sh_H1_Sig_Snapshot                              04_split_ecu_safety  verified                                  10      0      success     22.52     1115.1     1113.0     317.6      as-expected
+sh_H1_Sig_Timestamp                             04_split_ecu_safety  verified                                  10      0      success     23.22     1100.5     1098.3     320.7      as-expected
+sh_H1_Sig_Time                                  04_split_ecu_safety  verified                                  4       0      success     23.2      1096.3     1093.8     313.7      as-expected
+sh_H1_Sig_Manifest                              04_split_ecu_safety  verified                                  5       0      success     23.12     1095.2     1093.2     311.1      as-expected
+sh_H3_RepoKeysPrev                              04_split_ecu_safety  verified                                  1180    0      success     37.1      1962.3     2034.1     706.1      as-expected
+sh_H3_Fun_RepoKeys                              04_split_ecu_safety  verified                                  152     0      success     23.33     1099.0     1166.4     313.6      as-expected
+sh_H3_RepoOrigin                                04_split_ecu_safety  verified                                  97      0      success     23.45     1106.4     1161.5     317.7      as-expected
+sh_H3_RepoUnique                                04_split_ecu_safety  verified                                  12      0      success     22.21     1127.1     1131.8     325.1      as-expected
+sh_H3_RepoKeysOrigin                            04_split_ecu_safety  verified                                  61      0      success     23.15     1105.3     1116.0     314.8      as-expected
+sh_H3_RootKeys                                  04_split_ecu_safety  verified                                  6       0      success     20.63     1142.2     1134.9     323.7      as-expected
+sh_H3_RepoVersion                               04_split_ecu_safety  verified                                  74      0      success     23.74     1068.9     1133.7     298.4      as-expected
+sh_H3_RootReleaseStrict                         04_split_ecu_safety  verified                                  6       0      success     21.68     1096.2     1088.3     314.4      as-expected
+sh_H3_KeyCreatedOnce                            04_split_ecu_safety  verified                                  111     0      success     24.94     1129.4     1237.3     321.5      as-expected
+sh_H3_TsKeyHistory                              04_split_ecu_safety  verified                                  67      0      success     23.64     1115.1     1164.8     318.7      as-expected
+sh_H3_TsKeyCreated                              04_split_ecu_safety  verified                                  19      0      success     22.87     1130.4     1135.2     325.1      as-expected
+sh_H3_TsKeyCreatedBefore                        04_split_ecu_safety  verified                                  4       0      success     22.7      1109.2     1101.3     314.7      as-expected
+sh_H3_SnKeyHistory                              04_split_ecu_safety  verified                                  67      0      success     23.53     1159.3     1207.4     334.6      as-expected
+sh_H3_SnKeyCreated                              04_split_ecu_safety  verified                                  19      0      success     23.06     1068.1     1073.1     298.2      as-expected
+sh_H3_SnKeyCreatedBefore                        04_split_ecu_safety  verified                                  4       0      success     22.43     1073.1     1065.4     306.5      as-expected
+sh_H3_RepoKeysInit                              04_split_ecu_safety  verified                                  14      0      success     22.04     1089.1     1081.4     305.7      as-expected
+sh_H3_RepoHandleUnique                          04_split_ecu_safety  verified                                  24      0      success     23.33     1087.2     1116.9     308.7      as-expected
+sh_H3_RootVersionUnique                         04_split_ecu_safety  verified                                  62      0      success     24.47     1098.3     1166.6     310.7      as-expected
+sh_H3_RootOrder                                 04_split_ecu_safety  verified                                  30      0      success     23.05     1114.3     1132.3     320.9      as-expected
+sh_H3_NoOldRootTsKey                            04_split_ecu_safety  verified                                  6       0      success     22.85     1104.4     1102.5     314.2      as-expected
+sh_H3_NoOldRootSnKey                            04_split_ecu_safety  verified                                  6       0      success     23.35     1078.2     1076.6     303.3      as-expected
+sh_H2_DirRootStore                              04_split_ecu_safety  verified                                  63      0      success     25.22     1364.3     1358.3     437.1      as-expected
+sh_H2_ReadDirRoot                               04_split_ecu_safety  verified                                  4       0      success     23.4      1096.0     1088.8     312.9      as-expected
+sh_H2_ImgRootStore                              04_split_ecu_safety  verified                                  73      0      success     25.73     1298.8     1297.7     387.5      as-expected
+sh_H2_ReadImgRoot                               04_split_ecu_safety  verified                                  4       0      success     23.44     1078.2     1070.7     300.4      as-expected
+sh_H2_ImgSnapshotStore                          04_split_ecu_safety  verified                                  169     0      success     46.45     1561.2     1561.2     450.3      as-expected
+sh_H2_ReadImgSnapshot                           04_split_ecu_safety  verified                                  4       0      success     23.33     1106.9     1099.4     314.7      as-expected
+sh_H5_CycleOrigin                               04_split_ecu_safety  verified                                  317     0      success     28.09     1389.3     1401.9     425.6      as-expected
+sh_H5_CycleStartOnce                            04_split_ecu_safety  verified                                  12      0      success     23.24     1117.4     1122.2     317.4      as-expected
+sh_H5_AcceptTimeUnique                          04_split_ecu_safety  verified                                  64      0      success     26.73     1411.4     1405.1     443.2      as-expected
+sh_H5_Rank                                      04_split_ecu_safety  verified                                  1661    0      success     72.9      3429.6     3451.5     1485.8     as-expected
+sh_H5_Contig                                    04_split_ecu_safety  verified                                  417     0      success     34.61     1372.8     1378.3     467.4      as-expected
+sh_H5_CycleTime                                 04_split_ecu_safety  verified                                  47      0      success     23.49     1114.0     1175.1     317.3      as-expected
+sh_H5_CycleTD                                   04_split_ecu_safety  verified                                  178     0      success     22.12     1329.1     1334.1     400.0      as-expected
+sh_H5_CycleIc                                   04_split_ecu_safety  verified                                  142     0      success     26.58     1498.3     1492.1     515.4      as-expected
+sh_H5_UsedSnapshotUnique                        04_split_ecu_safety  verified                                  48      0      success     23.51     1084.3     1133.1     309.4      as-expected
+sh_H5_IcSnapshot                                04_split_ecu_safety  verified                                  5       0      success     24.72     1161.3     1158.7     338.2      as-expected
+sh_H5_Pass2                                     04_split_ecu_safety  verified                                  108     0      success     23.57     1098.6     1173.0     315.8      as-expected
+sh_H5_ExpireChecked                             04_split_ecu_safety  verified                                  129     0      success     22.2      1080.4     1144.2     312.6      as-expected
+sh_H5_InstallResolved                           04_split_ecu_safety  verified                                  575     0      success     42.62     1969.4     1990.5     742.6      as-expected
+sh_H5_DistributeResolved                        04_split_ecu_safety  verified                                  16      0      success     22.87     1181.5     1185.7     358.0      as-expected
+sh_H5_DirectorAuthorized                        04_split_ecu_safety  verified                                  148     0      success     47.53     1610.5     1653.7     455.3      as-expected
+sh_H5_DirectorAuthorized_Dist                   04_split_ecu_safety  verified                                  148     0      success     47.09     1631.0     1690.7     456.0      as-expected
+sh_H5_ImageAuthorized                           04_split_ecu_safety  verified                                  4447    0      success     1016.66   11404.0    11466.2    4128.7     as-expected
+sh_H4_RcOwn                                     04_split_ecu_safety  verified                                  70      0      success     23.36     1108.4     1157.0     316.2      as-expected
+sh_H4_DirRootVer                                04_split_ecu_safety  verified                                  97      0      success     24.44     1160.3     1226.0     331.7      as-expected
+sh_H4_ImgRootVer                                04_split_ecu_safety  verified                                  70      0      success     24.41     1094.6     1142.3     310.7      as-expected
+sh_H4_ImgTgVer                                  04_split_ecu_safety  verified                                  22      0      success     23.36     1097.3     1113.5     312.0      as-expected
+sh_H4_DelAVer                                   04_split_ecu_safety  verified                                  83      0      success     24.21     1150.5     1180.1     330.8      as-expected
+sh_H4_DelBVer                                   04_split_ecu_safety  verified                                  162     0      success     25.93     1125.6     1185.2     319.1      as-expected
+sh_H4_DirTsSn                                   04_split_ecu_safety  verified                                  100     0      success     25.05     1091.4     1159.7     308.9      as-expected
+sh_H4_ImgTsSn                                   04_split_ecu_safety  verified                                  120     0      success     24.85     1098.3     1143.5     310.3      as-expected
+sh_H5_DtvSetWrites                              04_split_ecu_safety  verified                                  4       0      success     21.43     1141.1     1133.9     327.1      as-expected
+sh_H5_DtgNoWrite                                04_split_ecu_safety  verified                                  446     0      success     46.69     1715.5     1766.1     511.5      as-expected
+sh_H5_DirTgVerStable                            04_split_ecu_safety  verified                                  9       0      success     19.72     1115.2     1119.9     317.1      as-expected
+sh_H5_PImgOrigin                                04_split_ecu_safety  verified                                  8       0      success     19.97     1127.2     1137.3     323.5      as-expected
+sh_H5_DtgNoWritePartial                         04_split_ecu_safety  verified                                  349     0      success     34.22     1363.3     1391.4     407.7      as-expected
+sh_H5_DirTgVerStablePartial                     04_split_ecu_safety  verified                                  9       0      success     23.45     1074.4     1078.4     301.8      as-expected
+sh_H4_DirTgVerStep                              04_split_ecu_safety  verified                                  45      0      success     23.81     1061.2     1110.0     300.3      as-expected
+sh_H4_DirTgVer                                  04_split_ecu_safety  verified                                  107     0      success     25.01     1110.4     1183.5     317.5      as-expected
+sh_H6_OwnReportStore                            04_split_ecu_safety  verified                                  11      0      success     22.13     1076.1     1081.0     304.8      as-expected
+sh_H6_ReadOwnReport                             04_split_ecu_safety  verified                                  4       0      success     20.51     1100.9     1094.0     316.1      as-expected
+sh_H6_PeerReportStore                           04_split_ecu_safety  verified                                  14      0      success     19.96     1108.3     1113.0     317.6      as-expected
+sh_H6_ReadPeerReport                            04_split_ecu_safety  verified                                  6       0      success     21.45     1073.4     1071.5     306.7      as-expected
+sh_H1_Sig_Report                                04_split_ecu_safety  verified                                  19      0      success     19.99     1093.5     1097.9     310.8      as-expected
+sh_I3_FullPhases                                04_split_ecu_safety  verified                                  136     0      success     22.89     1080.6     1163.1     304.2      as-expected
+sh_I3_PartialPhases                             04_split_ecu_safety  verified                                  16      0      success     22.61     1094.1     1098.7     315.2      as-expected
+si_I1_PcSingle                                  04_split_ecu_safety  verified                                  4       0      success     20.97     1105.1     1097.1     316.5      as-expected
+si_I1_StoresSingle                              04_split_ecu_safety  verified                                  45      0      success     22.7      1115.3     1187.1     318.6      as-expected
+si_I3_DtgIsFull                                 04_split_ecu_safety  verified                                  16      0      success     20.68     1103.3     1120.2     317.2      as-expected
+si_I3_PtgIsPartial                              04_split_ecu_safety  verified                                  5       0      success     22.51     1085.9     1084.6     307.3      as-expected
+si_I2_NatStores                                 04_split_ecu_safety  verified                                  128     0      success     23.72     1065.3     1127.4     298.3      as-expected
+sNRB_Aux_TimeKeySecrecy                         04_split_ecu_safety  verified                                  2       0      success     24.93     1118.2     1111.2     323.8      as-expected
+sNRB_Aux_RepoKeySecrecy                         04_split_ecu_safety  verified                                  28      0      success     27.57     1357.4     1349.9     390.0      as-expected
+sNRB_Aux_DelegKeySecrecy                        04_split_ecu_safety  verified                                  8       0      success     25.01     1132.2     1124.2     331.5      as-expected
+sNRB_Aux_EcuKeySecrecy                          04_split_ecu_safety  verified                                  34      0      success     29.11     1149.3     1141.7     340.2      as-expected
+sNRB_H0_EcuOrigin                               04_split_ecu_safety  verified                                  350     0      success     30.68     1653.2     1658.9     466.5      as-expected
+sNRB_H0_CreatedOnce                             04_split_ecu_safety  verified                                  39      0      success     23.43     1091.2     1157.6     309.6      as-expected
+sNRB_H0_UniqueHandle                            04_split_ecu_safety  verified                                  14      0      success     23.09     1082.2     1099.8     307.9      as-expected
+sNRB_H0_AuthorizedVin                           04_split_ecu_safety  verified                                  70      0      success     26.45     1187.1     1230.8     349.9      as-expected
+sNRB_H0_Link_DirRoot                            04_split_ecu_safety  verified                                  1757    0      success     48.56     3392.1     3389.9     1364.5     as-expected
+sNRB_H0_Link_ImgRoot                            04_split_ecu_safety  verified                                  737     0      success     30.65     2130.0     2125.2     847.2      as-expected
+sNRB_H0_Link_RcOwn                              04_split_ecu_safety  verified                                  554     0      success     29.22     1456.0     1511.0     488.8      as-expected
+sNRB_H0_Link_OwnReport                          04_split_ecu_safety  verified                                  52      0      success     21.66     1130.2     1159.6     323.5      as-expected
+sNRB_H0_Link_PeerReport                         04_split_ecu_safety  verified                                  52      0      success     24.4      1134.4     1161.7     326.4      as-expected
+sNRB_H0_Fun_RcOwn                               04_split_ecu_safety  verified                                  22      0      success     22.75     1076.2     1131.9     303.9      as-expected
+sNRB_H1_KU_RepoKey                              04_split_ecu_safety  verified                                  28      0      success     26.73     1340.3     1333.5     409.6      as-expected
+sNRB_H1_KU_DelegKey                             04_split_ecu_safety  verified                                  8       0      success     22.63     1117.0     1127.7     315.2      as-expected
+sNRB_H1_KU_EcuKey                               04_split_ecu_safety  verified                                  18      0      success     25.86     1375.4     1368.6     394.5      as-expected
+sNRB_H3_RepoKeysPrev                            04_split_ecu_safety  verified                                  1180    0      success     38.0      2772.5     2769.1     1093.7     as-expected
+sNRB_H3_RepoKeysOrigin                          04_split_ecu_safety  verified                                  61      0      success     23.52     1112.2     1129.6     316.7      as-expected
+sNRB_H3_RootKeys                                04_split_ecu_safety  verified                                  6       0      success     23.36     1099.0     1091.2     310.7      as-expected
+sNRB_H3_KeyCreatedOnce                          04_split_ecu_safety  verified                                  111     0      success     24.64     1116.6     1254.6     318.0      as-expected
+sNRB_H2_DirRootStore                            04_split_ecu_safety  verified                                  63      0      success     23.86     1094.1     1162.3     315.3      as-expected
+sNRB_H2_ReadDirRoot                             04_split_ecu_safety  verified                                  4       0      success     23.15     1084.8     1077.7     309.1      as-expected
+sNRB_H2_ImgRootStore                            04_split_ecu_safety  verified                                  73      0      success     24.14     1376.6     1370.0     437.8      as-expected
+sNRB_H2_ReadImgRoot                             04_split_ecu_safety  verified                                  4       0      success     19.89     1116.2     1108.1     321.0      as-expected
+sNRB_H5_CycleTD                                 04_split_ecu_safety  verified                                  178     0      success     25.65     1315.5     1320.6     398.4      as-expected
+sNRB_H5_CycleIc                                 04_split_ecu_safety  verified                                  142     0      success     24.85     1339.3     1344.4     420.4      as-expected
+sNRB_H5_Pass2                                   04_split_ecu_safety  verified                                  108     0      success     24.73     1120.0     1194.9     322.0      as-expected
+sNRB_H5_InstallResolved                         04_split_ecu_safety  verified                                  575     0      success     43.14     1906.2     1919.1     708.2      as-expected
+sNRB_H5_DistributeResolved                      04_split_ecu_safety  verified                                  16      0      success     24.39     1135.1     1139.5     331.7      as-expected
+sNRB_H5_DirectorAuthorized                      04_split_ecu_safety  verified                                  148     0      success     47.97     1664.1     1670.6     460.0      as-expected
+sNRB_H5_DirectorAuthorized_Dist                 04_split_ecu_safety  verified                                  148     0      success     47.75     1665.4     1680.3     454.8      as-expected
+sNRB_H5_ImageAuthorized                         04_split_ecu_safety  verified                                  4447    0      success     1005.7    11574.0    11647.9    4089.8     as-expected
+sNRB_H4_RcOwn                                   04_split_ecu_safety  verified                                  70      0      success     23.97     1125.0     1180.6     323.8      as-expected
+sNRB_H6_OwnReportStore                          04_split_ecu_safety  verified                                  11      0      success     23.46     1102.3     1107.2     310.8      as-expected
+sNRB_H6_ReadOwnReport                           04_split_ecu_safety  verified                                  4       0      success     23.13     1099.2     1091.8     315.2      as-expected
+sNRB_H6_PeerReportStore                         04_split_ecu_safety  verified                                  14      0      success     23.18     1094.3     1099.0     310.1      as-expected
+sNRB_H6_ReadPeerReport                          04_split_ecu_safety  verified                                  6       0      success     20.64     1073.3     1071.4     307.5      as-expected
+sNRB_H1_Sig_Report                              04_split_ecu_safety  verified                                  19      0      success     23.75     1315.2     1308.3     416.0      as-expected
+f_Exec_PartialUpdate                            05_fidelity_fixes   verified                                  160     0      success     1159.12   4060.4     4071.5     1275.7     as-expected
+f_Exec_FullUpdate                               05_fidelity_fixes   verified                                  286     0      success     2664.02   6630.6     6652.2     2121.1     as-expected
+f_Attack_WallClock_StaleAttestation             05_fidelity_fixes   verified                                  59      0      success     116.79    1533.1     1531.6     447.2      as-expected
+f_Exec_Delegation                               05_fidelity_fixes   verified                                  206     0      success     1247.94   4073.7     4085.4     1276.1     as-expected
+f_Exec_MultiRoleDelegation                      05_fidelity_fixes   verified                                  217     0      success     1617.52   4424.7     4437.7     1373.3     as-expected
+f_Exec_Encrypted                                05_fidelity_fixes   verified                                  161     0      success     1806.51   8041.3     8062.9     2604.0     as-expected
+f_Exec_FastForwardRecovery                      05_fidelity_fixes   verified                                  106     0      success     356.94    2300.7     2300.9     704.6      as-expected
+f_Exec_Witness_X0_RootRotationKeepTsSn          05_fidelity_fixes   verified                                  5       0      success     21.66     1110.0     1108.3     322.1      as-expected
+f_Exec_Witness_E2_DelegationsOnlyTargets        05_fidelity_fixes   verified                                  7       0      success     22.91     1165.3     1163.4     338.5      as-expected
+f_Exec_Witness_Y1_DelegatedKeyCompromise        05_fidelity_fixes   verified                                  5       0      success     23.43     1125.8     1125.2     324.0      as-expected
+f_Exec_Witness_Y2_ImageRepoStorageLeak          05_fidelity_fixes   verified                                  6       0      success     21.06     1196.0     1194.4     351.9      as-expected
+f_Exec_Witness_Y3_DirectorStorageLeak           05_fidelity_fixes   verified                                  6       0      success     24.53     1056.9     1054.9     301.3      as-expected
+f_Exec_Witness_Y4_EcuCompromise                 05_fidelity_fixes   verified                                  5       0      success     24.4      1170.3     1167.8     345.8      as-expected
+f_Exec_Witness_H03_DirRootUpdateKeepTsSn        05_fidelity_fixes   verified                                  21      0      success     60.63     1331.9     1329.7     385.1      as-expected
+f_Exec_Witness_H10_EmptyDirectorTargets         05_fidelity_fixes   verified                                  60      0      success     139.22    1739.8     1738.6     545.3      as-expected
+f_Exec_Witness_H12_ImgRootUpdateKeepTsSn        05_fidelity_fixes   verified                                  72      0      success     481.85    2437.3     2438.1     755.0      as-expected
+f_Exec_Witness_H13_ImgRootUpdateRotateTsSn      05_fidelity_fixes   verified                                  73      0      success     563.22    2943.6     2945.4     913.1      as-expected
+f_Exec_Witness_J07_DelegationMissNonTerminating  05_fidelity_fixes   verified                                  142     0      success     984.03    3511.5     3520.4     1071.9     as-expected
+f_Exec_Witness_J08_DelegationMissTerminating    05_fidelity_fixes   verified                                  141     0      success     988.67    3549.7     3558.1     1091.2     as-expected
+f_Exec_Witness_J10_MultiRoleThr1FirstRole       05_fidelity_fixes   verified                                  149     0      success     1032.95   3445.1     3455.5     1055.5     as-expected
+f_Exec_Witness_J11_MultiRoleThr1SecondRole      05_fidelity_fixes   verified                                  156     0      success     1330.23   5074.2     5088.4     1584.5     as-expected
+f_Exec_Witness_K05_FullSecondaryEncryptedInstall  05_fidelity_fixes   verified                                  151     0      success     1911.05   5257.6     5270.6     1672.6     as-expected
+f_Exec_Witness_H17_ImageSnapshotUnchanged       05_fidelity_fixes   verified                                  325     0      success     5691.0    8635.4     8661.2     2884.8     as-expected
+f_Exec_Witness_H07_DirectorSnapshotUnchanged    05_fidelity_fixes   verified                                  101     0      success     198.42    1863.1     1862.9     581.7      as-expected
+f_Exec_Witness_H16_ImageSnapshotReplaced_Guided  05_fidelity_fixes   verified                                  367     0      success     15480.0   43184.6    43313.3    15360.4    as-expected
+f_Exec_Witness_TwoInstallsSameEcu               05_fidelity_fixes   verified                                  99      0      success     443.36    2220.5     2222.1     696.9      as-expected
+f_Exec_Witness_UpgradeSameEcu                   05_fidelity_fixes   verified                                  116     0      success     922.96    2907.5     2911.2     964.4      as-expected
+f_Exec_Witness_H04_DirRootUpdateRotateTsSn_Honest  05_fidelity_fixes   verified                                  22      0      success     69.54     1406.4     1400.5     363.4      as-expected
+f_Aux_TimeKeySecrecy                            05_fidelity_fixes   verified                                  2       0      success     23.49     1192.4     1184.1     347.4      as-expected
+f_Aux_RepoKeySecrecy                            05_fidelity_fixes   verified                                  28      0      success     24.1      1418.1     1411.7     429.0      as-expected
+f_Aux_DelegKeySecrecy                           05_fidelity_fixes   verified                                  8       0      success     25.64     1184.2     1176.5     350.2      as-expected
+f_Aux_EcuKeySecrecy                             05_fidelity_fixes   verified                                  34      0      success     29.88     1167.3     1159.7     344.4      as-expected
+f_H0_EcuOrigin                                  05_fidelity_fixes   verified                                  359     0      success     31.53     1752.4     1746.5     528.6      as-expected
+f_H0_CreatedOnce                                05_fidelity_fixes   verified                                  39      0      success     24.3      1150.6     1213.7     328.8      as-expected
+f_H0_UniqueHandle                               05_fidelity_fixes   verified                                  14      0      success     23.64     1152.0     1169.6     329.0      as-expected
+f_H0_Link_Pc                                    05_fidelity_fixes   verified                                  19435   0      success     216.28    25584.5    25637.9    11905.6    as-expected
+f_H0_Link_DirRoot                               05_fidelity_fixes   verified                                  2000    0      success     59.55     4481.2     4480.2     1903.8     as-expected
+f_H0_Link_ImgRoot                               05_fidelity_fixes   verified                                  737     0      success     33.16     2242.8     2237.6     894.2      as-expected
+f_H0_Link_DirTsSn                               05_fidelity_fixes   verified                                  220     0      success     27.39     1379.3     1396.7     455.7      as-expected
+f_H0_Link_ImgTsSn                               05_fidelity_fixes   verified                                  250     0      success     26.76     1477.5     1471.1     529.4      as-expected
+f_H0_Link_DirTgVer                              05_fidelity_fixes   verified                                  1793    0      success     52.45     3590.6     3588.2     1397.2     as-expected
+f_H0_Link_ImgTgVer                              05_fidelity_fixes   verified                                  16      0      success     24.73     1168.3     1185.0     345.4      as-expected
+f_H0_Link_DelAVer                               05_fidelity_fixes   verified                                  1319    0      success     40.15     2309.6     2342.1     970.2      as-expected
+f_H0_Link_DelBVer                               05_fidelity_fixes   verified                                  1319    0      success     51.54     2539.1     2572.4     1059.9     as-expected
+f_H0_Link_RcOwn                                 05_fidelity_fixes   verified                                  554     0      success     31.07     2062.3     2056.8     800.4      as-expected
+f_H0_Link_OwnReport                             05_fidelity_fixes   verified                                  52      0      success     24.09     1118.1     1148.7     322.1      as-expected
+f_H0_Link_PeerReport                            05_fidelity_fixes   verified                                  52      0      success     22.8      1151.2     1181.4     333.8      as-expected
+f_H0_Link_Time                                  05_fidelity_fixes   verified                                  294     0      success     25.16     1549.4     1543.4     538.3      as-expected
+f_H0_Link_Image                                 05_fidelity_fixes   verified                                  891     0      success     36.95     2470.3     2466.2     968.8      as-expected
+f_H0_Link_RcPeer                                05_fidelity_fixes   verified                                  143     0      success     25.35     1157.3     1200.8     338.2      as-expected
+f_H0_Fun_Pc                                     05_fidelity_fixes   verified                                  802     0      success     30.77     1455.2     1449.1     506.5      as-expected
+f_H0_Fun_DirRoot                                05_fidelity_fixes   verified                                  164     0      success     24.65     1143.1     1219.1     330.4      as-expected
+f_H0_Fun_ImgRoot                                05_fidelity_fixes   verified                                  128     0      success     24.66     1123.3     1179.3     321.3      as-expected
+f_H1_KU_RepoKey                                 05_fidelity_fixes   verified                                  28      0      success     27.61     1381.1     1374.4     427.4      as-expected
+f_H3_RepoKeysPrev                               05_fidelity_fixes   verified                                  1180    0      success     37.43     2101.5     2180.2     767.3      as-expected
+f_H3_Fun_RepoKeys                               05_fidelity_fixes   verified                                  152     0      success     24.51     1125.1     1194.1     320.1      as-expected
+f_H3_RepoOrigin                                 05_fidelity_fixes   verified                                  97      0      success     24.56     1142.9     1196.8     327.4      as-expected
+f_H3_RepoUnique                                 05_fidelity_fixes   verified                                  12      0      success     23.73     1161.2     1166.4     338.7      as-expected
+f_H3_RepoKeysOrigin                             05_fidelity_fixes   verified                                  61      0      success     23.78     1159.4     1176.2     337.8      as-expected
+f_H3_RootKeys                                   05_fidelity_fixes   verified                                  6       0      success     23.57     1093.1     1085.9     312.8      as-expected
+f_H3_RepoVersion                                05_fidelity_fixes   verified                                  74      0      success     24.51     1117.4     1182.1     324.1      as-expected
+f_H3_RootReleaseStrict                          05_fidelity_fixes   verified                                  6       0      success     24.0      1089.1     1082.0     308.9      as-expected
+f_H3_KeyCreatedOnce                             05_fidelity_fixes   verified                                  111     0      success     25.86     1136.2     1270.0     325.5      as-expected
+f_H3_TsKeyHistory                               05_fidelity_fixes   verified                                  67      0      success     24.22     1141.3     1189.5     329.0      as-expected
+f_H3_TsKeyCreated                               05_fidelity_fixes   verified                                  19      0      success     23.92     1118.3     1122.9     322.3      as-expected
+f_H3_TsKeyCreatedBefore                         05_fidelity_fixes   verified                                  4       0      success     23.44     1132.1     1125.2     324.7      as-expected
+f_H3_SnKeyHistory                               05_fidelity_fixes   verified                                  67      0      success     24.23     1087.4     1136.6     313.2      as-expected
+f_H3_SnKeyCreated                               05_fidelity_fixes   verified                                  19      0      success     24.0      1134.0     1138.3     322.3      as-expected
+f_H3_SnKeyCreatedBefore                         05_fidelity_fixes   verified                                  4       0      success     23.51     1113.3     1105.9     322.7      as-expected
+f_H3_RepoKeysInit                               05_fidelity_fixes   verified                                  14      0      success     23.44     1142.2     1134.9     325.6      as-expected
+f_H3_RepoHandleUnique                           05_fidelity_fixes   verified                                  24      0      success     22.49     1222.4     1243.9     373.4      as-expected
+f_H3_RootVersionUnique                          05_fidelity_fixes   verified                                  62      0      success     24.09     1082.3     1138.7     313.2      as-expected
+f_H3_RootOrder                                  05_fidelity_fixes   verified                                  30      0      success     23.9      1116.5     1133.7     321.4      as-expected
+f_H3_NoOldRootTsKey                             05_fidelity_fixes   verified                                  6       0      success     24.0      1129.0     1127.1     323.0      as-expected
+f_H3_NoOldRootSnKey                             05_fidelity_fixes   verified                                  6       0      success     23.58     1101.1     1099.8     317.2      as-expected
+f_H2_DirRootStore                               05_fidelity_fixes   verified                                  63      0      success     25.11     1157.1     1228.8     334.4      as-expected
+f_H2_ReadDirRoot                                05_fidelity_fixes   verified                                  4       0      success     23.59     1098.5     1090.7     313.3      as-expected
+f_H2_ImgRootStore                               05_fidelity_fixes   verified                                  73      0      success     26.24     1174.3     1227.8     341.3      as-expected
+f_H2_ReadImgRoot                                05_fidelity_fixes   verified                                  4       0      success     22.43     1139.2     1132.1     324.4      as-expected
+f_H5_CycleOrigin                                05_fidelity_fixes   verified                                  326     0      success     30.45     1446.3     1452.5     458.2      as-expected
+f_H5_CycleStartOnce                             05_fidelity_fixes   verified                                  12      0      success     23.7      1135.3     1140.3     324.1      as-expected
+f_H5_Rank                                       05_fidelity_fixes   verified                                  1608    0      success     73.08     2407.7     2441.1     1003.8     as-expected
+f_H5_CycleIc                                    05_fidelity_fixes   verified                                  142     0      success     27.7      1346.3     1352.2     407.5      as-expected
+f_H5_UsedSnapshotUnique                         05_fidelity_fixes   verified                                  48      0      success     24.4      1125.3     1163.5     327.0      as-expected
+f_H5_IcSnapshot                                 05_fidelity_fixes   verified                                  5       0      success     22.73     1207.1     1204.5     367.9      as-expected
+f_H4_DirRootVer                                 05_fidelity_fixes   verified                                  97      0      success     23.17     1114.4     1180.9     319.3      as-expected
+f_H4_ImgRootVer                                 05_fidelity_fixes   verified                                  70      0      success     24.9      1123.9     1176.7     325.3      as-expected
+f_I3_FullPhases                                 05_fidelity_fixes   verified                                  136     0      success     25.11     1150.6     1236.5     334.4      as-expected
+f_I3_PartialPhases                              05_fidelity_fixes   verified                                  16      0      success     23.98     1120.2     1125.8     322.6      as-expected
+f_I1_PcSingle                                   05_fidelity_fixes   verified                                  4       0      success     22.67     1065.2     1058.0     303.7      as-expected
+f_I1_StoresSingle                               05_fidelity_fixes   verified                                  45      0      success     21.51     1119.2     1185.5     321.5      as-expected
+f_I3_DtgIsFull                                  05_fidelity_fixes   verified                                  16      0      success     24.31     1092.4     1109.7     315.3      as-expected
+f_I3_PtgIsPartial                               05_fidelity_fixes   verified                                  5       0      success     23.93     1140.4     1137.8     329.3      as-expected
+f_I2_NatStores                                  05_fidelity_fixes   verified                                  128     0      success     25.39     1125.0     1186.7     320.5      as-expected
+fF_Exec_PartialUpdate_FreshTime                 05_fidelity_fixes   verified                                  164     0      success     1376.17   4144.4     4155.7     1296.3     as-expected
+fF_Exec_FullUpdate_FreshTime                    05_fidelity_fixes   verified                                  290     0      success     3021.96   6781.5     6803.8     2162.8     as-expected
+fF_Exec_PartialUpdate_FreshTime_ClockTick       05_fidelity_fixes   verified                                  166     0      success     1377.06   4164.7     4176.5     1304.6     as-expected
+fF_Aux_TimeKeySecrecy                           05_fidelity_fixes   verified                                  2       0      success     23.86     1196.0     1189.0     353.3      as-expected
+fF_Aux_RepoKeySecrecy                           05_fidelity_fixes   verified                                  28      0      success     28.04     1439.1     1432.3     430.5      as-expected
+fF_Aux_DelegKeySecrecy                          05_fidelity_fixes   verified                                  8       0      success     22.68     1161.4     1154.0     346.4      as-expected
+fF_Aux_EcuKeySecrecy                            05_fidelity_fixes   verified                                  34      0      success     30.38     1171.1     1164.1     348.9      as-expected
+fF_H1_KU_TimeKey                                05_fidelity_fixes   verified                                  2       0      success     25.58     1167.2     1159.3     349.3      as-expected
+fF_H5_AcceptTimeUnique                          05_fidelity_fixes   verified                                  64      0      success     27.74     1309.4     1327.9     412.9      as-expected
+fF_H5_CycleTime                                 05_fidelity_fixes   verified                                  47      0      success     25.14     1420.1     1413.3     460.2      as-expected
+fF_H5_CycleTD                                   05_fidelity_fixes   verified                                  178     0      success     26.67     1457.2     1451.1     473.4      as-expected
+fF_H5_ExpireChecked                             05_fidelity_fixes   verified                                  129     0      success     24.49     1432.2     1425.0     498.7      as-expected
+fF_F4_ClockOrigin                               05_fidelity_fixes   verified                                  13      0      success     24.26     1152.0     1156.5     333.5      as-expected
+fF_F4_ClockUnique                               05_fidelity_fixes   verified                                  2       0      success     4.67      430.1      421.4      80.6       as-expected
+fF_F4_Fun_Clock                                 05_fidelity_fixes   verified                                  8       0      success     25.5      1130.2     1141.2     326.2      as-expected
+fF_F4_ClockMonotonic                            05_fidelity_fixes   verified                                  86      0      success     25.92     1113.4     1125.2     316.4      as-expected
+fF_F4_TokenFresh                                05_fidelity_fixes   verified                                  6       0      success     21.99     1149.5     1153.0     342.2      as-expected
+fF_F4_AcceptedTimeAttested                      05_fidelity_fixes   verified                                  28      0      success     25.8      1095.4     1136.0     313.6      as-expected
+fS_Attack_DirectorPlusApplicableSupplier        05_fidelity_fixes   verified                                  140     0      success     485.2     3582.6     3587.1     1213.4     as-expected
+fS_Aux_TimeKeySecrecy                           05_fidelity_fixes   verified                                  2       0      success     24.65     1158.3     1150.7     342.4      as-expected
+fS_Aux_RepoKeySecrecy                           05_fidelity_fixes   verified                                  28      0      success     28.28     1412.1     1405.4     409.3      as-expected
+fS_Aux_DelegKeySecrecy                          05_fidelity_fixes   verified                                  8       0      success     25.49     1175.1     1167.9     346.2      as-expected
+fS_Aux_EcuKeySecrecy                            05_fidelity_fixes   verified                                  34      0      success     29.44     1183.3     1175.2     352.9      as-expected
+fS_H0_AuthorizedVin                             05_fidelity_fixes   verified                                  70      0      success     26.99     1115.5     1158.3     322.9      as-expected
+fS_H0_Link_DirRoot                              05_fidelity_fixes   verified                                  2000    0      success     59.15     4688.4     4688.1     2028.0     as-expected
+fS_H0_Link_ImgRoot                              05_fidelity_fixes   verified                                  737     0      success     32.6      2246.1     2242.2     896.0      as-expected
+fS_H1_KU_RepoKey                                05_fidelity_fixes   verified                                  28      0      success     27.32     1405.0     1398.7     428.2      as-expected
+fS_H1_KU_DelegKey                               05_fidelity_fixes   verified                                  8       0      success     24.2      1128.1     1139.2     321.1      as-expected
+fS_H3_RepoKeysPrev                              05_fidelity_fixes   verified                                  1180    0      success     38.52     2752.0     2748.7     1077.1     as-expected
+fS_H3_RepoKeysOrigin                            05_fidelity_fixes   verified                                  61      0      success     21.92     1132.0     1149.9     326.9      as-expected
+fS_H3_RootKeys                                  05_fidelity_fixes   verified                                  6       0      success     23.3      1142.5     1134.9     331.0      as-expected
+fS_H3_KeyCreatedOnce                            05_fidelity_fixes   verified                                  111     0      success     25.47     1111.3     1228.6     319.4      as-expected
+fS_H2_DirRootStore                              05_fidelity_fixes   verified                                  63      0      success     25.77     1397.3     1390.7     447.1      as-expected
+fS_H2_ReadDirRoot                               05_fidelity_fixes   verified                                  4       0      success     23.76     1147.1     1139.5     334.8      as-expected
+fS_H2_ImgRootStore                              05_fidelity_fixes   verified                                  73      0      success     26.29     1396.3     1390.1     447.6      as-expected
+fS_H2_ReadImgRoot                               05_fidelity_fixes   verified                                  4       0      success     23.76     1108.3     1100.9     318.5      as-expected
+fS_H5_CycleTD                                   05_fidelity_fixes   verified                                  178     0      success     27.12     1378.2     1371.6     433.9      as-expected
+fS_H5_CycleIc                                   05_fidelity_fixes   verified                                  142     0      success     28.35     1526.7     1520.1     524.4      as-expected
+fS_H5_Pass2                                     05_fidelity_fixes   verified                                  108     0      success     26.28     1121.1     1201.3     322.4      as-expected
+fS_H5_InstallResolved                           05_fidelity_fixes   verified                                  575     0      success     45.89     1934.2     1958.5     726.1      as-expected
+fS_H5_DirectorAuthorized                        05_fidelity_fixes   verified                                  148     0      success     41.51     1689.9     1696.4     470.5      as-expected
+fS_H5_ImageAuthorized                           05_fidelity_fixes   verified                                  22763   0      success     3516.29   67734.0    67923.8    25975.4    as-expected
+fN_Attack_ManifestReplay_NoNonceCheck           05_fidelity_fixes   verified                                  20      0      success     44.17     1246.4     1244.6     341.1      as-expected
+fR_Attack_SameMetadata_ImageRollback_NoReleaseCounter  05_fidelity_fixes   verified                                  116     0      success     941.85    3044.6     3048.0     997.3      as-expected
+s200_Sec_InstallIntegrity                       04_split_ecu_safety  verified                                  62      0      success     21.0      1123.4     1159.7     323.1      as-expected
+s201_Sec_CompromiseResilience                   04_split_ecu_safety  verified                                  31      0      success     20.81     1110.3     1121.4     315.1      as-expected
+s202_Sec_NoRollback                             04_split_ecu_safety  verified                                  330     0      success     32.35     1530.3     1523.9     576.8      as-expected
+s203_Sec_NoImageRollback                        04_split_ecu_safety  verified                                  38      0      success     21.38     1145.0     1169.2     329.5      as-expected
+s205_Sec_NoFreeze_CheckedInCycle                04_split_ecu_safety  verified                                  9       0      success     23.56     1109.1     1114.1     312.2      as-expected
+s206_Sec_NoMixAndMatch                          04_split_ecu_safety  verified                                  4903    0      success     530.52    11519.6    11551.6    4172.5     as-expected
+s209_Sec_DirectorControlsPartial_HonestDirector  04_split_ecu_safety  verified                                  264     0      success     98.87     1915.1     1950.4     578.5      as-expected
+s210_Sec_FastForwardRecovery                    04_split_ecu_safety  verified                                  104     0      success     25.17     1125.4     1140.3     325.7      as-expected
+s211_Sec_ImageConfidentiality                   04_split_ecu_safety  verified                                  10      0      success     25.24     1216.4     1220.6     371.4      as-expected
+s212_Sec_VersionReportAuthenticity              04_split_ecu_safety  verified                                  820     0      success     166.15    3286.1     3302.5     1152.0     as-expected
+s213_Sec_PrimaryForwardIntegrity                04_split_ecu_safety  verified                                  24      0      success     23.07     1098.2     1109.5     319.5      as-expected
+s214_Sec_NoMixAndMatch_JointTargets             04_split_ecu_safety  verified                                  14      0      success     23.59     1085.1     1076.9     309.9      as-expected
+s215_Sec_FastForwardRecovery_RootKeyOnly        04_split_ecu_safety  verified                                  104     0      success     27.18     1079.5     1090.8     308.6      as-expected
+sNRB_Sec_InstallIntegrity                       04_split_ecu_safety  verified                                  62      0      success     25.34     1089.4     1123.9     306.5      as-expected
+sNRB_Sec_NoImageRollback                        04_split_ecu_safety  verified                                  38      0      success     22.4      1101.6     1124.0     313.5      as-expected
+sNRB_Sec_DirectorControlsPartial_HonestDirector  04_split_ecu_safety  verified                                  264     0      success     102.96    1947.3     1977.3     572.7      as-expected
+sNRB_Sec_VersionReportAuthenticity              04_split_ecu_safety  verified                                  820     0      success     159.78    3109.5     3124.9     1096.0     as-expected
+sNRB_Sec_PrimaryForwardIntegrity                04_split_ecu_safety  verified                                  24      0      success     25.24     1156.4     1160.1     342.0      as-expected
+f_Sec_DirectorTargetsVehicleBinding             05_fidelity_fixes   verified                                  325     0      success     88.61     2034.1     2034.6     617.7      as-expected
+f_Sec_DirectorEmptyTargetsVehicleBinding        05_fidelity_fixes   verified                                  377     0      success     81.63     2003.9     2005.4     588.6      as-expected
+f_Sec_NoMixAndMatch_JointTargets                05_fidelity_fixes   verified                                  14      0      success     24.33     1118.8     1111.7     317.9      as-expected
+f_Sec_FastForwardRecovery                       05_fidelity_fixes   verified                                  104     0      success     26.94     1154.5     1171.5     332.8      as-expected
+fF_Sec_NoFreeze_WallClock                       05_fidelity_fixes   verified                                  35      0      success     25.92     1170.4     1188.5     347.0      as-expected
+fS_Sec_CompromiseResilience_TopLevelOrDisjointSupplier  05_fidelity_fixes   verified                                  35      0      success     24.87     1138.2     1149.7     331.2      as-expected
+=== invocation 2026-12-02T19:59:59Z | mode=systemd | MemoryMax=100G swap=0 timeout=21600s | +RTS -N4 -A64m -qn2 -M80G -s -RTS ===
+    tamarin-prover 1.12.0, (C) David Basin, Cas Cremers, Jannik Dreier, Simon Meier, Ralf Sasse, Benedikt Schmidt, 2010-2023
+    Maude version 3.5.1
+    Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+run_id                                          track               verdict                                   steps   exit   systemd     wall_s    rss_MiB    cg_MiB     ghc_MiB    assessment
+h03d_wf_fidelity_no_derivcheck_FRESH_TIME_ATTESTATION  01_hygiene          wf_warnings                               NA      0      success     243.85    433.3      425.0      63.7       as-expected
+h06b_wf_split_ecu_targets_binding               01_hygiene          wf_ok                                     NA      0      success     242.94    436.4      428.0      55.6       as-expected
+h23b_pre_split_ecu_targets_binding              01_hygiene          precomputed (deconstructions complete)    NA      0      success     22.6      1063.5     1056.4     303.4      as-expected
+sTB_Aux_TimeKeySecrecy                          04_split_ecu_safety  verified                                  2       0      success     23.62     1124.8     1117.8     329.3      as-expected
+sTB_Aux_RepoKeySecrecy                          04_split_ecu_safety  verified                                  28      0      success     26.71     1433.7     1426.7     431.6      as-expected
+sTB_Aux_DelegKeySecrecy                         04_split_ecu_safety  verified                                  8       0      success     24.42     1132.8     1124.9     333.0      as-expected
+sTB_Aux_EcuKeySecrecy                           04_split_ecu_safety  verified                                  34      0      success     29.41     1148.0     1139.7     337.9      as-expected
+sTB_H0_AuthorizedVin                            04_split_ecu_safety  verified                                  70      0      success     26.68     1113.2     1155.4     317.8      as-expected
+sTB_H0_Link_DirRoot                             04_split_ecu_safety  verified                                  1757    0      success     43.78     3509.2     3506.3     1421.2     as-expected
+sTB_H1_KU_RepoKey                               04_split_ecu_safety  verified                                  28      0      success     23.67     1349.9     1343.1     401.6      as-expected
+sTB_H3_RepoKeysPrev                             04_split_ecu_safety  verified                                  1180    0      success     36.54     1960.1     2030.7     702.1      as-expected
+sTB_H3_RepoKeysOrigin                           04_split_ecu_safety  verified                                  61      0      success     22.94     1081.8     1097.5     312.6      as-expected
+sTB_H3_RootKeys                                 04_split_ecu_safety  verified                                  6       0      success     22.78     1088.6     1081.6     310.9      as-expected
+sTB_H3_KeyCreatedOnce                           04_split_ecu_safety  verified                                  111     0      success     25.84     1361.0     1354.5     449.2      as-expected
+sTB_H2_DirRootStore                             04_split_ecu_safety  verified                                  63      0      success     25.31     1371.1     1364.5     439.9      as-expected
+sTB_H2_ReadDirRoot                              04_split_ecu_safety  verified                                  4       0      success     21.51     1159.9     1152.1     335.6      as-expected
+sTB_Sec_DirectorTargetsVehicleBinding           04_split_ecu_safety  verified                                  783     0      success     181.11    3002.0     3005.4     949.9      as-expected
+=== FINAL REPORT 2026-12-06T22:49:36Z ===
+runs with a record: 441 of 441 planned
+by verdict:    falsified=1, precomputed (deconstructions complete)=12, verified=410, wf_ok=14, wf_warnings=4
+by assessment: as-expected=441
+
+DEVIATIONS FROM THE RECORDED EXPECTATION (0)
+  none
+
+RUNS WITHOUT A VERDICT (0) -- neither proof nor attack
+  none
+
+See VERDICTS_TABLE.md, PROOF_STATUS.md, RULE_COVERAGE_REPORT.txt and by_lemma/<run_id>/verdict.txt.
+
+PROOF STATUS OF THE SECURITY AND OBSERVATION LEMMAS (all-traces; see PROOF_STATUS.md)
+  uptane_2_1_0_base.spthy
+    FALSIFIED    Sec_DirectorControlsPartial                         
+    PROVED       Sec_ImageConfidentiality                            
+  uptane_2_1_0_split_ecu.spthy
+    PROVED       Sec_InstallIntegrity                                
+    PROVED       Sec_CompromiseResilience                            
+    PROVED       Sec_NoRollback                                      
+    PROVED       Sec_NoImageRollback                                 
+    PROVED       Sec_NoFreeze_CheckedInCycle                         
+    PROVED       Sec_NoMixAndMatch                                   
+    PROVED       Sec_DirectorControlsPartial_HonestDirector          
+    PROVED       Sec_FastForwardRecovery                             
+    PROVED       Sec_ImageConfidentiality                            
+    PROVED       Sec_VersionReportAuthenticity                       
+    PROVED       Sec_PrimaryForwardIntegrity                         
+    PROVED       Sec_NoMixAndMatch_JointTargets                      
+    PROVED       Sec_FastForwardRecovery_RootKeyOnly                 
+  uptane_2_1_0_split_ecu.spthy  -D NO_REPO_BOUND
+    PROVED       Sec_InstallIntegrity                                
+    PROVED       Sec_NoImageRollback                                 
+    PROVED       Sec_DirectorControlsPartial_HonestDirector          
+    PROVED       Sec_VersionReportAuthenticity                       
+    PROVED       Sec_PrimaryForwardIntegrity                         
+  uptane_2_1_0_split_ecu_targets_binding.spthy
+    PROVED       Sec_DirectorTargetsVehicleBinding                   
+  uptane_2_1_0_fidelity_fixed.spthy
+    PROVED       Sec_FastForwardRecovery                             
+    PROVED       Sec_DirectorTargetsVehicleBinding                   
+    PROVED       Sec_DirectorEmptyTargetsVehicleBinding              
+    PROVED       Sec_NoMixAndMatch_JointTargets                      
+  uptane_2_1_0_fidelity_fixed.spthy  -D FRESH_TIME_ATTESTATION
+    PROVED       Sec_NoFreeze_WallClock                              
+  uptane_2_1_0_fidelity_fixed.spthy  -D SEPARATE_SUPPLIER_COMPROMISE
+    PROVED       Sec_CompromiseResilience_TopLevelOrDisjointSupplier 
+  planned helper lemmas over all configurations: PROVED=269
+
+RULE COVERAGE (rule instances in traces that Tamarin found)
+  uptane_2_1_0_base.spthy            rule coverage: 76 of 76 witnessed -> RULE_COVERAGE_REPORT.txt
+  uptane_2_1_0_split_ecu.spthy       rule coverage: 76 of 76 witnessed -> RULE_COVERAGE_SPLIT_MODEL.txt
+  uptane_2_1_0_fidelity_fixed.spthy  rule coverage: 76 of 76 witnessed -> RULE_COVERAGE_FIDELITY_MODEL.txt

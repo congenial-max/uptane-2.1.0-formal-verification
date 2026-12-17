@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T21:42:47Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=H3_TsKeyCreated --derivcheck-timeout=0 --open-chains=20 --heuristic=O --oraclename=oracle.py --output=<ARCHIVE_ROOT>/04_split_ecu_safety/spthy/sh_H3_TsKeyCreated.spthy --output-dot=<ARCHIVE_ROOT>/04_split_ecu_safety/dot/sh_H3_TsKeyCreated.dot --output-json=<ARCHIVE_ROOT>/04_split_ecu_safety/json/sh_H3_TsKeyCreated.json uptane_2_1_0_split_ecu.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-sh_H3_TsKeyCreated-977200-1796161367.service
+Running as unit: uptane3-sh_H3_TsKeyCreated-977200-1796161367.service; invocation ID: 77029976a3e7482c8fc389b3472e7bab
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 22.915s
+CPU time consumed: 1min 3.268s
+Memory peak: 256.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T21:43:10Z
+runner_exit_code: 0

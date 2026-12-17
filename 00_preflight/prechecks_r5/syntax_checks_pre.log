@@ -1,0 +1,2 @@
+bash -n: ALL OK
+py_compile: 28 files ALL OK (zero __pycache__ written)

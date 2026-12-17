@@ -1,0 +1,23 @@
+	Command being timed: "/usr/bin/timeout --signal=TERM --kill-after=60 21600 <HOME>/.local/bin/tamarin-prover --prove=Exec_FullUpdate_FreshTime --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py -D=FRESH_TIME_ATTESTATION --output=<ARCHIVE_ROOT>/05_fidelity_fixes/spthy/fF_Exec_FullUpdate_FreshTime.spthy --output-dot=<ARCHIVE_ROOT>/05_fidelity_fixes/dot/fF_Exec_FullUpdate_FreshTime.dot --output-json=<ARCHIVE_ROOT>/05_fidelity_fixes/json/fF_Exec_FullUpdate_FreshTime.json uptane_2_1_0_fidelity_fixed.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS"
+	User time (seconds): 3119.31
+	System time (seconds): 7.47
+	Percent of CPU this job got: 103%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 50:21.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6944248
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 2345340
+	Voluntary context switches: 347351
+	Involuntary context switches: 33452
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 39488
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

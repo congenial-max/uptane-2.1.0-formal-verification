@@ -1,0 +1,16 @@
+runner_mode: systemd
+runner_started_utc: 2026-12-01T04:14:24Z
+runner_limits: MemoryMax=100G MemorySwapMax=0 timeout=21600s kill-after=60s
+runner_cwd: <ARCHIVE_ROOT>/models
+runner_timer: /usr/bin/time (GNU time)
+runner_command: <HOME>/.local/bin/tamarin-prover --prove=Attack_BothRepositories --derivcheck-timeout=0 --open-chains=20 --stop-on-trace=SEQDFS --heuristic=O --oraclename=oracle.py -D=NO_REPO_BOUND --output=<ARCHIVE_ROOT>/03_attacks/spthy/a03_Attack_BothRepositories.spthy --output-dot=<ARCHIVE_ROOT>/03_attacks/dot/a03_Attack_BothRepositories.dot --output-json=<ARCHIVE_ROOT>/03_attacks/json/a03_Attack_BothRepositories.json uptane_2_1_0_attacks_and_witnesses.spthy +RTS -N4 -A64m -qn2 -M80G -s -RTS
+runner_unit: uptane3-a03_Attack_BothRepositories-977200-1796098464.service
+Running as unit: uptane3-a03_Attack_BothRepositories-977200-1796098464.service; invocation ID: 3eb2fba50d0c440f9cf850246fedf174
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 10min 49.581s
+CPU time consumed: 11min 42.551s
+Memory peak: 1020.0K
+Memory swap peak: 0B
+runner_finished_utc: 2026-12-01T04:25:13Z
+runner_exit_code: 0
